@@ -6,6 +6,8 @@ import { Footer } from '@/components/layout/Footer';
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat';
 import { MotionProvider } from '@/components/ui/MotionProvider';
 import { Analytics } from '@/components/layout/Analytics';
+import { BackToTop } from '@/components/layout/BackToTop';
+import { CookieConsent } from '@/components/consent/CookieConsent';
 import { SupportDialog } from '@/components/support/SupportDialog';
 import { SITE_URL, site, withBase } from '@/config/site';
 import { ogDefault } from '@/lib/seo';
@@ -28,6 +30,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', locale: 'pt_BR', siteName: site.name, images: [{ url: ogDefault.url, width: 1200, height: 630, alt: ogDefault.alt }] },
   twitter: { card: 'summary_large_image', images: [ogDefault.url] },
   formatDetection: { telephone: false },
+  referrer: 'strict-origin-when-cross-origin',
 };
 
 // "cover" deixa o fundo escuro ocupar as áreas do entalhe; o conteúdo é afastado com env(safe-area-inset-*)
@@ -43,12 +46,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <Header />
-        <main id="conteudo" style={{ minHeight: '60vh' }}>{children}</main>
+        {/* tabIndex: o link "Pular para o conteúdo" leva o foco do teclado até aqui em todos os navegadores */}
+        <main id="conteudo" tabIndex={-1} style={{ minHeight: '60vh' }}>{children}</main>
         <Footer />
+        <BackToTop />
         <WhatsAppFloat />
         <SupportDialog />
         <MotionProvider />
         <Analytics />
+        <CookieConsent />
       </body>
     </html>
   );

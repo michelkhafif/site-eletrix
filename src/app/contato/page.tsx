@@ -1,8 +1,8 @@
 import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { SITE_URL, absoluteUrl, site, whatsappLink } from '@/config/site';
-import { orgId } from '@/lib/jsonld';
+import { absoluteUrl, site, whatsappLink } from '@/config/site';
+import { orgId, organizationLd } from '@/lib/jsonld';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Container } from '@/components/ui/Section';
 import { Picture } from '@/components/ui/Picture';
@@ -15,20 +15,12 @@ import { wa } from '@/data/whatsapp';
 const PATH = '/contato/';
 export const metadata = pageMeta(PATH);
 
-const a = site.contact.address;
+/** A página de contato descreve a empresa inteira (endereço, canais e horários do suporte). */
 const ld = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
   url: absoluteUrl(PATH),
-  mainEntity: {
-    '@type': ['LocalBusiness', 'Organization'],
-    '@id': orgId,
-    name: site.name,
-    image: `${SITE_URL}/og/home.png`,
-    telephone: site.contact.phoneCommercialTel,
-    email: site.contact.email,
-    address: { '@type': 'PostalAddress', streetAddress: a.street, addressLocality: a.city, addressRegion: a.state, postalCode: a.zip, addressCountry: 'BR' },
-  },
+  mainEntity: { '@id': orgId },
 };
 
 type Channel = { href: string; external?: boolean; popup?: boolean; icon: React.ReactNode; bubble: string; title: string; value: string; note?: string };
@@ -58,6 +50,7 @@ const tileTitle = 'block text-[0.8rem] font-semibold leading-tight text-white';
 export default function ContactPage() {
   return (
     <>
+      <JsonLd data={organizationLd()} />
       <JsonLd data={ld} />
       <section data-tone="dark" aria-labelledby="contato-t" className="relative isolate overflow-hidden pb-14 pt-[calc(var(--header-h)+12px)] md:pb-20 md:pt-[calc(var(--header-h)+32px)] lg:pt-[calc(var(--header-h)+36px)]">
         <div className="absolute inset-0 -z-10" aria-hidden="true">

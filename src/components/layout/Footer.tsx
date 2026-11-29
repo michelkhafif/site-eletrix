@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { site, whatsappLink } from '@/config/site';
 import { Logo } from './Logo';
 import { StoreBadges } from '@/components/ui/StoreBadges';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@/components/ui/Icon';
+import { PreferencesButton } from '@/components/consent/PreferencesButton';
 import { wa } from '@/data/whatsapp';
 
 const colTitle = 'font-display text-base font-bold text-white';
@@ -20,6 +21,14 @@ const empresa = [
   { href: '/guias/', label: 'Central de dúvidas' },
   { href: '/suporte/', label: 'Suporte' },
   { href: '/contato/', label: 'Contato' },
+];
+
+/** Garantias que o próprio site já explica: nada novo é prometido aqui. */
+const proofs: { icon: IconName; text: string }[] = [
+  { icon: 'badge', text: '2 anos de garantia nos carregadores vendidos' },
+  { icon: 'headset', text: 'Suporte 24 horas' },
+  { icon: 'shield', text: 'Instalação conforme a IT-41' },
+  { icon: 'file', text: 'ART inclusa' },
 ];
 
 export function Footer() {
@@ -75,11 +84,18 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-muted-dark md:flex-row md:items-center md:justify-between">
+        <ul aria-label="Garantias da Eletrix" className="mt-12 grid gap-3 border-t border-white/10 pt-6 text-[0.92rem] text-white/85 sm:grid-cols-2 lg:grid-cols-[repeat(4,auto)] lg:justify-between">
+          {proofs.map((p) => (
+            <li key={p.text} className="flex items-center gap-2.5"><Icon name={p.icon} size={19} className="shrink-0 text-brand-400" />{p.text}</li>
+          ))}
+        </ul>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-muted-dark md:flex-row md:items-center md:justify-between">
           <p className="max-w-3xl leading-relaxed">© 2026 {site.legalName}, CNPJ {site.cnpj}. <span className="block">{a.street}, {a.district}, {a.city}/{a.state}, CEP {a.zip}</span></p>
           <ul className="flex flex-wrap gap-x-6">
             <li><Link href="/politica-de-privacidade/" className="inline-flex min-h-9 items-center hover:text-white">Política de privacidade</Link></li>
             <li><Link href="/termos-de-uso/" className="inline-flex min-h-9 items-center hover:text-white">Termos de uso</Link></li>
+            <li><PreferencesButton className="inline-flex min-h-9 items-center text-left hover:text-white" /></li>
           </ul>
         </div>
       </div>

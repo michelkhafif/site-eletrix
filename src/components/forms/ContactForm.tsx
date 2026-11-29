@@ -1,9 +1,10 @@
 'use client';
-import { Suspense, useCallback, useEffect, useId, useState } from 'react';
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { site, whatsappLink } from '@/config/site';
 import { Icon } from '@/components/ui/Icon';
+import { track } from '@/lib/track';
 import { WhatsAppGlyph } from '@/components/ui/WhatsAppGlyph';
 import { wa } from '@/data/whatsapp';
 import { isServiceId, services, toProfileId, type ContactContext, type ProfileId, type ServiceId } from '@/data/services';
@@ -21,6 +22,8 @@ const messageByService: Partial<Record<ServiceId, string>> = {
 };
 
 type Status = 'idle' | 'sending' | 'success' | 'error';
+/** Ninguém preenche o formulário em menos que isto: envio mais rápido é tratado como robô. */
+const MIN_FILL = 3000;
 
 /** Lê ?perfil=...&interesse=... (o site é estático: a leitura é feita no navegador). */
 function Params({ onChange }: { onChange: (c: ContactContext) => void }) {
@@ -41,6 +44,12 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
   const [interest, setInterest] = useState<ServiceId | ''>(initial.interesse ?? '');
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [hurried, setHurried] = useState(false);
+  const since = useRef(0);
+  const done = useRef<HTMLDivElement>(null);
+  useEffect(() => { since.current = Date.now(); }, []);
+  // o botão some depois do envio: o foco vai para a confirmação, que o leitor de tela anuncia
+  useEffect(() => { if (status === 'success') done.current?.focus(); }, [status]);
   const cfg = profiles[profile];
   const message = (interest && messageByService[interest]) || cfg.message;
 
@@ -66,7 +75,6 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
       else if (f.type === 'tel' && v && v.replace(/\D/g, '').length < 10) e[f.name] = 'Informe o telefone com DDD.';
     }
     if (!fd.get('interesse')) e.interesse = 'Escolha uma opção. Se tiver dúvida, use “Ainda não sei”.';
-    if (!fd.get('consent')) e.consent = 'Para enviar, precisamos do seu consentimento.';
     return e;
   }
 
@@ -81,6 +89,9 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
       (form.elements.namedItem(Object.keys(e)[0]) as HTMLElement | null)?.focus();
       return;
     }
+    // proteção contra robôs sem captcha: um envio rápido demais pede um segundo clique
+    if (Date.now() - since.current < MIN_FILL) { setHurried(true); return; }
+    setHurried(false);
     setStatus('sending');
     const value = (n: string) => String(fd.get(n) ?? '').trim();
     const serviceLabel = services.find((s) => s.id === interest)?.label ?? '';
@@ -99,15 +110,21 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
       Endereço: value('endereco'),
       Mensagem: value('mensagem') || 'Sem mensagem',
       'Página de origem': origin ?? (typeof location !== 'undefined' ? location.pathname : ''),
-      'Consentimento LGPD': 'Sim',
+      'Aviso de privacidade': 'Exibido junto ao botão de envio',
     };
+    // sem resposta em 15 segundos, mostra o erro com a saída pelo WhatsApp
+    const control = new AbortController();
+    const timeout = setTimeout(() => control.abort(), 15000);
     try {
-      const res = await fetch(site.form.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      const res = await fetch(site.form.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload), signal: control.signal });
       const body = await res.json().catch(() => null);
       if (!res.ok || String(body?.success) === 'false') throw new Error(String(res.status));
       setStatus('success');
+      track({ name: 'envio_formulario', params: { perfil: profile, interesse: interest, pagina: location.pathname } });
     } catch {
       setStatus('error');
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
@@ -119,7 +136,7 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
 
   if (status === 'success') {
     return (
-      <div role="status" className="py-4">
+      <div ref={done} role="status" tabIndex={-1} className="py-4 outline-none">
         {params}
         <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-500 text-ink-950"><Icon name="check" size={24} strokeWidth={2.4} /></span>
         <h3 className="mt-5 font-display text-2xl font-bold text-ink-900">Recebemos a sua mensagem.</h3>
@@ -182,21 +199,17 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
         <label>Não preencha<input type="text" name="_honey" tabIndex={-1} autoComplete="off" /></label>
       </div>
 
-      <div className="sm:col-span-2">
-        <label className="flex items-start gap-3 text-sm leading-snug text-fg-muted">
-          <input type="checkbox" name="consent" className="mt-0.5 h-5 w-5 shrink-0 accent-brand-600" aria-invalid={errors.consent ? true : undefined} aria-describedby={errors.consent ? `${uid}-consent-err` : undefined} />
-          <span>Concordo com o uso dos meus dados para contato sobre a minha solicitação, conforme a <Link href="/politica-de-privacidade/" className="font-semibold text-accent underline underline-offset-4" target="_blank">política de privacidade</Link>.</span>
-        </label>
-        {errorText(`${uid}-consent`, errors.consent)}
-      </div>
 
       <div className="sm:col-span-2">
         <button type="submit" disabled={status === 'sending'}
           className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-8 font-semibold text-ink-950 shadow-[0_8px_24px_-10px_rgba(16,183,255,.7)] transition hover:bg-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:translate-y-px disabled:opacity-60">
-          {status === 'sending' ? 'Enviando…' : cfg.button}
+          {status === 'sending' ? <><span aria-hidden="true" className="spinner" />Enviando…</> : cfg.button}
           {status !== 'sending' && <Icon name="arrowRight" size={18} />}
         </button>
-        <p id={`${uid}-hint`} className="mt-2.5 text-center text-sm text-fg-muted">Respondemos em horário comercial.</p>
+        <p id={`${uid}-hint`} className="mt-2.5 text-center text-sm leading-snug text-fg-muted">
+          Ao enviar, você concorda com a nossa <Link href="/politica-de-privacidade/" target="_blank" className="font-semibold text-accent underline underline-offset-4 hover:no-underline">Política de privacidade</Link>.<br />Respondemos em horário comercial.
+        </p>
+        {hurried && <p role="alert" className="mt-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-sm text-ink-900">Foi rápido demais. Confira os dados e clique em enviar mais uma vez.</p>}
         {status === 'error' && (
           <p role="alert" className="mt-3 rounded-xl border border-red-600/40 bg-red-50 p-3 text-sm text-red-800">
             Não foi possível enviar agora. Seus dados continuam preenchidos: tente de novo ou{' '}

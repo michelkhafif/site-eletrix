@@ -6,12 +6,14 @@ const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturd
 export function organizationLd() {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    // empresa com sede aberta ao contato: os dois tipos descrevem a mesma entidade
+    '@type': ['Organization', 'LocalBusiness'],
     '@id': orgId,
     name: site.name,
     legalName: site.legalName,
     url: absoluteUrl('/'),
-    logo: `${SITE_URL}/brand/eletrix-logo-claro.svg`,
+    logo: `${SITE_URL}/icon-512.png`,
+    image: `${SITE_URL}/og/eletrix.png`,
     foundingDate: String(site.foundedYear),
     slogan: site.tagline,
     taxID: site.cnpj,

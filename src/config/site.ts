@@ -80,8 +80,9 @@ export const site = {
 
   analytics: {
     // Deixe vazio para desativar. Só carregam em produção e depois do aceite de cookies.
-    ga4Id: '',
-    metaPixelId: '',
+    // (as variáveis de ambiente servem para testar o consentimento sem editar este arquivo)
+    ga4Id: process.env.NEXT_PUBLIC_GA4_ID || '',
+    metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || '',
   },
 
   flags: {

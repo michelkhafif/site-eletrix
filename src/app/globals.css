@@ -228,6 +228,70 @@ dialog.sheet[open] { animation: sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (hover: hover) { .wa-button:hover { transform: scale(1.06); } }
 .wa-button:active { transform: scale(0.93); }
 
+/* ---------- Aviso de cookies ---------- */
+.consent-bar {
+  position: fixed; z-index: 45; left: max(0.75rem, env(safe-area-inset-left)); right: max(0.75rem, env(safe-area-inset-right)); bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.9rem; border-radius: 1.25rem; background: #0a1220; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 24px 50px -18px rgba(2, 6, 12, 0.7);
+  animation: consent-in 520ms var(--ease-spring) backwards;
+}
+@keyframes consent-in { from { opacity: 0; transform: translateY(24px); } }
+@media (min-width: 640px) { .consent-bar { right: auto; max-width: 33rem; padding: 1.1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .consent-bar { animation: none; } }
+/* no celular, o botão do WhatsApp sobe para cima do aviso; o balão volta quando o aviso fechar */
+.wa-float { transition: translate 460ms var(--ease-spring); }
+@media (max-width: 767px) {
+  /* menor enquanto o aviso está aberto, para cobrir o mínimo do que está acima */
+  html[data-consent] .wa-float { translate: 0 calc((var(--consent-h, 150px) - 0.5rem) * -1); scale: 0.82; transform-origin: 100% 100%; }
+  html[data-consent] .wa-bubble { visibility: hidden; }
+}
+html[data-consent] body { padding-bottom: var(--consent-h, 0px); }
+
+/* chave liga/desliga do painel de preferências */
+.switch { appearance: none; position: relative; width: 3rem; height: 1.75rem; flex-shrink: 0; border-radius: 999px; background: #64748b; cursor: pointer; transition: background-color 200ms ease; }
+.switch::after { content: ''; position: absolute; left: 0.1875rem; top: 0.1875rem; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(5, 11, 20, 0.4); transition: transform 320ms var(--ease-spring); }
+.switch:checked { background: #066a9b; }
+.switch:checked::after { transform: translateX(1.25rem); }
+
+/* ---------- Voltar ao topo ---------- */
+.to-top {
+  position: fixed; z-index: 39; left: calc(1rem + env(safe-area-inset-left)); bottom: calc(1.4rem + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 46px; height: 46px;
+  border-radius: 999px; background: rgba(10, 18, 32, 0.92); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 10px 24px -10px rgba(2, 6, 12, 0.6);
+  visibility: hidden; opacity: 0; translate: 0 14px; transition: opacity 220ms ease, translate 420ms var(--ease-spring), visibility 0s linear 220ms;
+}
+.to-top[data-show] { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 0s; }
+.to-top:hover { background: #10b7ff; color: #050b14; border-color: #10b7ff; }
+html[data-consent] .to-top, html[data-menu-open] .to-top { visibility: hidden; }
+
+/* ---------- Envio do formulário ---------- */
+@keyframes spin { to { rotate: 360deg; } }
+.spinner { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
+
+/* ---------- Página 404: o plugue solto que quer voltar à tomada ---------- */
+.unplugged .plug { animation: plug-hover 3.6s ease-in-out infinite; }
+.unplugged .spark { opacity: 0; animation: plug-spark-404 3.6s ease-in-out infinite; transform-origin: 262px 110px; }
+@keyframes plug-hover { 0%, 100% { transform: translateX(0); } 45%, 60% { transform: translateX(34px); } }
+@keyframes plug-spark-404 { 0%, 40%, 70%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .unplugged .plug, .unplugged .spark { animation: none; } }
+
+/* ---------- Impressão: páginas de serviço, guias e documentos em folha branca ---------- */
+@media print {
+  @page { margin: 16mm; }
+  html, body, main, [data-tone] { background: #fff !important; color: #000 !important; }
+  [data-tone] { --fg: #000; --fg-muted: #222; --accent: #000; --hair: #bbb; --card: #fff; }
+  .site-header, .safe-top, .wa-float, .consent-bar, .to-top, .drawer, dialog, .marquee, .hero-led, .hero-ambient, .hero-tint, .charge-ring, .charge-bar, .map-lines, .map-pulses, .seal, .why-curtain, form, footer nav, footer details, footer a[href^='https://apps'], footer a[href^='https://play'], video { display: none !important; }
+  /* o que estava no meio de uma animação sai no estado final */
+  [data-scene] *, [data-scene], [data-reveal], [data-reveal] * { opacity: 1 !important; transform: none !important; translate: none !important; scale: none !important; clip-path: none !important; animation: none !important; }
+  .vaga-dim, .hero-dim, .hero-shade { display: none !important; }
+  h1, h2, h3, h4, p, li, a, span, strong, th, td, summary, blockquote { color: #000 !important; text-shadow: none !important; }
+  h2, h3 { break-after: avoid; }
+  img, figure, article, tr, li { break-inside: avoid; }
+  section, .section-y { padding-top: 8mm !important; padding-bottom: 0 !important; min-height: 0 !important; }
+  img { max-height: 90mm; width: auto; }
+  main a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; word-break: break-all; }
+  details::details-content { height: auto !important; content-visibility: visible !important; }
+  footer { padding: 8mm 0 0 !important; border-top: 1px solid #000; }
+}
+
 /* Menu do celular aberto: o botão flutuante do WhatsApp sai da frente */
 html[data-menu-open] .wa-float { visibility: hidden; }
 
