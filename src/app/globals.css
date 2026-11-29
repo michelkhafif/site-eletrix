@@ -241,10 +241,9 @@ dialog.sheet[open] { animation: sheet-up 0.26s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .wa-float { transition: translate 460ms var(--ease-spring); }
 @media (max-width: 767px) {
   /* menor enquanto o aviso está aberto, para cobrir o mínimo do que está acima */
-  html[data-consent] .wa-float { translate: 0 calc((var(--consent-h, 150px) - 0.5rem) * -1); scale: 0.82; transform-origin: 100% 100%; }
-  html[data-consent] .wa-bubble { visibility: hidden; }
+  .wa-float[data-raised] { translate: 0 calc((var(--consent-h, 150px) - 0.5rem) * -1); scale: 0.82; transform-origin: 100% 100%; }
+  .wa-float[data-raised] .wa-bubble { visibility: hidden; }
 }
-html[data-consent] body { padding-bottom: var(--consent-h, 0px); }
 
 /* chave liga/desliga do painel de preferências */
 .switch { appearance: none; position: relative; width: 3rem; height: 1.75rem; flex-shrink: 0; border-radius: 999px; background: #64748b; cursor: pointer; transition: background-color 200ms ease; }
@@ -260,18 +259,7 @@ html[data-consent] body { padding-bottom: var(--consent-h, 0px); }
 }
 .to-top[data-show] { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 0s; }
 .to-top:hover { background: #10b7ff; color: #050b14; border-color: #10b7ff; }
-html[data-consent] .to-top, html[data-menu-open] .to-top { visibility: hidden; }
-
-/* ---------- Envio do formulário ---------- */
-@keyframes spin { to { rotate: 360deg; } }
-.spinner { width: 1.05rem; height: 1.05rem; border-radius: 50%; border: 2.5px solid currentColor; border-right-color: transparent; animation: spin 700ms linear infinite; }
-
-/* ---------- Página 404: o plugue solto que quer voltar à tomada ---------- */
-.unplugged .plug { animation: plug-hover 3.6s ease-in-out infinite; }
-.unplugged .spark { opacity: 0; animation: plug-spark-404 3.6s ease-in-out infinite; transform-origin: 262px 110px; }
-@keyframes plug-hover { 0%, 100% { transform: translateX(0); } 45%, 60% { transform: translateX(34px); } }
-@keyframes plug-spark-404 { 0%, 40%, 70%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.1); } }
-@media (prefers-reduced-motion: reduce) { .unplugged .plug, .unplugged .spark { animation: none; } }
+.to-top[data-hidden], html[data-menu-open] .to-top { visibility: hidden; }
 
 /* Menu do celular aberto: o botão flutuante do WhatsApp sai da frente */
 html[data-menu-open] .wa-float { visibility: hidden; }
@@ -373,38 +361,6 @@ section[tabindex='-1']:focus { outline: none; }
    data-armed / data-scene-ready), então sem JavaScript ou com movimento reduzido nada fica escondido. */
 main { overflow-x: clip; }
 
-/* O que se move ganha camada própria enquanto a sua cena está na tela: o navegador recompõe em vez de redesenhar */
-[data-near] :is([data-card], .case-parallax, .hub-parallax, .hero-zoom, .hero-dim, .hero-lift, .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .why-zoom, .why-body, .why-bar, .why-curtain, .why-inset, .switch-card, .switch-card li, .vaga-photo, .vaga-dim, .map-base, .journey-fill, .journey-tip, .cable-fill, .cable-tip, .bar-fill, .ring-half i, .ring-head, .seal-in, .seal-out) { will-change: transform, opacity; }
-[data-near] :is(.map-lines svg, .hub-trace) { will-change: transform; }
-.closing[data-near] > section { will-change: transform; }
-
-/* Parallax puro direto no CSS, onde o navegador permite: anda junto com a rolagem, fora da thread principal.
-   Nos outros navegadores, o GSAP faz o mesmo (scenes-top.ts). */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-scene='hero'][data-scene-ready] .hero-zoom { animation: hero-zoom linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-    [data-scene='hero'][data-scene-ready] .hero-dim { animation: hero-dim linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-    .case-cell { view-timeline: --case block; }
-    [data-scene='cases'][data-scene-ready] .case-parallax { animation: case-drift linear both; animation-timeline: --case; animation-range: cover 0% cover 100%; }
-    .hub-photo { view-timeline: --hub-photo block; }
-    [data-scene='hub'][data-scene-ready] .hub-parallax { animation: hub-drift linear both; animation-timeline: --hub-photo; animation-range: cover 0% cover 100%; }
-  }
-  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) { [data-scene='hero'][data-scene-ready] .hero-zoom { animation-name: hero-zoom-wide; } }
-  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-    [data-scene='hero'][data-scene-ready] .hero-lift { animation: hero-lift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-  }
-}
-@keyframes hero-zoom { to { transform: scale(1.08); } }
-@keyframes hero-zoom-wide { to { transform: translate3d(0, 40px, 0) scale(1.08); } }
-@keyframes hero-dim { to { opacity: 0.62; } }
-@keyframes hero-lift { to { transform: translate3d(0, -96px, 0); } }
-/* distâncias em px: com porcentagem o navegador recalcula o estilo na thread principal a cada quadro */
-@keyframes case-drift { from { transform: translate3d(0, -15px, 0) scale(1.12); } to { transform: translate3d(0, 15px, 0) scale(1.12); } }
-@keyframes hub-drift { from { transform: translate3d(0, -30px, 0) scale(1.14); } to { transform: translate3d(0, 30px, 0) scale(1.14); } }
-
-/* Foco do teclado dentro de uma cena: o conteúdo fica no estado final, legível e no lugar */
-[data-focus] :is([data-card], .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .switch-card, .switch-card li, .why-body, .why-inset, .hero-lift), .closing[data-focus] > section { opacity: 1 !important; transform: none !important; animation: none !important; }
-
 /* Linha do processo do síndico: cresce por escala, com uma centelha na ponta */
 .journey-line { background: rgba(255, 255, 255, 0.13); border-radius: 2px; }
 .journey-fill { position: absolute; inset: 0; border-radius: inherit; background: #10b7ff; transform-origin: top; }
@@ -415,28 +371,12 @@ main { overflow-x: clip; }
 .journey-on { position: absolute; inset: 0; border-radius: 999px; background: #10b7ff; box-shadow: 0 0 26px 5px rgba(16, 183, 255, 0.3); }
 .journey-icon { display: inline-grid; }
 /* a transição só vale depois de armada: apagar as etapas no carregamento não é uma animação */
-.journey[data-live] .journey-node, .journey[data-live] .journey-on, .journey[data-live] .journey-icon { transition: opacity 340ms ease, transform 560ms var(--ease-spring), scale 560ms var(--ease-spring); }
-.journey[data-armed] > li:not([data-lit]) .journey-node { color: #a9b8cf; scale: 0.86; }
-.journey[data-armed] > li:not([data-lit]) .journey-on { opacity: 0; transform: scale(0.4); }
-.journey[data-armed] > li:not([data-lit]) .journey-icon { opacity: 0.45; transform: scale(0.7) rotate(-25deg); }
 
 /* Hero: a foto se aproxima e escurece conforme a página desce */
 .hero-zoom, .hero-dim { position: absolute; inset: 0; }
 .hero-zoom { transform-origin: 50% 42%; }
 .hero-dim { background: #050b14; opacity: 0; pointer-events: none; }
 @media (min-width: 768px) { .hero-dim { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24%); mask-image: linear-gradient(to right, transparent 0, #000 24%); } }
-
-
-/* Luz que acompanha o mouse sobre cartões escuros; toque com resposta no celular */
-@media (hover: hover) and (pointer: fine) {
-  [data-spot] { position: relative; }
-  [data-spot]::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 360ms ease; background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 0%), rgba(16, 183, 255, 0.2), rgba(16, 183, 255, 0.05) 40%, transparent 68%); }
-  [data-spot]:hover::after { opacity: 1; }
-}
-@media (hover: none) {
-  .case-card { transition: transform 420ms var(--ease-spring); }
-  .case-card:active { transform: scale(0.975); transition-duration: 120ms; }
-}
 
 /* Hub: traço de luz em volta da foto e ícones que recebem energia */
 .hub-trace { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -445,8 +385,6 @@ main { overflow-x: clip; }
 .hub-head { stroke-dasharray: 0.07 2; opacity: 0; }
 .hub-head-glow { stroke: #10b7ff; stroke-width: 13; stroke-opacity: 0.4; }
 .hub-head-core { stroke: #eefaff; stroke-width: 3.8; }
-[data-scene='hub'][data-scene-ready] .hub-head { opacity: 1; transition: opacity 400ms ease; }
-[data-scene='hub'][data-scene-ready] .hub-photo[data-full] .hub-head { opacity: 0; }
 .hub-halo { position: absolute; inset: 0; border-radius: 1.5rem; box-shadow: 0 0 70px -4px rgba(16, 183, 255, 0.6); opacity: 0; transition: opacity 700ms ease; }
 .hub-photo[data-full] .hub-halo { opacity: 1; }
 .hub-glow { position: absolute; inset: 0; border-radius: 0.75rem; background: rgba(16, 183, 255, 0.16); box-shadow: 0 0 24px 1px rgba(16, 183, 255, 0.42), inset 0 0 0 1px rgba(16, 183, 255, 0.75); }
@@ -476,16 +414,7 @@ main { overflow-x: clip; }
 .ring-label { position: absolute; z-index: 3; left: -2%; bottom: 14%; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem 0.5rem 0.75rem; border-radius: 999px; background: #0a1220; color: #fff; font-family: var(--font-display), sans-serif; font-size: 1.15rem; box-shadow: 0 14px 30px -14px rgba(5, 11, 20, 0.6); transition: background-color 260ms ease, color 260ms ease, scale 520ms var(--ease-spring); }
 .ring-label svg { color: #10b7ff; width: 17px; height: 17px; }
 .ring-label b { min-width: 2.9rem; }
-.app-grid[data-armed] .ring-head { opacity: 1; }
-.app-grid[data-full] .ring-head { opacity: 0; }
-.app-grid[data-full] .ring-label { background: #10b7ff; color: #050b14; scale: 1.12; }
-.app-grid[data-full] .ring-label svg { color: #050b14; }
-/* carga completa: uma onda sai do anel, uma vez */
-.charge-ring::after { content: ''; position: absolute; inset: 1.5%; border-radius: 50%; border: 2px solid #10b7ff; opacity: 0; }
-@keyframes ring-wave { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.16); } }
-.app-grid[data-armed][data-full] .charge-ring::after { animation: ring-wave 1000ms var(--ease-out); }
 .app-num { transition: transform 460ms var(--ease-spring), background-color 220ms ease, color 220ms ease; }
-.app-grid[data-armed] .app-step:not([data-lit]) .app-num { background: #e3e7ec; color: #4a5b72; transform: scale(0.84); }
 
 /* Vaga: o cabo do quadro até a vaga */
 .vaga-photo { transform-origin: 50% 18%; }
@@ -499,11 +428,6 @@ main { overflow-x: clip; }
 .vaga-on { position: absolute; inset: 0; border-radius: inherit; background: #10b7ff; box-shadow: 0 0 22px 2px rgba(16, 183, 255, 0.45); transition: opacity 280ms ease, transform 520ms var(--ease-spring); }
 .cable-plug { background: #10b7ff; color: #050b14; box-shadow: 0 0 22px 2px rgba(16, 183, 255, 0.45); transition: translate 460ms var(--ease-spring), background-color 220ms ease, box-shadow 300ms ease; }
 .cable-plug::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #10b7ff; opacity: 0; }
-.vaga-flow[data-armed] .vaga-stop:not([data-lit]) { color: #a9b8cf; }
-.vaga-flow[data-armed] .vaga-stop:not([data-lit]) .vaga-on { opacity: 0; transform: scale(0.3); }
-.vaga-flow[data-armed]:not([data-full]) .cable-plug { background: #fff; color: #066a9b; box-shadow: 0 0 0 1px #d4dae2; translate: 0 10px; }
-.vaga-flow[data-armed][data-full] .cable-plug::after { animation: plug-spark 800ms var(--ease-out); }
-@keyframes plug-spark { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
 
 /* Mapa: base, linhas da rede, pins e selos das regiões */
 .map-figure > img, .map-figure > picture > img, .map-figure > noscript img, .map-lines, .map-lines svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -514,28 +438,17 @@ main { overflow-x: clip; }
 .line-node { fill: #eefaff; }
 .map-pins { z-index: 2; transition: opacity 360ms ease; }
 .map-pulses { transition: opacity 600ms ease; z-index: 3; }
-.map-figure[data-armed]:not([data-pins]) .map-pins, .map-figure[data-armed]:not([data-pins]) .map-pulses { opacity: 0; }
 [data-chips] li { transition: background-color 320ms ease, border-color 320ms ease, color 320ms ease, scale 520ms var(--ease-spring); }
-/* selo apagado: sem fundo e sem o brilho do ponto, com o texto sempre legível */
-[data-chips][data-armed] li:not([data-lit]) { scale: 0.92; border-color: rgba(255, 255, 255, 0.2); background: transparent; color: #a9b8cf; }
-[data-chips][data-armed] li:not([data-lit]) span { opacity: 0.35; box-shadow: none; }
 
 /* "Por que a Eletrix": duas folhas da cor do fundo deslizam para os lados (a cortina), e o marcador de cada pilar */
 .why-curtain { position: absolute; top: 0; bottom: 0; width: 27%; background: #fff; opacity: 0; pointer-events: none; }
 .why-curtain-left { left: 0; }
 .why-curtain-right { right: 0; }
-[data-scene='why'][data-scene-ready] .why-curtain { opacity: 1; }
 /* aberta a cortina, a sombra do quadro volta */
 .why-photo { transition: box-shadow 400ms ease; }
-[data-scene='why'][data-scene-ready] .why-photo:not([data-open]) { box-shadow: none; }
 .why-bar { position: absolute; left: 0; top: 1.6rem; bottom: 1.6rem; width: 3px; border-radius: 3px; background: #10b7ff; transform-origin: top; }
 
 /* Depoimentos: o marca-texto passa palavra por palavra */
-.quote mark.mk-armed { background-image: none; }
-.mk { position: relative; z-index: 0; white-space: nowrap; }
-.mk i { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0.2em; height: 0.34em; background: rgba(16, 183, 255, 0.55); transform-origin: left; }
-.mk-join i { right: -0.3em; }
-.quote-light .mk i { background: rgba(16, 183, 255, 0.34); }
 
 /* Fechamento: o contato sobe por cima da seção anterior, com o símbolo na borda */
 .closing { position: relative; z-index: 2; margin-top: -64px; background: linear-gradient(transparent 64px, #eef0f3 64px); }

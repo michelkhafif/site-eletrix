@@ -33,19 +33,28 @@ export function CookieConsent() {
     return () => clearTimeout(timer);
   }, []);
 
-  // enquanto o aviso está na tela, o botão do WhatsApp sobe a altura dele (globals.css)
+  // enquanto o aviso está na tela: o botão do WhatsApp sobe a altura dele, o "voltar ao topo" some e o fim da
+  // página ganha o mesmo espaço. Só os três elementos mudam: a página inteira não é recalculada.
   useEffect(() => {
     const el = bar.current;
     if (!banner || !el) return;
-    const root = document.documentElement;
-    // altura mais a folga de baixo: não depende da animação de entrada
-    const measure = () => root.style.setProperty('--consent-h', `${Math.ceil(el.offsetHeight + parseFloat(getComputedStyle(el).bottom || '0'))}px`);
-    root.dataset.consent = '';
-    measure();
-    const ro = new ResizeObserver(measure);
+    const float = document.querySelector<HTMLElement>('.wa-float'), up = document.querySelector<HTMLElement>('.to-top'), foot = document.querySelector<HTMLElement>('footer');
+    float?.setAttribute('data-raised', '');
+    up?.setAttribute('data-hidden', '');
+    const ro = new ResizeObserver(([entry]) => {
+      // altura mais a folga de baixo: não depende da animação de entrada
+      const height = Math.ceil((entry.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight) + 16);
+      float?.style.setProperty('--consent-h', `${height}px`);
+      if (foot) foot.style.marginBottom = `${height}px`;
+    });
     ro.observe(el);
-    window.addEventListener('resize', measure);
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure); delete root.dataset.consent; root.style.removeProperty('--consent-h'); };
+    return () => {
+      ro.disconnect();
+      float?.removeAttribute('data-raised');
+      float?.style.removeProperty('--consent-h');
+      up?.removeAttribute('data-hidden');
+      if (foot) foot.style.marginBottom = '';
+    };
   }, [banner]);
 
   const openPanel = useCallback(() => {

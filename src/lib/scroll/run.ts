@@ -15,6 +15,7 @@ import { app, cable, journey, it41 } from './scenes-middle';
 import { network, buildings, why } from './scenes-network';
 import { words, switchOperator, voices, closing } from './scenes-bottom';
 import { cursor, marquee } from './interactions';
+import { addSceneStyles } from './styles';
 
 const scenes: Record<string, Scene> = {
   hero, cases, hub, app, cable, journey, it41, network, buildings, why, words, switch: switchOperator, voices, closing, marquee,
@@ -72,6 +73,7 @@ function keyboard(): () => void {
 }
 
 export function startScenes(): () => void {
+  const unstyle = addSceneStyles();
   gsap.registerPlugin(ScrollTrigger);
   // a barra do navegador do celular aparece e some ao rolar: não recalcular tudo por causa disso
   ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
@@ -126,5 +128,5 @@ export function startScenes(): () => void {
 
   const keys = keyboard();
 
-  return () => { keys(); clearTimeout(timer); ro.disconnect(); media.revert(); };
+  return () => { keys(); clearTimeout(timer); ro.disconnect(); media.revert(); unstyle(); };
 }

@@ -203,7 +203,7 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
       <div className="sm:col-span-2">
         <button type="submit" disabled={status === 'sending'}
           className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-brand-500 px-8 font-semibold text-ink-950 shadow-[0_8px_24px_-10px_rgba(16,183,255,.7)] transition hover:bg-brand-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 active:translate-y-px disabled:opacity-60">
-          {status === 'sending' ? <><span aria-hidden="true" className="spinner" />Enviando…</> : cfg.button}
+          {status === 'sending' ? <><span aria-hidden="true" className="spinner h-[1.05rem] w-[1.05rem] animate-spin rounded-full border-[2.5px] border-current border-r-transparent" />Enviando…</> : cfg.button}
           {status !== 'sending' && <Icon name="arrowRight" size={18} />}
         </button>
         <p id={`${uid}-hint`} className="mt-2.5 text-center text-sm leading-snug text-fg-muted">
