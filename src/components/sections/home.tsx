@@ -18,7 +18,7 @@ export function Hero() {
       {/* foto real do carro carregando numa estação Eletrix, com a luz contornando os objetos */}
       <HeroScene />
 
-      <Container className="pointer-events-none relative z-10 -mt-[88px] pb-6 md:mt-0 md:pb-14 md:pt-[calc(var(--header-h)+32px)]">
+      <Container className="hero-copy pointer-events-none relative z-10 md:pb-14 md:pt-[calc(var(--header-h)+32px)]">
         <div className="pointer-events-auto md:max-w-[54%] lg:max-w-[640px] xl:max-w-[700px]">
           <div className="hero-mask"><h1 id="hero-t" className="hero-title max-w-[18ch] text-[clamp(1.85rem,0.45rem+6.4vw,2.9rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white md:max-w-none md:text-[clamp(2.4rem,0.8rem+3.4vw,4.2rem)] md:leading-[1.05]">
             Rede de recarga para carros elétricos, do prédio à sua vaga.
@@ -55,7 +55,7 @@ export function Hero() {
 /* ------------------------------------------------------------------ LOGOS */
 export function LogoStrip() {
   return (
-    <Section tone="light" tight className="!py-9 md:!py-12">
+    <Section tone="light" tight className="!pb-9 !pt-5 md:!py-12">
       <Container>
         <p className="mb-5 text-center text-[0.95rem] font-medium text-fg-muted">Quem já carrega com a Eletrix</p>
       </Container>

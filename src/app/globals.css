@@ -330,6 +330,13 @@ details[open] > summary .chev { transform: rotate(180deg); }
 /* ---------- Hero ---------- */
 /* Celular: foto no topo, texto logo abaixo. Telas médias e grandes: texto à esquerda, foto inteira à direita. */
 .hero { background: #050b14; }
+/* Celular: o bloco de texto sobe sobre o fim da foto. Quanto mais alta a tela, mais ele desce (até 62 px), para o
+   plugue no carro aparecer e "clientes" ficar logo acima do balão do WhatsApp. Em telas baixas não desce, para os
+   números continuarem à vista. A foto não muda: só o texto e o véu que o protege. */
+@media (max-width: 767px) {
+  .hero { --drop: clamp(0px, calc(100svh - 580px), 62px); }
+  .hero-copy { margin-top: calc(var(--drop) - 88px); padding-bottom: calc(1.5rem - var(--drop) * 0.16); }
+}
 .hero-media { position: relative; height: clamp(276px, calc(100svh - 386px), 560px); container-type: size; overflow: hidden; --hx: 0.5; --hy: 0.3; }
 .hero-photo, .hero-led { position: absolute; inset: 0; }
 /* moldura com a proporção exata da foto (960 x 1280), recortada como object-fit: cover */
@@ -359,9 +366,13 @@ details[open] > summary .chev { transform: rotate(180deg); }
 @keyframes hero-drift { to { transform: translate3d(0, 44px, 0); } }
 
 /* foto escurecida: o LED precisa de contraste */
-.hero-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5,11,20,.78) 0, rgba(5,11,20,.4) 20%, rgba(5,11,20,.42) 55%, rgba(5,11,20,.86) 80%, #050b14 100%); }
+.hero-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5,11,20,.78) 0, rgba(5,11,20,.4) 20%, rgba(5,11,20,.4) 55%, rgba(5,11,20,.86) 80%, #050b14 100%); }
+/* com o texto mais baixo, o escurecimento do pé da foto desce junto */
+@media (max-width: 767px) {
+  .hero-shade { background: linear-gradient(to bottom, rgba(5,11,20,.78) 0, rgba(5,11,20,.4) 20%, rgba(5,11,20,.38) calc(55% + var(--drop) * 0.2), rgba(5,11,20,.86) calc(80% + var(--drop) * 0.24), #050b14 100%); }
+}
 /* a luz some antes de chegar ao título (um véu por cima, mais leve que uma máscara) */
-.hero-media::after { content: ''; position: absolute; inset: auto 0 0; height: 112px; background: linear-gradient(to bottom, transparent, rgba(5,11,20,.7) 28%, #050b14 62%); pointer-events: none; }
+.hero-media::after { content: ''; position: absolute; inset: auto 0 0; height: calc(112px - var(--drop, 0px) * 0.65); background: linear-gradient(to bottom, transparent, rgba(5,11,20,.7) 34%, #050b14 72%); pointer-events: none; }
 .hero-ambient { display: none; }
 @media (min-width: 768px) {
   .hero { min-height: min(calc(100vh - 56px), 880px); min-height: min(calc(100svh - 56px), 880px); }
