@@ -1,93 +1,118 @@
 'use client';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/ui/Icon';
-
-const INTERVAL = 3000;
+import { CarouselControls, carouselButton } from './CarouselControls';
+import { useCarouselClock } from './useCarouselClock';
 
 type Slide = { name: string; node: ReactNode };
 
+/** Passagem automática: entra e sai devagar. Manual: responde na hora e assenta suave. */
+const AUTO = 'transform 900ms cubic-bezier(0.65, 0, 0.35, 1)';
+const MANUAL = 'transform 640ms cubic-bezier(0.32, 0.72, 0, 1)';
+
 /**
- * Carrossel de ponta a ponta, em laço infinito: a lista é desenhada três vezes e a posição volta,
- * sem animação, para a cópia do meio (idêntica na tela). Avança sozinho a cada 3 segundos, um cartão
- * por vez; pausa com o mouse ou o foco em cima, com a aba escondida, fora da tela ou pelo botão.
- * Com movimento reduzido, não avança sozinho. Também por setas, teclado e arraste.
+ * Carrossel de ponta a ponta, em laço infinito: a lista é desenhada três vezes e, antes de cada passo,
+ * a posição volta sem animação para a cópia do meio (idêntica na tela). O movimento é uma única transição
+ * de transform aplicada direto no trilho, sem redesenhar os cartões, e as fotos são decodificadas antes de
+ * precisarem aparecer. Avança a cada 3 segundos; pausa com o mouse, o foco, a aba escondida, fora da tela
+ * ou pelo botão. Também por setas, bolinhas, teclado e arraste.
  */
 export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; title: string; label: string }) {
   const n = slides.length;
-  const [pos, setPos] = useState(n);
-  const [animate, setAnimate] = useState(false);
-  // o HTML sai com uma cópia só (página mais leve); as duas de apoio entram depois de carregar
-  const [looped, setLooped] = useState(false);
-  useEffect(() => setLooped(true), []);
-  const [drag, setDrag] = useState(0);
+  const [current, setCurrent] = useState(0);
   const [hover, setHover] = useState(false);
-  const [focus, setFocus] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const [visible, setVisible] = useState(false);
-  const [tabVisible, setTabVisible] = useState(true);
-  const [reduced, setReduced] = useState(true);
+  const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState('');
+  // o HTML sai com uma cópia só (página mais leve); as de apoio entram depois de carregar
+  const [looped, setLooped] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const start = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
+  /** posição lógica no trilho de três cópias */
+  const pos = useRef(n);
+  const metrics = useRef({ step: 320, lead: 20 });
+  const start = useRef<{ x: number; y: number; id: number; moved: boolean; origin: number } | null>(null);
 
-  const real = ((pos % n) + n) % n;
+  const x = (p: number) => metrics.current.lead - (looped ? p : p - n) * metrics.current.step;
 
-  /** Volta para a cópia do meio sem animar (as três cópias são iguais). */
-  const recenter = useCallback((p: number) => {
-    if (p >= n && p < 2 * n) return p;
-    setAnimate(false);
-    return (((p % n) + n) % n) + n;
-  }, [n]);
-
-  useEffect(() => {
-    if (animate) return;
-    // dois quadros: um para aplicar a posição sem transição, outro para religar
-    let b = 0;
-    const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setAnimate(true)); });
-    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
-  }, [animate]);
-
-  const go = useCallback((delta: number, manual = false) => {
-    setPos((p) => {
-      // se um clique rápido saiu da faixa segura, primeiro recentraliza
-      const base = p + delta < 1 || p + delta > 3 * n - 6 ? (((p % n) + n) % n) + n : p;
-      const next = base + delta;
-      if (manual) setAnnounce(`${slides[((next % n) + n) % n].name}, ${(((next % n) + n) % n) + 1} de ${n}`);
-      return next;
-    });
-  }, [n, slides]);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const on = () => setReduced(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    const vis = () => setTabVisible(document.visibilityState === 'visible');
-    vis();
-    document.addEventListener('visibilitychange', vis);
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.35 });
-    if (root.current) io.observe(root.current);
-    return () => { mq.removeEventListener('change', on); document.removeEventListener('visibilitychange', vis); io.disconnect(); };
+  const place = useCallback((value: number, transition: string) => {
+    const el = track.current;
+    if (!el) return;
+    el.style.transition = transition;
+    el.style.transform = `translate3d(${value}px,0,0)`;
   }, []);
 
-  const playing = !reduced && !paused && !hover && !focus && visible && tabVisible && drag === 0;
+  /** Onde o trilho está agora na tela, inclusive no meio de uma transição. */
+  const now = () => (track.current ? new DOMMatrixReadOnly(getComputedStyle(track.current).transform).m41 : 0);
+
+  const measure = useCallback(() => {
+    const el = track.current, box = viewport.current;
+    const card = el?.children[0] as HTMLElement | undefined;
+    if (!el || !box || !card) return;
+    const gap = parseFloat(getComputedStyle(el).columnGap || '0');
+    const width = box.clientWidth;
+    const edge = window.innerWidth < 768 ? 20 : 32;
+    metrics.current = { step: card.offsetWidth + gap, lead: Math.max(edge, (width - 1240) / 2 + 32) };
+  }, []);
+
+  useEffect(() => setLooped(true), []);
+  useLayoutEffect(() => {
+    const sync = () => { measure(); place(x(pos.current), 'none'); };
+    sync();
+    const ro = new ResizeObserver(sync);
+    if (viewport.current) ro.observe(viewport.current);
+    return () => ro.disconnect();
+  }, [looped, measure, place]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // fotos prontas antes de entrarem em cena: pedidas e decodificadas quando o carrossel se aproxima
   useEffect(() => {
-    if (!playing) return;
-    const t = setInterval(() => go(1), INTERVAL);
-    return () => clearInterval(t);
-  }, [playing, go, pos]);
+    const el = root.current;
+    if (!el || !looped) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      el.querySelectorAll<HTMLImageElement>('img').forEach((img) => { img.loading = 'eager'; img.decode().catch(() => {}); });
+    }, { rootMargin: '700px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [looped]);
 
-  const step = () => {
-    const li = track.current?.children[0] as HTMLElement | undefined;
-    return li ? li.offsetWidth + parseFloat(getComputedStyle(track.current!).columnGap || '0') : 320;
+  const go = useCallback((delta: number, manual = false) => {
+    const span = 3 * n;
+    let from = pos.current;
+    const target = from + delta;
+    // perto das pontas do trilho, volta (sem animação) para a cópia do meio, que é idêntica na tela
+    if (target < n || target >= 2 * n) {
+      const shift = target < n ? n : -n;
+      if (from + shift >= 0 && from + shift < span) {
+        const offset = now() - x(from);
+        from += shift;
+        place(x(from) + offset, 'none');
+        track.current?.getBoundingClientRect();
+      }
+    }
+    pos.current = Math.max(0, Math.min(span - 1, from + delta));
+    place(x(pos.current), manual ? MANUAL : AUTO);
+    const real = ((pos.current % n) + n) % n;
+    setCurrent(real);
+    if (manual) setAnnounce(`${slides[real].name}, ${real + 1} de ${n}`);
+  }, [n, slides, place, looped]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Vai até um prédio pelo caminho mais curto. */
+  const select = (i: number) => {
+    let delta = i - current;
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+    if (delta) go(delta, true);
   };
 
-  const onPointerDown = (e: React.PointerEvent) => {
+  const clock = useCarouselClock(root, () => go(1), [current], dragging, hover);
+
+  const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    start.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, origin: 0 };
   };
-  const onPointerMove = (e: React.PointerEvent) => {
+  const move = (e: React.PointerEvent) => {
     const s = start.current;
     if (!s || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x;
@@ -95,46 +120,43 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - s.y)) return;
       s.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
-      setPos((p) => recenter(p));
+      setDragging(true);
+      go(0, true); // garante que há cartões dos dois lados
+      s.origin = x(pos.current);
     }
-    setDrag(dx);
+    place(s.origin + dx, 'none');
   };
-  const onPointerEnd = (e: React.PointerEvent) => {
+  const end = (e: React.PointerEvent) => {
     const s = start.current;
     start.current = null;
     if (!s?.moved) return;
+    setDragging(false);
     const dx = e.clientX - s.x;
-    const size = step();
-    const cards = Math.abs(dx) < 36 ? 0 : Math.max(1, Math.round(Math.abs(dx) / size));
-    setDrag(0);
-    if (cards) go(dx < 0 ? cards : -cards, true);
+    const cards = Math.abs(dx) < 36 ? 0 : Math.max(1, Math.round(Math.abs(dx) / metrics.current.step));
+    const delta = dx < 0 ? cards : -cards;
+    pos.current += delta;
+    place(x(pos.current), MANUAL);
+    const real = ((pos.current % n) + n) % n;
+    setCurrent(real);
+    if (delta) setAnnounce(`${slides[real].name}, ${real + 1} de ${n}`);
   };
 
-  const button = 'grid h-12 w-12 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-white transition hover:border-brand-400 hover:bg-brand-500/25 active:translate-y-px';
-
   return (
-    <div ref={root} role="region" aria-roledescription="carrossel" aria-label={label}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}
-      onFocus={(e) => { if (!(e.target as HTMLElement).hasAttribute('data-playpause')) setFocus(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocus(false); }}>
+    <div ref={root} role="region" aria-roledescription="carrossel" aria-label={label} {...clock.focusProps}
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}>
       <div className="container-x flex items-center justify-between gap-4">
         <h3 className="font-display text-[1.35rem] font-bold text-white md:text-2xl">{title}</h3>
-        <div className="flex items-center gap-2" data-wa-avoid>
-          <button type="button" className={`${button} hidden sm:grid`} onClick={() => go(-1, true)} aria-label="Prédio anterior"><Icon name="arrowRight" size={20} className="rotate-180" /></button>
-          {!reduced && (
-            <button type="button" data-playpause className={button} onClick={() => { setPaused((v) => !v); setFocus(false); }} aria-label={paused ? 'Retomar a passagem automática' : 'Pausar a passagem automática'}>
-              <Icon name={paused ? 'play' : 'pause'} size={18} />
-            </button>
-          )}
-          <button type="button" className={`${button} hidden sm:grid`} onClick={() => go(1, true)} aria-label="Próximo prédio"><Icon name="arrowRight" size={20} /></button>
-        </div>
+        {!clock.reduced && (
+          <button type="button" data-playpause className={carouselButton} onClick={clock.toggle} aria-label={clock.paused ? 'Retomar a passagem automática' : 'Pausar a passagem automática'}>
+            <Icon name={clock.paused ? 'play' : 'pause'} size={16} />
+          </button>
+        )}
       </div>
 
-      <div className="carousel mt-5 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing" tabIndex={0} aria-label="Use as setas do teclado para ver outros prédios"
+      <div ref={viewport} className="carousel mt-5 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing" tabIndex={0} aria-label="Use as setas do teclado para ver outros prédios"
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1, true); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1, true); } }}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd} onDragStart={(e) => e.preventDefault()}>
-        <div ref={track} className="carousel-track" data-animate={animate && drag === 0}
-          style={{ ['--pos' as string]: looped ? pos : pos - n, ['--drag' as string]: `${drag}px` }}
-          onTransitionEnd={(e) => { if (e.target === e.currentTarget) setPos((p) => recenter(p)); }}>
+        onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDragStart={(e) => e.preventDefault()}>
+        <div ref={track} className="carousel-track">
           {(looped ? [0, 1, 2] : [1]).flatMap((copy) => slides.map((s, i) => (
             <div key={`${copy}-${i}`} className="carousel-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} de ${n}`} aria-hidden={copy === 1 ? undefined : true} data-copy={copy}>
               {s.node}
@@ -143,14 +165,8 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
         </div>
       </div>
 
-      <div className="container-x mt-5 flex items-center gap-4" data-wa-avoid>
-        <button type="button" className={`${button} sm:hidden`} onClick={() => go(-1, true)} aria-label="Prédio anterior"><Icon name="arrowRight" size={20} className="rotate-180" /></button>
-        <div aria-hidden="true" className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-white/15 sm:max-w-xs">
-          <span className="absolute inset-y-0 left-0 rounded-full bg-brand-500 transition-[transform] duration-500 ease-out" style={{ width: `${100 / n}%`, transform: `translateX(${real * 100}%)` }} />
-        </div>
-        <p aria-hidden="true" className="tnum text-sm text-fg-muted">{String(real + 1).padStart(2, '0')} / {n}</p>
-        <button type="button" className={`${button} sm:hidden`} onClick={() => go(1, true)} aria-label="Próximo prédio"><Icon name="arrowRight" size={20} /></button>
-      </div>
+      <CarouselControls className="container-x mt-6" count={n} current={current} names={slides.map((s) => s.name)}
+        onPrev={() => go(-1, true)} onNext={() => go(1, true)} onSelect={select} previousLabel="Prédio anterior" nextLabel="Próximo prédio" />
       <p aria-live="polite" className="sr-only">{announce}</p>
     </div>
   );
