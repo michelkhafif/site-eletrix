@@ -41,7 +41,7 @@ for (const [from, to] of [['estacao-de-recarga-veiculos-eletricos', '/empresas/'
   const html = read(`${from}/index.html`);
   ok(html.includes(`content="0;url=${to}"`) && /noindex/.test(html), `/${from}/ redireciona para ${to}`);
 }
-for (const f of ['404.html', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', '_redirects']) ok(fs.existsSync(path.join(OUT, f)), `${f} presente`);
+for (const f of ['404.html', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'og/eletrix.png', '_redirects']) ok(fs.existsSync(path.join(OUT, f)), `${f} presente`);
 const total = all.length && Object.keys(pages).length;
 console.log(fails ? `${fails} falha(s)` : `produção ok (${total} páginas indexáveis)`);
 process.exit(fails ? 1 : 0);

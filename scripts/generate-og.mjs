@@ -1,9 +1,12 @@
 /**
- * Gera uma imagem Open Graph (1200x630) por página, com a identidade da marca:
- * foto do empreendimento escurecida, logo ELETRIX, kicker azul e título.
- * Uso: npm run og  (depende de public/images e src/data/pages.json)
+ * Imagens de compartilhamento (1200x630):
+ * - og/eletrix.png: a padrão da marca (ícone do app à esquerda, frase principal à direita), desenhada no
+ *   navegador com as fontes do site;
+ * - uma por página de produto, guia e cidade: foto escurecida, logo ELETRIX, kicker azul e título.
+ * Uso: npm run og  (depende de public/images, public/brand e src/data/pages.json; usa o Edge via Playwright)
  */
 import sharp from 'sharp';
+import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -31,21 +34,48 @@ function wrap(text, max) {
 
 const slug = (p) => (p === '/' ? 'home' : p.replace(/^\/|\/$/g, '').replace(/\//g, '--'));
 
-/** favicon.ico (48 x 48, PNG dentro do contêiner ICO) a partir do favicon.svg, para navegadores e buscadores antigos. */
-async function favicon() {
-  const png = await sharp(path.join(ROOT, 'public/favicon.svg'), { density: 300 }).resize(48, 48).png().toBuffer();
-  const head = Buffer.alloc(22);
-  head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4);
-  head.writeUInt8(48, 6); head.writeUInt8(48, 7); head.writeUInt16LE(1, 10); head.writeUInt16LE(32, 12);
-  head.writeUInt32LE(png.length, 14); head.writeUInt32LE(22, 18);
-  fs.writeFileSync(path.join(ROOT, 'public/favicon.ico'), Buffer.concat([head, png]));
-  console.log('favicon.ico');
-}
-await favicon();
-// remove imagens de páginas que não existem mais
-for (const f of fs.readdirSync(outDir)) if (!Object.keys(pages).some((p) => `${slug(p)}.png` === f)) fs.rmSync(path.join(outDir, f));
+// a lista das páginas com a imagem padrão mora em src/lib/seo.ts (fonte única)
+const seo = fs.readFileSync(path.join(ROOT, 'src/lib/seo.ts'), 'utf8');
+const defaults = [...seo.match(/ogDefaultPages = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+const own = Object.entries(pages).filter(([p]) => !defaults.includes(p));
 
-for (const [p, m] of Object.entries(pages)) {
+async function defaultCard() {
+  const data = (file, type) => `data:${type};base64,${fs.readFileSync(path.join(ROOT, file)).toString('base64')}`;
+  const html = `<!doctype html><meta charset="utf-8"><style>
+    @font-face { font-family: M; src: url(${data('src/fonts/manrope-latin-wght-normal.woff2', 'font/woff2')}); font-weight: 200 800; }
+    * { margin: 0; box-sizing: border-box; }
+    body { width: 1200px; height: 630px; overflow: hidden; background: #050b14; font-family: M, sans-serif; color: #fff; position: relative; }
+    .luz { position: absolute; inset: 0; background: radial-gradient(620px 460px at 235px 315px, rgba(16,183,255,.24), transparent 70%), linear-gradient(115deg, #0a1628 0, #050b14 58%); }
+    .fio { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: linear-gradient(90deg, #0877ad, #10b7ff 45%, #8eddff); }
+    main { position: relative; display: flex; align-items: center; gap: 64px; height: 620px; padding: 0 72px 0 84px; }
+    img.icone { width: 300px; height: 300px; object-fit: contain; filter: drop-shadow(0 26px 40px rgba(0,0,0,.55)); flex: none; }
+    .logo { height: 34px; display: block; margin-bottom: 30px; }
+    h1 { font-size: 62px; line-height: 1.1; letter-spacing: -.028em; font-weight: 800; }
+    h1 span { display: block; }
+    h1 .dois { color: #4ccbff; margin-top: 14px; }
+  </style>
+  <div class="luz"></div><div class="fio"></div>
+  <main>
+    <img class="icone" src="${data('public/brand/icone-app.png', 'image/png')}" alt="">
+    <div>
+      <img class="logo" src="${data('public/brand/eletrix-logo-escuro.svg', 'image/svg+xml')}" alt="">
+      <h1><span class="um">Rede de recarga para carros elétricos.</span><span class="dois">Do prédio à sua vaga.</span></h1>
+    </div>
+  </main>`;
+  const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || 'msedge' });
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(html, { waitUntil: 'load' });
+  await page.evaluate(() => document.fonts.ready);
+  const shot = await page.screenshot();
+  await browser.close();
+  await sharp(shot).png({ compressionLevel: 9, palette: true, quality: 90 }).toFile(path.join(outDir, 'eletrix.png'));
+  console.log('og eletrix (padrão)');
+}
+await defaultCard();
+// remove imagens de páginas que não existem mais ou que passaram a usar a padrão
+for (const f of fs.readdirSync(outDir)) if (f !== 'eletrix.png' && !own.some(([p]) => `${slug(p)}.png` === f)) fs.rmSync(path.join(outDir, f));
+
+for (const [p, m] of own) {
   const { headline, kicker, bg } = m.og;
   const info = images[bg];
   const file = path.join(ROOT, 'public/images', `${bg}-${info.fallback}.jpg`);
