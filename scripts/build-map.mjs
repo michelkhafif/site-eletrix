@@ -127,10 +127,17 @@ const r1 = (n) => Math.round(n * 10) / 10;
 const inside = (s, v) => s.lng >= v.b.lng0 && s.lng <= v.b.lng1 && s.lat >= v.b.lat0 && s.lat <= v.b.lat1;
 /** Pequeno agrupamento em volta do endereço (em frações do tamanho do pin). */
 const cluster = [[0, -0.62], [-0.62, 0.2], [0.62, 0.2]];
+/** Ordem de entrada dos pins: uma região de cada vez, na mesma ordem dos selos da página. */
+const regionOf = Object.fromEntries([
+  ['AC AM AP PA RO RR TO', 0], ['AL BA CE MA PB PE PI RN SE', 1], ['DF GO MS MT', 2], ['ES MG RJ SP', 3], ['PR RS SC', 4],
+].flatMap(([list, i]) => list.split(' ').map((uf) => [uf, i])));
+/** Atraso da entrada: pela região e, dentro dela, da esquerda para a direita. */
+const enter = (s, x, width) => (0.15 + (regionOf[s.uf] ?? 3) * 0.32 + (x / width) * 0.24).toFixed(2);
 let halo = 0;
 function pins(list, v, size, { thin = 0, minGap = 0 } = {}) {
   const kept = [];
   const halos = [], drops = [];
+  let total = 0;
   const placed = list.map((s) => ({ s, xy: v.project(s.lng, s.lat) })).sort((a, b) => a.xy[1] - b.xy[1]);
   for (const { s, xy: [x, y] } of placed) {
     // no mapa geral, a região do detalhe fica com menos pins para não virar mancha
@@ -141,11 +148,14 @@ function pins(list, v, size, { thin = 0, minGap = 0 } = {}) {
     const animated = halo % 3 === 0;
     const delay = ((halo * 0.61) % 4.4).toFixed(2);
     halo += 1;
-    halos.push(`<circle class="${animated ? 'h a' : 'h'}" cx="${r1(x)}" cy="${r1(y - size * 0.45)}" r="${r1(size * (s.pins > 1 ? 1.35 : 0.9))}"${animated ? ` style="animation-delay:${delay}s"` : ''}/>`);
+    const at = enter(s, x, v.width);
+    halos.push(`<g class="d" style="animation-delay:${at}s"><circle class="${animated ? 'h a' : 'h'}" cx="${r1(x)}" cy="${r1(y - size * 0.45)}" r="${r1(size * (s.pins > 1 ? 1.35 : 0.9))}"${animated ? ` style="animation-delay:${delay}s"` : ''}/></g>`);
     const offsets = s.pins > 1 && !crowded ? cluster : [[0, 0]];
-    for (const [dx, dy] of offsets) drops.push(`<use href="#p" transform="translate(${r1(x + dx * size)} ${r1(y + dy * size)}) scale(${size})"${s.status === 'operando' ? '' : ' opacity=".82"'}/>`);
+    const cluster3 = offsets.map(([dx, dy]) => `<use href="#p" transform="translate(${r1(x + dx * size)} ${r1(y + dy * size)}) scale(${size})"${s.status === 'operando' ? '' : ' opacity=".82"'}/>`).join('');
+    drops.push(`<g class="d" style="animation-delay:${at}s">${cluster3}</g>`);
+    total += offsets.length;
   }
-  return { halos: halos.join(''), drops: drops.join(''), count: drops.length };
+  return { halos: halos.join(''), drops: drops.join(''), count: total };
 }
 
 const [fx0, fy0] = main.project(insetView.b.lng0, insetView.b.lat1);
@@ -158,9 +168,10 @@ const k = isize / insetView.width;
 const mainPins = pins(points, main, 23, { thin: 13 });
 const insetPins = pins(points.filter((s) => inside(s, insetView)), insetView, 20, { minGap: 5.5 });
 
-/** Pulso dos halos (só na versão animada). */
+/** Entrada dos pins por região e pulso dos halos (só na versão animada). */
 const pulse = `
-@media (prefers-reduced-motion:no-preference){.a{animation:p 4.4s ease-in-out infinite}}
+@media (prefers-reduced-motion:no-preference){.a{animation:p 4.4s ease-in-out infinite}.d{animation:d .7s cubic-bezier(.2,.9,.25,1.15) backwards}}
+@keyframes d{from{opacity:0;transform:translateY(-16px)}}
 @keyframes p{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:.95;transform:scale(1.55)}}`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" width="${main.width}" height="${main.height}">

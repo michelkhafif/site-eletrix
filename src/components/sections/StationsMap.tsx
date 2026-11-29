@@ -1,0 +1,50 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import mapSummary from '@/data/map.generated.json';
+import { withBase } from '@/config/site';
+
+const ALT = 'Mapa do Brasil com as estações da Eletrix, do Pará ao Rio Grande do Sul, e um detalhe ampliado da Grande São Paulo';
+
+/**
+ * O mapa é um SVG estático. Os pins caem em sequência, região por região, na primeira vez que o mapa
+ * entra na tela: como a animação mora dentro do arquivo e começa quando a imagem é criada, a imagem só
+ * é colocada na página nessa hora (o arquivo já foi baixado um pouco antes). Sem JavaScript, aparece a
+ * versão parada. O espaço fica reservado, então nada se desloca.
+ */
+export function StationsMap() {
+  const ref = useRef<HTMLElement>(null);
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      near.disconnect();
+      fetch(withBase(still ? '/mapa/rede-brasil-parado.svg' : '/mapa/rede-brasil.svg')).catch(() => {});
+    }, { rootMargin: '1400px 0px' });
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); setShow(true); } }, { threshold: 0.18 });
+    near.observe(el);
+    seen.observe(el);
+    return () => { near.disconnect(); seen.disconnect(); };
+  }, []);
+
+  const size = { width: mapSummary.main[0], height: mapSummary.main[1] };
+  return (
+    <figure ref={ref} className="relative mx-auto w-full max-w-[560px]">
+      <div style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+        {show && (
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet={withBase('/mapa/rede-brasil-parado.svg')} />
+            <img src={withBase('/mapa/rede-brasil.svg')} alt={ALT} {...size} decoding="async" className="block h-auto w-full" />
+          </picture>
+        )}
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={withBase('/mapa/rede-brasil-parado.svg')} alt={ALT} {...size} className="block h-auto w-full" />
+        </noscript>
+      </div>
+      <figcaption className="absolute -translate-y-full pb-1.5 text-[0.72rem] font-semibold text-brand-300 sm:text-sm" style={{ left: `${mapSummary.inset.left}%`, top: `${mapSummary.inset.top}%` }}>Grande São Paulo</figcaption>
+    </figure>
+  );
+}
