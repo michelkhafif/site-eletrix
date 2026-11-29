@@ -11,7 +11,7 @@ const FRAME = 1000 / 32;
  * opacity). Começa depois do carregamento, para quando o hero sai da tela ou a aba é escondida, e não roda
  * com movimento reduzido. Para conferência: window.dispatchEvent(new CustomEvent('led:seek', { detail: 5.6 })).
  */
-export function LedRunner({ total }: { total: number }) {
+export function LedRunner({ period, first }: { period: number; first: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const root = ref.current?.closest<HTMLElement>('.hero-media');
@@ -20,8 +20,10 @@ export function LedRunner({ total }: { total: number }) {
       g, on: false, start: Number(g.dataset.start), end: Number(g.dataset.end), travel: Number(g.dataset.travel),
       paths: Array.from(g.querySelectorAll<SVGPathElement>('path')).map((p) => ({ p, dash: Number(p.dataset.dash) })),
     }));
-    const render = (t: number) => {
+    const render = (now: number, wrap = false) => {
       for (const s of segments) {
+        // um trecho que passa do fim da volta continua no começo da seguinte (menos na primeira)
+        const t = wrap && now < s.start && now + period <= s.end ? now + period : now;
         if (t < s.start || t > s.end) {
           if (s.on) { s.g.style.opacity = '0'; s.g.style.display = 'none'; s.on = false; }
           continue;
@@ -38,9 +40,12 @@ export function LedRunner({ total }: { total: number }) {
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       if (now - last < FRAME - 4) return;
-      clock = (clock + Math.min(now - last, 100) / 1000) % total;
+      clock += Math.min(now - last, 100) / 1000;
       last = now;
-      render(clock);
+      // a primeira volta começa limpa; depois o relógio dá a volta entre first e first + period
+      if (clock >= first + 2 * period) clock -= period;
+      const later = clock >= first + period;
+      render(later ? clock - period : clock, later);
     };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; };
     const update = () => {
@@ -65,6 +70,6 @@ export function LedRunner({ total }: { total: number }) {
       document.removeEventListener('visibilitychange', update);
       window.removeEventListener('led:seek', seek);
     };
-  }, [total]);
+  }, [period, first]);
   return <span ref={ref} hidden />;
 }

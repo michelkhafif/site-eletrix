@@ -41,12 +41,16 @@ function pathLen(d: string): number {
 const choreography = [['cabo'], ['plugue'], ['porta', 'tampa'], ['carro', 'paralama'], ['totem'], ['carregador'], ['tomada'], ['orelhao2'], ['predio', 'predio2']];
 const SPEED = 540; // unidades da foto por segundo
 const SNAKE = { head: 34, body: 110, tail: 240 };
-const REST = 1.1; // pausa entre voltas (s)
+const FIRST = 0.4; // quando a luz entra pela primeira vez (s)
 
 const segments = led.segments as Seg[];
 
+/**
+ * Cada passo começa quando o anterior está em 82% do caminho, inclusive de uma volta para a outra:
+ * o próximo "cabo" sai enquanto a luz ainda termina o prédio. Por isso o laço não tem intervalo nem salto.
+ */
 function timeline() {
-  let t = 0.4;
+  let t = FIRST;
   const plan: { seg: Seg; start: number; len: number; tail: number }[] = [];
   for (const group of choreography) {
     let longest = 0;
@@ -58,11 +62,10 @@ function timeline() {
     }
     t += (longest / SPEED) * 0.82;
   }
-  const end = Math.max(...plan.map((p) => p.start + (p.len + p.tail) / SPEED));
-  return { plan, total: end + REST };
+  return { plan, period: t - FIRST };
 }
 
-const { plan, total } = timeline();
+const { plan, period } = timeline();
 const f = (v: number) => Number(v.toFixed(4));
 
 /** Camadas do traço: brilho largo, rastro, corpo, brilho da ponta e ponta quase branca. */
@@ -100,7 +103,7 @@ export function HeroScene() {
           </svg>
         </div>
       </div>
-      <LedRunner total={f(total)} />
+      <LedRunner period={f(period)} first={FIRST} />
     </div>
   );
 }
