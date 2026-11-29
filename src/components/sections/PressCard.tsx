@@ -12,7 +12,7 @@ export function PressCard({ item }: { item: PressItem }) {
       <div className="flex flex-1 flex-col items-start p-6 md:p-7">
         <p className="text-sm font-semibold text-[#066a9b]">{item.outlet} {item.section}, {item.year}</p>
         <h3 className="mt-1.5 flex-1 font-display text-xl font-bold leading-snug text-ink-900">{item.title}</h3>
-        <a href={item.url} target="_blank" rel="noopener noreferrer" data-wa-avoid
+        <a href={item.url} target="_blank" rel="noopener noreferrer"
           className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand-500 px-6 text-[0.95rem] font-semibold text-ink-950 shadow-[0_8px_24px_-12px_rgba(16,183,255,.8)] transition hover:bg-brand-400 active:translate-y-px">
           Ler a matéria<span className="sr-only">: {item.title} (abre em nova aba)</span>
           <Icon name="arrowUpRight" size={17} />

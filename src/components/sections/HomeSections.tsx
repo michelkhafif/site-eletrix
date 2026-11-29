@@ -4,19 +4,22 @@ import { Button } from '@/components/ui/Button';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { Picture } from '@/components/ui/Picture';
 import { StoreBadges } from '@/components/ui/StoreBadges';
-import { PhoneMockup } from '@/components/ui/PhoneMockup';
+import { AppCarousel } from './AppCarousel';
+import { JourneyTrack } from './JourneyTrack';
+import { StationsMap } from './StationsMap';
+import { SiteLink } from '@/components/layout/SiteLink';
 import { WhatsAppGlyph } from '@/components/ui/WhatsAppGlyph';
 import { CheckList } from './Blocks';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { faqLd } from '@/lib/jsonld';
-import { journey, profiles, solutions, type Profile } from '@/data/solutions';
+import { journey, profiles, type Profile } from '@/data/solutions';
+import { menu } from '@/data/destinations';
 import { carouselSlugs, projectBy } from '@/data/projects';
 import { ProjectCarousel } from './ProjectCarousel';
 import { press, testimonials, type Testimonial } from '@/data/content';
 import { PressCard } from './PressCard';
 import { homeDuvidas } from '@/data/faqs';
-import mapSummary from '@/data/map.generated.json';
-import { site, whatsappLink, withBase } from '@/config/site';
+import { site, whatsappLink } from '@/config/site';
 import { wa } from '@/data/whatsapp';
 import { contactHref } from '@/data/services';
 
@@ -24,12 +27,12 @@ const carouselProjects = carouselSlugs.map(projectBy);
 
 /* ------------------------------------------------------------------ QUAL É O SEU CASO */
 const caseCtas: Record<Profile, { href: string; label: string }> = {
-  morador: { href: contactHref({ interesse: 'instalacao-vaga' }), label: 'Pedir visita técnica' },
+  morador: { href: contactHref({ interesse: 'instalacao-vaga' }), label: 'Quero um orçamento' },
   sindico: { href: contactHref({ perfil: 'sindico' }), label: 'Falar com um especialista' },
   negocio: { href: contactHref({ perfil: 'empreendimento' }), label: 'Quero oferecer recarga' },
 };
 const casePhoto: Record<Profile, { name: string; alt: string }> = {
-  morador: { name: 'caso-morador', alt: 'Carregador Eletrix azul-marinho instalado na parede da garagem, com quadro de proteção e placas S.A.V.E.' },
+  morador: { name: 'caso-morador', alt: 'Carregador Eletrix azul-marinho S4 PRO na parede, com caixa de proteção, botão de emergência e placas S.A.V.E.' },
   sindico: { name: 'caso-sindico', alt: 'Carregador azul Eletrix em garagem de condomínio, com quadro identificado, botoeira e placas S.A.V.E.' },
   negocio: { name: 'caso-negocio', alt: 'Garagem com cinco estações de recarga Eletrix lado a lado' },
 };
@@ -37,29 +40,29 @@ const casePhoto: Record<Profile, { name: string; alt: string }> = {
 export function WhichCase() {
   const order: Profile[] = ['morador', 'sindico', 'negocio'];
   return (
-    <Section tone="paper" id="solucoes" labelledBy="caso-t">
+    <Section tone="paper" id="solucoes" labelledBy="caso-t" className="anchor">
       <Container>
         <SectionHeader id="caso-t" title="Qual é o seu caso?" lead="Escolha o seu perfil e veja o que a Eletrix faz por você." />
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        <div data-reveal="seq" className="mt-10 grid gap-6 lg:grid-cols-3">
           {order.map((p) => {
-            const list = solutions.filter((s) => s.profile === p);
             const photo = casePhoto[p];
             return (
-              <article key={p} className="flex flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-ink-900/5">
-                <div className="relative aspect-[4/3] bg-ink-900">
-                  <Picture name={photo.name} alt={photo.alt} fill sizes="(min-width:1024px) 400px, (min-width:640px) 90vw, 100vw" />
-                  <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-ink-950/20 to-transparent" />
+              <article key={p} data-tone="ink" className="case-card flex flex-col overflow-hidden rounded-3xl shadow-lift">
+                <div className="relative aspect-[4/3] overflow-hidden bg-ink-800">
+                  <div className="case-photo absolute inset-0"><Picture name={photo.name} alt={photo.alt} fill sizes="(min-width:1024px) 400px, (min-width:640px) 90vw, 100vw" /></div>
                 </div>
-                <div className="flex flex-1 flex-col p-6 md:p-7">
-                  <h3 className="font-display text-xl font-bold leading-tight text-ink-900">{profiles[p].title}</h3>
-                  <p className="mt-1 text-[1.02rem] font-medium text-accent">“{profiles[p].question}”</p>
-                  <ul className="mt-5 flex-1 space-y-2.5 text-[0.98rem] text-fg">
-                    {[...list.map((s) => ({ slug: s.slug, href: s.href, name: s.name, icon: s.icon as IconName })), ...(p === 'morador' ? [{ slug: 'carregadores', href: '/carregadores/', name: 'Carregadores a partir de R$ 2.799', icon: 'charge' as IconName }] : []), ...(p === 'negocio' ? [{ slug: 'troca', href: '/troca-de-operador/', name: 'Troca de operador', icon: 'refresh' as IconName }] : [])].map((s) => (
-                      <li key={s.slug}>
-                        <Link href={s.href} className="group flex items-center gap-2.5 hover:text-accent">
-                          <Icon name={s.icon} size={18} className="shrink-0 text-brand-600" />
-                          <span className="underline-offset-4 group-hover:underline">{s.name}</span>
-                        </Link>
+                <div className="relative flex flex-1 flex-col p-6 md:p-7">
+                  <span aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-brand-500 via-brand-500/40 to-transparent md:inset-x-7" />
+                  <h3 className="font-display text-[1.35rem] font-bold leading-tight text-white">{profiles[p].title}</h3>
+                  <p className="mt-1 text-[1.02rem] font-medium text-brand-400">“{profiles[p].question}”</p>
+                  <ul className="mt-4 flex-1 text-[0.98rem] text-white/90">
+                    {menu[p].map((s) => (
+                      <li key={s.id}>
+                        <SiteLink href={s.href} className="group flex min-h-11 items-center gap-3 py-1.5 transition-colors duration-150 hover:text-brand-400">
+                          <Icon name={s.icon} size={18} className="shrink-0 text-brand-500" />
+                          <span className="flex-1">{s.caseLabel ?? s.name}</span>
+                          <Icon name="arrowRight" size={15} className="shrink-0 -translate-x-1 text-brand-400 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />
+                        </SiteLink>
                       </li>
                     ))}
                   </ul>
@@ -76,27 +79,27 @@ export function WhichCase() {
 
 /* ------------------------------------------------------------------ HUB */
 const hubPoints: { icon: IconName; title: string; text: string; anchor?: { href: string; label: string } }[] = [
-  { icon: 'key', title: 'Comodato por 36 meses', text: 'Sem mensalidade para o empreendimento.' },
-  { icon: 'handshake', title: 'Rescisão sem multa', text: 'A qualquer momento, por qualquer das partes.' },
-  { icon: 'receipt', title: 'Energia 100% reembolsada', text: 'Com bônus ao local sobre cada kWh cobrado.' },
-  { icon: 'headset', title: 'Suporte 24 horas', text: 'Carregador funcionando em até 12 horas.' },
-  { icon: 'chart', title: 'Dashboard de gerenciamento', text: 'Recargas e carregadores em um painel, mediante solicitação.' },
-  { icon: 'phoneApp', title: 'Aplicativo individualizado', text: 'A experiência no app personalizada para o empreendimento.', anchor: { href: '#app', label: 'Veja o app' } },
+  { icon: 'key', title: 'Sem mensalidade', text: 'Carregador em comodato por 36 meses.' },
+  { icon: 'handshake', title: 'A qualquer momento', text: 'Rescisão sem multa, de qualquer lado.' },
+  { icon: 'receipt', title: 'Com bônus ao local', text: 'Além da energia 100% reembolsada.' },
+  { icon: 'clock', title: 'SLA de 12 horas', text: 'Carregador de volta, com suporte 24 horas.' },
+  { icon: 'chart', title: 'Dados em painel', text: 'Recargas em tempo real, mediante solicitação.' },
+  { icon: 'phoneApp', title: 'Recarga via app', text: 'O motorista paga pelo celular.', anchor: { href: '#app', label: 'Veja o app' } },
 ];
 
 /** Hub e app formam um capítulo só: o iPhone da seção seguinte "sai" daqui, e um item aponta para ele. */
 export function HubFeature() {
   return (
-    <Section tone="ink" id="eletrix-hub" labelledBy="hub-t" className="!pb-36 lg:!pb-44">
+    <Section tone="ink" id="eletrix-hub" labelledBy="hub-t" className="anchor !pb-36 lg:!pb-44">
       <Container className="relative">
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
           <div>
-            <h2 id="hub-t" className="text-h2">Eletrix Hub: recarga tarifada para prédios corporativos e shoppings.</h2>
-            <p className="mt-4 max-w-xl text-lead text-fg-muted">A Eletrix instala, opera e dá suporte. O empreendimento não compra o carregador e não paga mensalidade.</p>
-            <ul className="mt-9 grid gap-x-8 gap-y-6 sm:grid-cols-2">
+            <h2 id="hub-t" data-reveal="title" className="text-h2">Eletrix Hub: recarga tarifada para prédios corporativos e shoppings.</h2>
+            <p className="mt-4 max-w-xl text-lead text-fg-muted">A Eletrix instala, opera e dá suporte. O empreendimento não compra o carregador.</p>
+            <ul data-reveal="seq" className="mt-9 grid gap-x-8 gap-y-6 sm:grid-cols-2">
               {hubPoints.map((p) => (
                 <li key={p.title} className="flex gap-4">
-                  <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${p.anchor ? 'bg-white text-ink-950 ring-4 ring-brand-500/40' : 'bg-brand-500 text-ink-950'}`}><Icon name={p.icon} size={21} /></span>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-500 ring-1 ring-inset ring-brand-500/35"><Icon name={p.icon} size={22} /></span>
                   <span>
                     <span className="block font-display font-bold text-white">{p.title}</span>
                     <span className="block text-[0.95rem] text-fg-muted">{p.text}</span>
@@ -118,7 +121,7 @@ export function HubFeature() {
             <p className="mt-5 text-[0.97rem] text-fg-muted">Quer os detalhes do modelo? <Link href="/eletrix-hub/" className="font-semibold text-brand-400 underline underline-offset-4 hover:no-underline">Ver como funciona o Hub</Link></p>
           </div>
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-lift ring-1 ring-white/10">
+            <div data-reveal="media" className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-lift ring-1 ring-white/10">
               <Picture name="totem-orelhao" alt="Dois totens orelhão Eletrix com carregadores, ao lado de um carro elétrico carregando" fill sizes="(min-width:1024px) 480px, 90vw" position="42% 16%" />
               <div className="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" />
             </div>
@@ -134,18 +137,15 @@ const appSteps = ['Baixe o app e cadastre a forma de pagamento.', 'Ache a estaç
 
 export function AppSection() {
   return (
-    <Section tone="paper" labelledBy="app-t" className="!pt-0 md:!pt-0">
+    <Section tone="light" labelledBy="app-t" className="!pt-0 md:!pt-0">
       {/* alvo do menu "App": fica na altura do topo do iPhone, que avança sobre a seção de cima */}
-      <span id="app" aria-hidden="true" className="absolute left-0 -top-28 h-px w-px lg:-top-64" />
+      <span id="app" aria-hidden="true" className="absolute left-0 -top-28 h-px w-px lg:-top-24" />
       <Container>
-        <div className="grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          <div className="relative z-10 -mt-24 lg:order-2 lg:-mt-60 lg:justify-self-center">
-            <PhoneMockup className="!w-[min(236px,62vw)] lg:!w-[290px]">
-              <Picture name="app-tela" alt="Tela do app Eletrix com o mapa das estações de recarga em São Paulo" fill sizes="290px" position="50% 0%" />
-            </PhoneMockup>
-          </div>
-          <div className="lg:order-1 lg:pt-20">
-            <h2 id="app-t" className="text-h2 max-w-xl">Encontre, recarregue e pague pelo celular.</h2>
+        {/* no desktop, a base do iPhone fica na linha do "Baixe o App" e só o topo avança sobre o Hub */}
+        <div className="app-grid">
+          <AppCarousel />
+          <div className="app-text">
+            <h2 id="app-t" data-reveal="title" className="text-h2 max-w-xl">Encontre, recarregue e pague pelo celular.</h2>
             <p className="mt-4 max-w-lg text-lead text-fg-muted">O app Eletrix é a porta de entrada do motorista em cada estação, com pagamento por cartão de crédito ou saldo em carteira.</p>
             <ol className="mt-7 space-y-3.5">
               {appSteps.map((t, i) => (
@@ -172,40 +172,43 @@ const stepIcon: Record<string, IconName> = { Medir: 'gauge', Preparar: 'route', 
 
 export function Journey() {
   return (
-    <Section tone="light" labelledBy="jornada-t" className="!pb-12 md:!pb-16">
-      <Container>
+    <Section tone="ink" id="sindicos" labelledBy="jornada-t" className="anchor overflow-hidden !pb-12 md:!pb-16">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-10 h-[460px] w-[460px] rounded-full bg-brand-500/[0.09] blur-[130px]" />
+      <Container className="relative">
         <div className="max-w-2xl">
-          <h2 id="jornada-t" className="text-h2">Para síndicos e gestores: medir, preparar, controlar e regularizar.</h2>
+          <h2 id="jornada-t" data-reveal="title" className="text-h2">Para síndicos e gestores: medir, preparar, controlar e regularizar.</h2>
           <p className="mt-4 text-lead text-fg-muted">Contrate só o que precisa ou o pacote completo. Um só parceiro, do laudo à regularização.</p>
         </div>
-        <ol className="mt-12 grid gap-y-9 lg:grid-cols-4 lg:gap-x-6">
+        <JourneyTrack className="mt-12 grid gap-y-9 lg:grid-cols-4 lg:gap-x-6">
           {journey.map((s, i) => (
             <li key={s.slug} className="relative pl-16 lg:pl-0 lg:text-center">
               {i < journey.length - 1 && (
-                <span aria-hidden="true" className="absolute -bottom-9 left-5 top-12 w-0.5 -translate-x-1/2 bg-brand-500/45 lg:bottom-auto lg:left-[calc(50%+1.75rem)] lg:top-5 lg:h-0.5 lg:w-[calc(100%-2rem)] lg:translate-x-0 lg:-translate-y-1/2" />
+                <span aria-hidden="true" className="journey-line absolute -bottom-9 left-5 top-12 w-0.5 -translate-x-1/2 lg:bottom-auto lg:left-[calc(50%+1.75rem)] lg:top-5 lg:h-0.5 lg:w-[calc(100%-2rem)] lg:translate-x-0 lg:-translate-y-1/2">
+                  <svg viewBox="0 0 2 100" preserveAspectRatio="none" className="h-full w-full lg:hidden"><path d="M1 0V100" pathLength={1} /></svg>
+                  <svg viewBox="0 0 100 2" preserveAspectRatio="none" className="hidden h-full w-full lg:block"><path d="M0 1H100" pathLength={1} /></svg>
+                </span>
               )}
-              <span className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full bg-brand-500 font-display text-lg font-extrabold text-ink-950 shadow-[0_0_0_5px_#fff] lg:static lg:mx-auto">{i + 1}</span>
-              <h3 className="font-display text-[1.45rem] font-extrabold leading-none text-ink-900 lg:mt-5">{s.step}</h3>
+              <span className="journey-node absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full font-display text-lg font-extrabold lg:static lg:mx-auto">{i + 1}</span>
+              <h3 className="font-display text-[1.45rem] font-extrabold leading-none text-white lg:mt-5">{s.step}</h3>
               <p className="mt-1.5 flex items-center gap-2 font-semibold text-accent lg:justify-center"><Icon name={stepIcon[s.step!]} size={17} />{s.name}</p>
               <p className="mt-2 text-[0.97rem] text-fg-muted lg:mx-auto lg:max-w-[16rem]">{s.tagline}</p>
-              {s.slug !== 'adequacao-it-41' && s.price && <p className="mt-2 text-sm font-semibold text-ink-900">{s.price}</p>}
-              <Link href={s.href} className="mt-3 inline-block text-[0.95rem] font-semibold text-accent underline underline-offset-4 hover:no-underline">Saiba mais<span className="sr-only">: {s.name}</span></Link>
+              {s.slug !== 'adequacao-it-41' && s.price && <p className="mt-2 text-sm font-semibold text-white">{s.price}</p>}
+              <Link href={s.href} className="mt-1 inline-flex min-h-11 items-center text-[0.95rem] font-semibold text-accent underline underline-offset-4 hover:no-underline">Saiba mais<span className="sr-only">: {s.name}</span></Link>
             </li>
           ))}
-        </ol>
+        </JourneyTrack>
         {/* fechamento da seção: um bloco que encerra as quatro etapas, alinhado à mesma grade */}
-        <div data-tone="ink" className="relative mt-12 overflow-hidden rounded-3xl p-6 md:mt-14 md:p-9 lg:grid lg:grid-cols-4 lg:items-center lg:gap-x-6">
+        <div data-tone="light" className="relative mt-12 overflow-hidden rounded-3xl p-6 shadow-lift md:mt-14 md:p-9 lg:grid lg:grid-cols-4 lg:items-center lg:gap-x-6">
           <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand-700 via-brand-500 to-brand-300" />
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full bg-brand-500/25 blur-[90px]" />
           <div className="relative flex gap-4 lg:col-span-3 lg:items-center">
-            <span className="hidden h-14 w-14 shrink-0 place-items-center rounded-2xl bg-brand-500 text-ink-950 sm:grid"><Icon name="clipboard" size={26} /></span>
+            <span className="hidden h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink-900 text-brand-500 sm:grid"><Icon name="clipboard" size={26} /></span>
             <div>
-              <p className="font-display text-[1.45rem] font-extrabold leading-tight text-white md:text-[1.7rem]">Não sabe por onde começar?</p>
-              <p className="mt-1.5 text-fg-muted">A gente avalia o seu prédio e indica o primeiro passo. <Link href="/condominios/" className="font-semibold text-brand-400 underline underline-offset-4 hover:no-underline">Ver o caminho completo</Link></p>
+              <p className="font-display text-[1.45rem] font-extrabold leading-tight text-fg md:text-[1.7rem]">Não sabe por onde começar?</p>
+              <p className="mt-1.5 text-fg-muted">A gente avalia o seu prédio e indica o primeiro passo. <Link href="/condominios/" className="font-semibold text-accent underline underline-offset-4 hover:no-underline">Ver o caminho completo</Link></p>
             </div>
           </div>
           <div className="relative mt-6 lg:mt-0 lg:justify-self-end">
-            <Button href={contactHref({ perfil: 'sindico' })} size="lg" className="w-full lg:w-auto">Agendar avaliação do prédio</Button>
+            <Button href={contactHref({ perfil: 'sindico' })} size="lg" magnetic className="w-full lg:w-auto">Agendar avaliação do prédio</Button>
           </div>
         </div>
       </Container>
@@ -219,12 +222,12 @@ const regions = ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'];
 export function Stations() {
   const [estacoes, cidades, estados] = site.stats;
   return (
-    <Section tone="dark" id="estacoes" labelledBy="est-t" className="scroll-mt-0 overflow-hidden !pb-14 md:!pb-20">
+    <Section tone="dark" id="estacoes" labelledBy="est-t" className="anchor overflow-hidden !pb-14 md:!pb-20">
       <div aria-hidden="true" className="pointer-events-none absolute -left-32 top-24 h-[520px] w-[520px] rounded-full bg-brand-500/[0.09] blur-[140px]" />
       <Container className="relative">
         <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
-            <h2 id="est-t" className="text-[clamp(2.1rem,1.4rem+2.9vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.03em]">Onde a Eletrix opera.</h2>
+            <h2 id="est-t" data-reveal="title" className="text-[clamp(2.1rem,1.4rem+2.9vw,3.6rem)] font-extrabold leading-[1.06] tracking-[-0.03em]">Onde a Eletrix opera.</h2>
             <p className="mt-5 max-w-md text-lead text-fg-muted">
               Mais de <strong className="font-semibold text-white">{estacoes.value} estações de recarga</strong> em mais de {cidades.value} cidades e {estados.value} estados, nas cinco regiões do país.
             </p>
@@ -237,22 +240,11 @@ export function Stations() {
             </ul>
             <p className="mt-7 hidden max-w-sm border-l-2 border-brand-500 pl-4 text-[0.97rem] text-fg-muted lg:block">Os pontos azuis marcam endereços com recarga Eletrix, em operação ou em instalação. No detalhe, a Grande São Paulo.</p>
           </div>
-          <figure className="relative mx-auto w-full max-w-[560px]">
-            <picture>
-              <source media="(prefers-reduced-motion: reduce)" srcSet={withBase('/mapa/rede-brasil-parado.svg')} />
-              <img
-                src={withBase('/mapa/rede-brasil.svg')}
-                alt="Mapa do Brasil com as estações da Eletrix, do Pará ao Rio Grande do Sul, e um detalhe ampliado da Grande São Paulo"
-                width={mapSummary.main[0]} height={mapSummary.main[1]} loading="lazy" decoding="async"
-                className="block h-auto w-full"
-              />
-            </picture>
-            <figcaption className="absolute -translate-y-full pb-1.5 text-[0.72rem] font-semibold text-brand-300 sm:text-sm" style={{ left: `${mapSummary.inset.left}%`, top: `${mapSummary.inset.top}%` }}>Grande São Paulo</figcaption>
-          </figure>
+          <StationsMap />
         </div>
       </Container>
 
-      <div className="relative mt-14 md:mt-20">
+      <div id="portfolio" className="anchor-inner relative mt-14 md:mt-20">
         <div aria-hidden="true" className="absolute inset-x-0 -top-7 h-px bg-gradient-to-r from-transparent via-brand-500/60 to-transparent md:-top-10" />
         <ProjectCarousel
           title="Alguns endereços da rede"
@@ -261,7 +253,7 @@ export function Stations() {
             name: p.name,
             node: (
               <article className="relative aspect-square overflow-hidden rounded-2xl bg-ink-800 ring-1 ring-white/10">
-                <Picture name={p.image} alt={p.alt} fill position={p.focus} sizes="(min-width:1280px) 384px, (min-width:768px) 336px, 72vw" />
+                <Picture name={p.image} alt={p.alt} fill position={p.focus} sizes="(min-width:1280px) 384px, (min-width:768px) 336px, (min-width:445px) 320px, 72vw" />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent" />
                 <h4 className="absolute inset-x-0 bottom-0 p-4 font-display text-[1.05rem] font-bold leading-tight text-white md:p-5 md:text-lg">
                   {p.name}<span className="mt-0.5 block font-sans text-sm font-normal text-white/80">{p.city}, {p.uf}</span>
@@ -284,20 +276,21 @@ const pillars = [
 
 export function Why() {
   return (
-    <Section tone="paper" labelledBy="why-t" className="overflow-hidden">
+    <Section tone="light" labelledBy="why-t" className="overflow-hidden">
       <Container>
-        <div className="grid items-center gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+          {/* no celular as fotos ficam baixas (16:10), para o texto ter o protagonismo */}
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl shadow-lift lg:w-[82%]">
-              <Picture name="case-4" alt="Estação de recarga Eletrix numerada em uma parede de garagem" fill sizes="(min-width:1024px) 420px, 90vw" />
+            <div data-reveal="media" className="relative aspect-[16/10] overflow-hidden rounded-3xl shadow-lift lg:aspect-[4/5] lg:w-[82%]">
+              <Picture name="case-4" alt="Estação de recarga Eletrix numerada em uma parede de garagem" fill sizes="(min-width:1024px) 420px, 90vw" className="object-[50%_42%] lg:object-center" />
             </div>
-            <div className="absolute -bottom-6 right-0 aspect-[4/3] w-[58%] overflow-hidden rounded-2xl border-[6px] border-[#e3f5fe] shadow-lift">
+            <div className="absolute -bottom-5 right-0 aspect-[4/3] w-[38%] overflow-hidden rounded-2xl border-4 border-white shadow-lift lg:-bottom-6 lg:w-[58%] lg:border-[6px]">
               <Picture name="hub-recarga" alt="Técnico da Eletrix conectando o plug a uma estação de recarga" fill sizes="280px" position="60% 50%" />
             </div>
           </div>
           <div>
-            <h2 id="why-t" className="text-h2">Por que a Eletrix.</h2>
-            <ul className="mt-8 divide-y divide-ink-900/10 border-y border-ink-900/10">
+            <h2 id="why-t" data-reveal="title" className="text-h2">Por que a Eletrix.</h2>
+            <ul data-reveal="seq" className="mt-8 divide-y divide-ink-900/10 border-y border-ink-900/10">
               {pillars.map((p) => (
                 <li key={p.title} className="grid gap-1 py-6 sm:grid-cols-[8.5rem_1fr] sm:gap-6">
                   <h3 className="font-display text-2xl font-extrabold text-accent">{p.title}</h3>
@@ -393,7 +386,7 @@ export function Testimonials() {
 /* ------------------------------------------------------------------ IMPRENSA */
 export function PressSection() {
   return (
-    <Section tone="paper" labelledBy="imp-t">
+    <Section tone="light" labelledBy="imp-t">
       <Container>
         <SectionHeader id="imp-t" title="A Eletrix no Estadão." />
         <ul className="mt-10 grid gap-6 md:grid-cols-2">
@@ -412,7 +405,7 @@ export function PressSection() {
 /* ------------------------------------------------------------------ DÚVIDAS FREQUENTES */
 export function HomeDuvidas() {
   return (
-    <Section tone="light" labelledBy="duv-t" id="duvidas">
+    <Section tone="paper" labelledBy="duv-t" id="duvidas" className="anchor">
       <JsonLd data={faqLd(homeDuvidas.map(({ q, a }) => ({ q, a })))} />
       <Container>
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">

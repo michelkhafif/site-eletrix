@@ -67,7 +67,7 @@ export function Analytics() {
     setChoice(v);
   };
   return (
-    <div role="region" aria-label="Aviso de cookies" data-wa-avoid className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-xl rounded-2xl border border-white/15 bg-ink-900 p-4 text-sm text-white shadow-lift md:bottom-6 md:left-6 md:right-auto">
+    <div role="region" aria-label="Aviso de cookies" className="fixed inset-x-4 bottom-20 z-50 mx-auto max-w-xl rounded-2xl border border-white/15 bg-ink-900 p-4 text-sm text-white shadow-lift md:bottom-6 md:left-6 md:right-auto">
       <p className="text-muted-dark">
         Usamos cookies de medição para entender como o site é usado. Você pode recusar. Saiba mais na{' '}
         <Link href="/politica-de-privacidade/" className="text-brand-400 underline underline-offset-4">política de privacidade</Link>.

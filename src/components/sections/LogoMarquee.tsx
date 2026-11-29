@@ -62,12 +62,12 @@ function LogoTrack({ list, tone, scale = 1, gap, speed = 55 }: { list: Partner[]
   );
 }
 
-/** Faixa da home: todos os parceiros, rolando devagar e sem controles. */
+/** Faixa da home: todos os parceiros, de ponta a ponta, rolando devagar. Nada pausa o movimento. */
 export function LogoMarquee() {
   return (
     <div role="group" aria-label="Parceiros e clientes da Eletrix">
-      <div className="sm:hidden"><LogoTrack list={partners} tone="light" scale={0.92} gap={44} speed={46} /></div>
-      <div className="hidden sm:block"><LogoTrack list={partners} tone="light" scale={1.08} gap={68} speed={58} /></div>
+      <div className="sm:hidden"><LogoTrack list={partners} tone="light" scale={1.09} gap={48} speed={46} /></div>
+      <div className="hidden sm:block"><LogoTrack list={partners} tone="light" scale={1.28} gap={76} speed={58} /></div>
     </div>
   );
 }
@@ -96,15 +96,15 @@ function Tile({ p, name }: { p: Partner; name: string }) {
 }
 
 /**
- * Três faixas em direções alternadas e velocidades um pouco diferentes. Pausam com o mouse em cima
- * ou com o foco; com movimento reduzido, dão lugar a uma grade parada (7 x 4 no desktop).
+ * Três faixas em direções alternadas e velocidades um pouco diferentes, sem pausa (como a faixa da home).
+ * Com movimento reduzido, dão lugar a uma grade parada (7 x 4 no desktop).
  */
 export function PartnerRows() {
   const rows = ([1, 2, 3] as const).map((r) => partners.filter((p) => p.row === r));
   const durations = [64, 76, 70];
   return (
     <>
-      <div className="partner-rows space-y-3 md:space-y-4" tabIndex={0} role="group" aria-label="Logos dos parceiros. Passe o mouse ou foque nesta área para pausar.">
+      <div className="partner-rows space-y-3 md:space-y-4" role="group" aria-label="Logos dos parceiros">
         {rows.map((list, i) => (
           <div key={i} className="marquee">
             <div className="marquee-track flex" style={{ animationDuration: `${durations[i]}s`, animationDirection: i === 1 ? 'reverse' : 'normal' }}>

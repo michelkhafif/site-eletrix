@@ -5,6 +5,8 @@ import { BASE_PATH } from '@/config/site';
 import { Hero, LogoStrip } from '@/components/sections/home';
 import { WhichCase, HubFeature, Journey, Stations, Why, SwitchOperator, AppSection, Testimonials, PressSection, HomeDuvidas } from '@/components/sections/HomeSections';
 import { FinalContact } from '@/components/sections/FinalContact';
+import { VagaSection } from '@/components/sections/VagaSection';
+import { It41Section } from '@/components/sections/It41Section';
 
 export const metadata = pageMeta('/');
 
@@ -25,7 +27,9 @@ export default function Home() {
       <WhichCase />
       <HubFeature />
       <AppSection />
+      <VagaSection />
       <Journey />
+      <It41Section />
       <Stations />
       <Why />
       <SwitchOperator />
