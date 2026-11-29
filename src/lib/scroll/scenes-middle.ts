@@ -2,6 +2,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { clamp, type Scene } from './types';
+import { scrubbed } from './scrub';
 
 const q = (el: Element, s: string) => Array.from(el.querySelectorAll<HTMLElement>(s));
 
@@ -119,13 +120,14 @@ export const it41: Scene = (el, { wide }) => {
     // distância de cada item até o meio da fileira (os itens não se movem; os cartões dentro deles, sim)
     const toCenter = (i: number) => { const list = items[0].parentElement!; return list.offsetWidth / 2 - (items[i].offsetLeft - items[0].offsetLeft + items[i].offsetWidth / 2); };
     gsap.set(cards, { zIndex: (i: number) => [1, 3, 4, 2][i], position: 'relative' });
-    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 48%', scrub: 0.8, invalidateOnRefresh: true } })
+    scrubbed({ trigger: el, start: 'top 94%', end: 'top 48%', scrub: 0.8 }, (tl) => tl
       .fromTo(cards, { x: (i) => toCenter(i), y: (i) => [44, 10, 0, 30][i], rotation: (i) => [-11, -3.5, 4, 10.5][i], scale: 0.9 },
         { x: 0, y: 0, rotation: 0, scale: 1, ease: 'power2.inOut', duration: 1, stagger: 0.04 }, 0)
-      .fromTo(captions, { opacity: 0, y: 14 }, { opacity: 1, y: 0, ease: 'power1.out', duration: 0.3, stagger: 0.07 }, 0.72);
+      .fromTo(captions, { opacity: 0, y: 14 }, { opacity: 1, y: 0, ease: 'power1.out', duration: 0.3, stagger: 0.07 }, 0.72));
   } else {
     // a primeira se ergue e as seguintes chegam pela borda direita, uma atrás da outra
-    gsap.fromTo(cards, { x: (i) => (i ? 130 + i * 40 : 0), y: (i) => (i ? 40 : 90), rotation: (i) => (i ? 9 : -7), scale: (i) => (i ? 0.94 : 0.86), opacity: 0.35, transformOrigin: '0% 100%' },
-      { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power1.out', duration: 1, stagger: 0.22, scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 50%', scrub: 0.6 } });
+    scrubbed({ trigger: el, start: 'top 94%', end: 'top 50%', scrub: 0.6 }, (tl) => tl.fromTo(cards,
+      { x: (i) => (i ? 130 + i * 40 : 0), y: (i) => (i ? 40 : 90), rotation: (i) => (i ? 9 : -7), scale: (i) => (i ? 0.94 : 0.86), opacity: 0.35, transformOrigin: '0% 100%' },
+      { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power1.out', duration: 1, stagger: 0.22 }));
   }
 };

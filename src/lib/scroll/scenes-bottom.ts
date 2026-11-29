@@ -1,6 +1,7 @@
 /** Títulos que carregam, troca de operador, depoimentos e o fechamento com o símbolo. */
 import { gsap } from 'gsap';
 import type { Scene } from './types';
+import { scrubbed } from './scrub';
 
 const q = <T extends Element = HTMLElement>(el: Element, s: string) => Array.from(el.querySelectorAll(s)) as unknown as T[];
 
@@ -22,7 +23,7 @@ function splitWords(el: Element, make: (word: string) => HTMLElement): [HTMLElem
 export const words: Scene = (el) => {
   const [list, undo] = splitWords(el, (word) => Object.assign(document.createElement('span'), { textContent: word }));
   // peças miúdas são redesenhadas no lugar (force3D: false): dezenas de camadas custariam mais que a pintura
-  gsap.fromTo(list, { opacity: 0.36 }, { opacity: 1, ease: 'none', force3D: false, stagger: 0.6, duration: 1, scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.5 } });
+  scrubbed({ trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.5 }, (tl) => tl.fromTo(list, { opacity: 0.36 }, { opacity: 1, ease: 'none', force3D: false, stagger: 0.6, duration: 1 }));
   return undo;
 };
 
@@ -30,13 +31,14 @@ export const words: Scene = (el) => {
 export const switchOperator: Scene = (el, { wide }) => {
   const card = el.querySelector('.switch-card')!;
   const items = q(card, 'li');
-  const tl = gsap.timeline({ scrollTrigger: { trigger: card.parentElement, start: wide ? 'top 86%' : 'top 96%', end: wide ? 'top 30%' : 'top 54%', scrub: 0.6 } });
-  tl.fromTo(card, wide ? { x: 120, rotationY: -24, opacity: 0.35, transformPerspective: 1100, transformOrigin: '100% 50%' } : { y: 56, scale: 0.92, opacity: 0.6 },
-    { x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1, ease: 'power2.out', duration: wide ? 1 : 0.6 }, 0);
   const first = wide ? 0.55 : 0.2, gap = wide ? 0.22 : 0.17;
-  items.forEach((li, i) => {
-    tl.fromTo(li.firstElementChild, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, force3D: false, ease: 'back.out(2.6)', duration: 0.35 }, first + i * gap)
-      .fromTo(li, { opacity: 0.45 }, { opacity: 1, ease: 'none', duration: 0.3 }, first + i * gap);
+  scrubbed({ trigger: card.parentElement, start: wide ? 'top 86%' : 'top 96%', end: wide ? 'top 30%' : 'top 54%', scrub: 0.6 }, (tl) => {
+    tl.fromTo(card, wide ? { x: 120, rotationY: -24, opacity: 0.35, transformPerspective: 1100, transformOrigin: '100% 50%' } : { y: 56, scale: 0.92, opacity: 0.6 },
+      { x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1, ease: 'power2.out', duration: wide ? 1 : 0.6 }, 0);
+    items.forEach((li, i) => {
+      tl.fromTo(li.firstElementChild, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, force3D: false, ease: 'back.out(2.6)', duration: 0.35 }, first + i * gap)
+        .fromTo(li, { opacity: 0.45 }, { opacity: 1, ease: 'none', duration: 0.3 }, first + i * gap);
+    });
   });
 };
 
@@ -54,7 +56,7 @@ export const voices: Scene = (el) => {
     mark.classList.add('mk-armed');
     // o espaço entre duas palavras marcadas entra na barra da anterior, para a marca ficar contínua
     list.slice(0, -1).forEach((s) => s.classList.add('mk-join'));
-    gsap.fromTo(list.map((s) => s.firstElementChild), { scaleX: 0 }, { scaleX: 1, ease: 'none', force3D: false, stagger: 1, duration: 1, scrollTrigger: { trigger: mark, start: 'top 82%', end: 'bottom 48%', scrub: 0.5 } });
+    scrubbed({ trigger: mark, start: 'top 82%', end: 'bottom 48%', scrub: 0.5 }, (tl) => tl.fromTo(list.map((s) => s.firstElementChild), { scaleX: 0 }, { scaleX: 1, ease: 'none', force3D: false, stagger: 1, duration: 1 }));
     return () => { mark.classList.remove('mk-armed'); restore(); };
   });
   return () => undo.forEach((f) => f());
@@ -69,10 +71,10 @@ export const closing: Scene = (el) => {
   const seal = el.querySelector<HTMLElement>('.seal')!;
   // começa encostado no fim da seção anterior (64 px abaixo do lugar final) e sobe por cima dela
   gsap.fromTo(card, { y: 64, scale: 0.94, transformOrigin: '50% 0%' }, { y: 0, scale: 1, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 46%', scrub: 0.6 } });
-  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top 82%', end: 'top 18%', scrub: 0.8, onUpdate: (s) => seal.toggleAttribute('data-full', s.progress > 0.985) } })
+  scrubbed({ trigger: el, start: 'top 82%', end: 'top 18%', scrub: 0.8, onUpdate: (s) => seal.toggleAttribute('data-full', s.progress > 0.985) }, (tl) => tl
     .fromTo(seal.querySelector('.seal-in'), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, 0)
     .fromTo(q(seal, '.seal-arc'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7 }, 0.7)
     .fromTo(q(seal, '.seal-ring'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55 }, 1.15)
-    .fromTo(seal.querySelector('.seal-out'), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, 1.6);
+    .fromTo(seal.querySelector('.seal-out'), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, 1.6), { ease: 'none' });
   return () => seal.removeAttribute('data-full');
 };

@@ -23,7 +23,8 @@ async function open(path = '/', { w = 1440, h = 900, reduced = false, js = true,
   page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') noise.push(`${path} ${m.text()}`); });
   page.on('response', (r) => { if (r.status() >= 400 && !/nao-existe/.test(r.url())) noise.push(`${r.status()} ${r.url()}`); });
   await page.goto(base + path, { waitUntil: js ? 'networkidle' : 'load' });
-  if (js) await sleep(page, 700);
+  // sem JavaScript, ainda há a abertura do hero em CSS: espera ela terminar
+  await sleep(page, js ? 700 : 1800);
   return { ctx, page };
 }
 /** rola até y em passos, como uma pessoa, para as cenas serem montadas no caminho */
@@ -223,7 +224,7 @@ await block('B-6 cenas ligadas à rolagem', async () => {
       const span = Math.abs(done - start);
       ok(span > 0.4, `B-6 ${w} ${name}: avança ao descer`, `${start.toFixed(2)} -> ${done.toFixed(2)}`);
       ok(Math.abs(back - done) > span * 0.03 || Math.abs(mid - done) <= span * 0.03, `B-6 ${w} ${name}: volta ao subir um pouco`, `fim ${done.toFixed(2)} volta ${back.toFixed(2)}`);
-      ok(Math.abs(rewound - start) <= Math.max(span * 0.12, 0.35), `B-6 ${w} ${name}: desfaz por inteiro`, `início ${start.toFixed(2)} desfeito ${rewound.toFixed(2)}`);
+      ok(Math.abs(rewound - start) <= Math.max(span * 0.12, 0.35), `B-6 ${w} ${name}: desfaz por inteiro, sem pulo ao começar`, `início ${start.toFixed(2)} desfeito ${rewound.toFixed(2)}`);
       await glide(page, end, 300);
     }
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `B-6 ${w}: sem rolagem horizontal`);

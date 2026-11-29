@@ -1,6 +1,7 @@
 /** Estações: a rede se acende no mapa; os prédios chegam; "Por que a Eletrix" abre como cortina. */
 import { gsap } from 'gsap';
-import { clamp, span, type Scene } from './types';
+import { span, type Scene } from './types';
+import { scrubbed } from './scrub';
 
 const q = <T extends Element = HTMLElement>(el: Element, s: string) => Array.from(el.querySelectorAll(s)) as unknown as T[];
 
@@ -91,15 +92,15 @@ export const why: Scene = (el, { wide }) => {
   const photo = el.querySelector('.why-photo')!;
   const open = { trigger: photo, start: 'top 88%', end: wide ? 'center 50%' : 'center 56%', scrub: 0.7 };
   // a cortina parte com quase metade aberta: uma fresta estreita pareceria foto que não carregou
-  gsap.timeline({ defaults: { duration: 1, ease: 'power1.out' }, scrollTrigger: { ...open, onUpdate: (s) => photo.toggleAttribute('data-open', s.progress > 0.97) } })
+  scrubbed({ ...open, onUpdate: (s) => photo.toggleAttribute('data-open', s.progress > 0.97) }, (tl) => tl
     .fromTo(photo.querySelector('.why-curtain-left'), { xPercent: 0 }, { xPercent: -101 }, 0)
     .fromTo(photo.querySelector('.why-curtain-right'), { xPercent: 0 }, { xPercent: 101 }, 0)
     .fromTo(photo.querySelector('.why-zoom'), { scale: 1.35 }, { scale: 1 }, 0)
-    .fromTo(el.querySelector('.why-inset'), { x: wide ? 110 : 70, y: 34, rotation: 9, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.6 }, 0.4);
+    .fromTo(el.querySelector('.why-inset'), { x: wide ? 110 : 70, y: 34, rotation: 9, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.6 }, 0.4), { duration: 1, ease: 'power1.out' });
   q(el, '.why-pillar').forEach((pillar) => {
-    gsap.timeline({ scrollTrigger: { trigger: pillar, start: 'top 94%', end: 'top 64%', scrub: 0.6 } })
-      .fromTo(pillar.querySelector('.why-body'), { y: 40, opacity: clamp(0.3) }, { y: 0, opacity: 1, ease: 'power2.out', duration: 1 }, 0)
-      .fromTo(pillar.querySelector('.why-bar'), { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0);
+    scrubbed({ trigger: pillar, start: 'top 94%', end: 'top 64%', scrub: 0.6 }, (tl) => tl
+      .fromTo(pillar.querySelector('.why-body'), { y: 40, opacity: 0.3 }, { y: 0, opacity: 1, ease: 'power2.out', duration: 1 }, 0)
+      .fromTo(pillar.querySelector('.why-bar'), { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0));
   });
   return () => photo.removeAttribute('data-open');
 };
