@@ -30,7 +30,8 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: '#050B14', colorScheme: 'light', width: 'device-width', initialScale: 1 };
+// "cover" deixa o fundo escuro ocupar as áreas do entalhe; o conteúdo é afastado com env(safe-area-inset-*)
+export const viewport: Viewport = { themeColor: '#050B14', colorScheme: 'light', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 const motionScript = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}`;
 

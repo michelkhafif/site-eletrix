@@ -93,7 +93,7 @@ export function MobileMenu({ open, onDismiss, onNavigate, before, after, current
       <div className="drawer-scrim" aria-hidden="true" onClick={onDismiss} />
       <div id="menu-mobile" ref={panel} role="dialog" aria-modal="true" aria-label="Menu" data-tone="dark" className="drawer-panel"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
+        <div className="flex h-[72px] shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
           <Logo height={18} onClick={onNavigate('/')} />
           <button ref={closeButton} type="button" onClick={onDismiss} aria-label="Fechar menu" className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white active:scale-95 active:bg-white/10">
             <Icon name="close" size={22} />
