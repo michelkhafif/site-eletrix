@@ -425,7 +425,7 @@ await block('B-7.4 acabamentos', async () => {
   const lost = await open('/nao-existe-esta-pagina/');
   ok(await lost.page.getByRole('heading', { name: 'Essa página não está por aqui.' }).isVisible() && await lost.page.getByRole('link', { name: 'Ir para a página inicial' }).isVisible() && await lost.page.locator('main a[href^="https://wa.me/"]').count() === 1, 'B-7.4: 404 com início e WhatsApp');
   await lost.page.getByLabel('O que você procurava?').fill('norma'); await sleep(lost.page, 300);
-  ok(await lost.page.locator('main ul a').count() === 1, 'B-7.4: busca da 404 filtra os caminhos');
+  ok(await lost.page.locator('main li[data-busca]:visible').count() === 1, 'B-7.4: busca da 404 filtra os caminhos');
   await lost.ctx.close();
 
   const print = await open('/adequacao-it-41/');
@@ -444,7 +444,7 @@ await block('Teclado na home', async () => {
     for (; steps < 220; steps++) {
       await page.keyboard.press('Tab'); await sleep(page, 60);
       // a rolagem até o foco é suave: confere depois que a página para
-      for (let k = 0, last = -1; k < 25; k++) { const y = await page.evaluate(() => scrollY); if (y === last) break; last = y; await sleep(page, 90); }
+      for (let k = 0, last = -1, same = 0; k < 30 && same < 3; k++) { const y = await page.evaluate(() => scrollY); same = y === last ? same + 1 : 0; last = y; await sleep(page, 80); }
       const f = await page.evaluate(() => {
         const e = document.activeElement;
         if (!e || e === document.body) return { end: true };

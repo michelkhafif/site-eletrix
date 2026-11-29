@@ -1,10 +1,5 @@
 import { Picture } from '@/components/ui/Picture';
 import { LedRunner } from './LedRunner';
-import { preload } from 'react-dom';
-import { imageInfo, imagePath } from '@/lib/images';
-import { withBase } from '@/config/site';
-
-const SIZES = '(max-width: 767px) 80vw, 780px';
 
 /**
  * Foto do hero com a "cobrinha de luz": um segmento curto de LED azul, com rastro que esmaece,
@@ -16,18 +11,13 @@ const SIZES = '(max-width: 767px) 80vw, 780px';
  * Só stroke-dashoffset e opacity mudam, e só nos trechos acesos. Com movimento reduzido, nada aparece.
  */
 export function HeroScene() {
-  const widths = imageInfo('totem-orelhao').widths;
-  preload(withBase(imagePath('totem-orelhao', widths[0], 'avif')), {
-    as: 'image', type: 'image/avif', fetchPriority: 'high', imageSizes: SIZES,
-    imageSrcSet: widths.map((w) => `${withBase(imagePath('totem-orelhao', w, 'avif'))} ${w}w`).join(', '),
-  });
   return (
     <div className="hero-media" aria-hidden="true">
       {/* foto e luz ficam no mesmo contêiner: na rolagem as duas se aproximam juntas, sem desalinhar */}
       <div className="hero-zoom">
         <div className="hero-photo">
           <div className="cover-frame">
-            <Picture name="totem-orelhao" alt="" priority fill sizes={SIZES} />
+            <Picture name="totem-orelhao" alt="" priority fill sizes="(max-width: 767px) 80vw, 780px" />
           </div>
           <div className="hero-shade" />
         </div>
