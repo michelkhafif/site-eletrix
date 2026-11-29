@@ -1,6 +1,6 @@
 import manifest from '@/data/images.generated.json';
 
-export type ImageInfo = { w: number; h: number; widths: number[]; fallback: number };
+export type ImageInfo = { w: number; h: number; widths: number[]; fallback: number; color: string };
 
 export const imageInfo = (name: string): ImageInfo => {
   const info = (manifest as Record<string, ImageInfo>)[name];

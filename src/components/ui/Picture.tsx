@@ -30,6 +30,7 @@ export function Picture({ name, alt, sizes = '100vw', priority = false, classNam
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'auto' : 'async'}
         {...(priority ? { fetchPriority: 'high' as const } : {})}
+        data-color={info.color}
         className={`${fill ? 'h-full w-full object-cover' : 'h-auto w-full'} ${className}`}
         style={position ? { objectPosition: position } : undefined}
       />
