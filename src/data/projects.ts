@@ -25,7 +25,7 @@ export const projects: Project[] = [
   { slug: 'river-one', name: 'River One', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'predio-river-one', alt: 'Torre River One vista do alto, em São Paulo', focus: '45% 45%' },
   { slug: 'spazio-faria-lima', name: 'Spazio Faria Lima', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'predio-spazio-faria-lima', alt: 'Torre de vidro do Spazio Faria Lima, em São Paulo', focus: '60% 40%' },
   { slug: 'bfl1355', name: 'BFL1355', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'predio-bfl1355', alt: 'Edifício BFL1355 na Avenida Brigadeiro Faria Lima, em São Paulo', focus: '50% 20%' },
-  { slug: 'thera-corporate', name: 'Thera Corporate', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'thera-praca', alt: 'Praça e torres do Thera Corporate, em São Paulo' },
+  { slug: 'thera-corporate', name: 'Thera Corporate', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'predio-thera', alt: 'Torre de vidro do Thera Corporate sob céu azul, em São Paulo', focus: '50% 50%' },
   { slug: 'pinheiros-one', name: 'Pinheiros One', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'pinheiros-one-aerea', alt: 'Vista aérea do Pinheiros One, em São Paulo', focus: '50% 30%' },
   { slug: 'arquipeo', name: 'Arquipeo', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'arquipeo-aerea', alt: 'Vista aérea do complexo Arquipeo, em São Paulo' },
   { slug: 'faria-lima-financial-center', name: 'Faria Lima Financial Center', city: 'São Paulo', uf: 'SP', kind: 'Corporativo', image: 'faria-lima-financial-center', alt: 'Torre do Faria Lima Financial Center, em São Paulo', focus: '50% 30%' },
