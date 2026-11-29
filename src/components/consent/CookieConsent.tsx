@@ -76,7 +76,7 @@ export function CookieConsent() {
         <div ref={bar} role="region" aria-label="Aviso de cookies" className="consent-bar">
           <p className="text-[0.84rem] leading-snug text-white/90 sm:text-[0.9rem]">
             Usamos o necessário para o site funcionar e, com a sua permissão, cookies de análise e de marketing.{' '}
-            <Link href="/politica-de-privacidade/#cookies" className="font-semibold text-brand-400 underline underline-offset-4 hover:no-underline">Política de privacidade</Link>
+            <Link href="/politica-de-privacidade/#cookies" prefetch={false} className="font-semibold text-brand-400 underline underline-offset-4 hover:no-underline">Política de privacidade</Link>
           </p>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
             <button type="button" className={`${onDark} px-1.5 sm:px-5`} onClick={() => decide(all)}>Aceitar todos</button>
@@ -115,7 +115,7 @@ export function CookieConsent() {
             ))}
           </ul>
           <p className="mt-3 text-sm text-fg-muted">
-            Mude quando quiser em “Preferências de cookies”, no fim de qualquer página. Detalhes na <Link href="/politica-de-privacidade/#cookies" onClick={() => panel.current?.close()} className="font-semibold text-accent underline underline-offset-4 hover:no-underline">Política de privacidade</Link>.
+            Mude quando quiser em “Preferências de cookies”, no fim de qualquer página. Detalhes na <Link href="/politica-de-privacidade/#cookies" prefetch={false} onClick={() => panel.current?.close()} className="font-semibold text-accent underline underline-offset-4 hover:no-underline">Política de privacidade</Link>.
           </p>
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
             <button type="button" className={`${onLight} px-2`} onClick={() => decide(all)}>Aceitar todos</button>

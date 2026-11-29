@@ -83,8 +83,8 @@ export const network: Scene = (el, { wide }) => {
 
 /** Prédios: a fileira chega deitada e se levanta, como fachadas sendo erguidas. */
 export const buildings: Scene = (el, { wide }) => {
-  gsap.fromTo(el.querySelector('.carousel-stage'), { rotationX: wide ? 28 : 20, y: wide ? 90 : 56, scale: wide ? 0.86 : 0.9, opacity: 0.3, transformPerspective: 1100, transformOrigin: '50% 100%' },
-    { rotationX: 0, y: 0, scale: 1, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 94%', end: wide ? 'top 34%' : 'top 46%', scrub: 0.8 } });
+  gsap.fromTo(el.querySelector('.carousel-stage'), { rotationX: wide ? 32 : 24, y: wide ? 96 : 60, scale: wide ? 0.84 : 0.88, transformPerspective: 1100, transformOrigin: '50% 100%' },
+    { rotationX: 0, y: 0, scale: 1, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 94%', end: wide ? 'top 34%' : 'top 46%', scrub: 0.8 } });
 };
 
 /** "Por que a Eletrix": a foto se abre como cortina, a menor entra de lado e os três pilares sobem em sequência. */
@@ -99,7 +99,7 @@ export const why: Scene = (el, { wide }) => {
     .fromTo(el.querySelector('.why-inset'), { x: wide ? 110 : 70, y: 34, rotation: 9, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.6 }, 0.4), { duration: 1, ease: 'power1.out' });
   q(el, '.why-pillar').forEach((pillar) => {
     scrubbed({ trigger: pillar, start: 'top 94%', end: 'top 64%', scrub: 0.6 }, (tl) => tl
-      .fromTo(pillar.querySelector('.why-body'), { y: 40, opacity: 0.3 }, { y: 0, opacity: 1, ease: 'power2.out', duration: 1 }, 0)
+      .fromTo(pillar.querySelector('.why-body'), { x: 48, y: 20 }, { x: 0, y: 0, ease: 'power2.out', duration: 1 }, 0)
       .fromTo(pillar.querySelector('.why-bar'), { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0));
   });
   return () => photo.removeAttribute('data-open');

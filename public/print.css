@@ -1,0 +1,16 @@
+/* Impressão: páginas de serviço, guias e documentos em folha branca. Carregado só para imprimir (layout.tsx). */
+@page { margin: 16mm; }
+html, body, main, [data-tone] { background: #fff !important; color: #000 !important; }
+[data-tone] { --fg: #000; --fg-muted: #222; --accent: #000; --hair: #bbb; --card: #fff; }
+.site-header, .safe-top, .wa-float, .consent-bar, .to-top, .drawer, dialog, .marquee, .hero-led, .hero-ambient, .hero-tint, .charge-ring, .charge-bar, .map-lines, .map-pulses, .seal, .why-curtain, form, footer nav, footer details, footer a[href^='https://apps'], footer a[href^='https://play'], video { display: none !important; }
+/* o que estava no meio de uma animação sai no estado final */
+[data-scene] *, [data-scene], [data-reveal], [data-reveal] * { opacity: 1 !important; transform: none !important; translate: none !important; scale: none !important; clip-path: none !important; animation: none !important; }
+.vaga-dim, .hero-dim, .hero-shade { display: none !important; }
+h1, h2, h3, h4, p, li, a, span, strong, th, td, summary, blockquote { color: #000 !important; text-shadow: none !important; }
+h2, h3 { break-after: avoid; }
+img, figure, article, tr, li { break-inside: avoid; }
+section, .section-y { padding-top: 8mm !important; padding-bottom: 0 !important; min-height: 0 !important; }
+img { max-height: 90mm; width: auto; }
+main a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; word-break: break-all; }
+details::details-content { height: auto !important; content-visibility: visible !important; }
+footer { padding: 8mm 0 0 !important; border-top: 1px solid #000; }

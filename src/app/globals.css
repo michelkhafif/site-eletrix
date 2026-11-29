@@ -273,25 +273,6 @@ html[data-consent] .to-top, html[data-menu-open] .to-top { visibility: hidden; }
 @keyframes plug-spark-404 { 0%, 40%, 70%, 100% { opacity: 0; transform: scale(0.6); } 50% { opacity: 1; transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .unplugged .plug, .unplugged .spark { animation: none; } }
 
-/* ---------- Impressão: páginas de serviço, guias e documentos em folha branca ---------- */
-@media print {
-  @page { margin: 16mm; }
-  html, body, main, [data-tone] { background: #fff !important; color: #000 !important; }
-  [data-tone] { --fg: #000; --fg-muted: #222; --accent: #000; --hair: #bbb; --card: #fff; }
-  .site-header, .safe-top, .wa-float, .consent-bar, .to-top, .drawer, dialog, .marquee, .hero-led, .hero-ambient, .hero-tint, .charge-ring, .charge-bar, .map-lines, .map-pulses, .seal, .why-curtain, form, footer nav, footer details, footer a[href^='https://apps'], footer a[href^='https://play'], video { display: none !important; }
-  /* o que estava no meio de uma animação sai no estado final */
-  [data-scene] *, [data-scene], [data-reveal], [data-reveal] * { opacity: 1 !important; transform: none !important; translate: none !important; scale: none !important; clip-path: none !important; animation: none !important; }
-  .vaga-dim, .hero-dim, .hero-shade { display: none !important; }
-  h1, h2, h3, h4, p, li, a, span, strong, th, td, summary, blockquote { color: #000 !important; text-shadow: none !important; }
-  h2, h3 { break-after: avoid; }
-  img, figure, article, tr, li { break-inside: avoid; }
-  section, .section-y { padding-top: 8mm !important; padding-bottom: 0 !important; min-height: 0 !important; }
-  img { max-height: 90mm; width: auto; }
-  main a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; word-break: break-all; }
-  details::details-content { height: auto !important; content-visibility: visible !important; }
-  footer { padding: 8mm 0 0 !important; border-top: 1px solid #000; }
-}
-
 /* Menu do celular aberto: o botão flutuante do WhatsApp sai da frente */
 html[data-menu-open] .wa-float { visibility: hidden; }
 
@@ -416,7 +397,7 @@ main { overflow-x: clip; }
 @keyframes hero-zoom { to { transform: scale(1.08); } }
 @keyframes hero-zoom-wide { to { transform: translate3d(0, 40px, 0) scale(1.08); } }
 @keyframes hero-dim { to { opacity: 0.62; } }
-@keyframes hero-lift { 50% { opacity: 1; } to { transform: translate3d(0, -96px, 0); opacity: 0.45; } }
+@keyframes hero-lift { to { transform: translate3d(0, -96px, 0); } }
 /* distâncias em px: com porcentagem o navegador recalcula o estilo na thread principal a cada quadro */
 @keyframes case-drift { from { transform: translate3d(0, -15px, 0) scale(1.12); } to { transform: translate3d(0, 15px, 0) scale(1.12); } }
 @keyframes hub-drift { from { transform: translate3d(0, -30px, 0) scale(1.14); } to { transform: translate3d(0, 30px, 0) scale(1.14); } }
@@ -534,8 +515,10 @@ main { overflow-x: clip; }
 .map-pins { z-index: 2; transition: opacity 360ms ease; }
 .map-pulses { transition: opacity 600ms ease; z-index: 3; }
 .map-figure[data-armed]:not([data-pins]) .map-pins, .map-figure[data-armed]:not([data-pins]) .map-pulses { opacity: 0; }
-[data-chips] li { transition: opacity 320ms ease, scale 520ms var(--ease-spring); }
-[data-chips][data-armed] li:not([data-lit]) { opacity: 0.45; scale: 0.92; }
+[data-chips] li { transition: background-color 320ms ease, border-color 320ms ease, color 320ms ease, scale 520ms var(--ease-spring); }
+/* selo apagado: sem fundo e sem o brilho do ponto, com o texto sempre legível */
+[data-chips][data-armed] li:not([data-lit]) { scale: 0.92; border-color: rgba(255, 255, 255, 0.2); background: transparent; color: #a9b8cf; }
+[data-chips][data-armed] li:not([data-lit]) span { opacity: 0.35; box-shadow: none; }
 
 /* "Por que a Eletrix": duas folhas da cor do fundo deslizam para os lados (a cortina), e o marcador de cada pilar */
 .why-curtain { position: absolute; top: 0; bottom: 0; width: 27%; background: #fff; opacity: 0; pointer-events: none; }

@@ -12,7 +12,7 @@ export const hero: Scene = (el, { wide }) => {
   const tl = gsap.timeline({ defaults: { ease: 'none', duration: 1 }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 0.5 } });
   tl.to(zoom, { scale: 1.08 }, 0).to(el.querySelector('.hero-dim'), { opacity: 0.62 }, 0);
   // no celular o texto não se mexe: parallax em texto treme sob o dedo
-  if (wide) tl.to(zoom, { y: 40 }, 0).to(el.querySelector('.hero-lift'), { y: -96 }, 0).to(el.querySelector('.hero-lift'), { opacity: 0.45, duration: 0.5 }, 0.5);
+  if (wide) tl.to(zoom, { y: 40 }, 0).to(el.querySelector('.hero-lift'), { y: -96 }, 0);
 };
 
 /** Três cartões chegam de alturas diferentes e se alinham; cada foto desliza dentro da moldura. */
@@ -20,13 +20,12 @@ export const cases: Scene = (el, { wide }) => {
   const cards = q(el, '[data-card]');
   if (wide) {
     scrubbed({ trigger: el, start: 'top 94%', end: 'top 38%', scrub: 0.8 }, (tl) => tl
-      .fromTo(cards, { y: (i) => 90 + i * 110, rotation: (i) => (i - 1) * 3.2, transformOrigin: '50% 100%' }, { y: 0, rotation: 0, ease: 'power2.out', duration: 1 }, 0)
-      .fromTo(cards, { opacity: 0.25 }, { opacity: 1, ease: 'none', duration: 0.45, stagger: 0.1 }, 0));
+      .fromTo(cards, { y: (i) => 90 + i * 110, rotation: (i) => (i - 1) * 3.2, scale: 0.94, transformOrigin: '50% 100%' }, { y: 0, rotation: 0, scale: 1, ease: 'power2.out', duration: 1, stagger: 0.06 }, 0));
   } else {
     cards.forEach((card, i) => {
       // o gatilho é o item da grade (parado); quem se move é o cartão dentro dele
-      gsap.fromTo(card, { x: i % 2 ? -34 : 34, y: 48, scale: 0.93, rotation: i % 2 ? -2 : 2, opacity: 0.35 },
-        { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: card.parentElement, start: 'top 96%', end: 'top 56%', scrub: 0.5 } });
+      gsap.fromTo(card, { x: i % 2 ? -44 : 44, y: 56, scale: 0.9, rotation: i % 2 ? -3 : 3 },
+        { x: 0, y: 0, scale: 1, rotation: 0, ease: 'power2.out', scrollTrigger: { trigger: card.parentElement, start: 'top 96%', end: 'top 56%', scrub: 0.5 } });
     });
   }
   if (!cssScroll()) cards.forEach((card) => {
@@ -52,7 +51,7 @@ export const hub: Scene = (el, { wide }) => {
   const list = el.querySelector('.hub-points')!;
   const points = q(list, '.hub-point');
   scrubbed({ trigger: list, start: 'top 92%', end: wide ? 'bottom 72%' : 'bottom 74%', scrub: 0.6 }, (tl) => points.forEach((p, i) => {
-    tl.fromTo(p, { opacity: 0.42, x: -16 }, { opacity: 1, x: 0, ease: 'power2.out', duration: 0.5 }, i * 0.3)
+    tl.fromTo(p, { x: -34 }, { x: 0, ease: 'power2.out', duration: 0.5 }, i * 0.3)
       .fromTo(p.querySelector('.hub-glow'), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, ease: 'back.out(2.2)', duration: 0.45 }, i * 0.3 + 0.1);
   }));
 };

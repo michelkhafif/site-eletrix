@@ -23,7 +23,7 @@ function splitWords(el: Element, make: (word: string) => HTMLElement): [HTMLElem
 export const words: Scene = (el) => {
   const [list, undo] = splitWords(el, (word) => Object.assign(document.createElement('span'), { textContent: word }));
   // peças miúdas são redesenhadas no lugar (force3D: false): dezenas de camadas custariam mais que a pintura
-  scrubbed({ trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.5 }, (tl) => tl.fromTo(list, { opacity: 0.36 }, { opacity: 1, ease: 'none', force3D: false, stagger: 0.6, duration: 1 }));
+  scrubbed({ trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.5 }, (tl) => tl.fromTo(list, { opacity: 0.6 }, { opacity: 1, ease: 'none', force3D: false, stagger: 0.6, duration: 1 }));
   return undo;
 };
 
@@ -33,11 +33,11 @@ export const switchOperator: Scene = (el, { wide }) => {
   const items = q(card, 'li');
   const first = wide ? 0.55 : 0.2, gap = wide ? 0.22 : 0.17;
   scrubbed({ trigger: card.parentElement, start: wide ? 'top 86%' : 'top 96%', end: wide ? 'top 30%' : 'top 54%', scrub: 0.6 }, (tl) => {
-    tl.fromTo(card, wide ? { x: 120, rotationY: -24, opacity: 0.35, transformPerspective: 1100, transformOrigin: '100% 50%' } : { y: 56, scale: 0.92, opacity: 0.6 },
-      { x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1, ease: 'power2.out', duration: wide ? 1 : 0.6 }, 0);
+    tl.fromTo(card, wide ? { x: 120, rotationY: -24, transformPerspective: 1100, transformOrigin: '100% 50%' } : { y: 56, scale: 0.9 },
+      { x: 0, y: 0, rotationY: 0, scale: 1, ease: 'power2.out', duration: wide ? 1 : 0.6 }, 0);
     items.forEach((li, i) => {
       tl.fromTo(li.firstElementChild, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, force3D: false, ease: 'back.out(2.6)', duration: 0.35 }, first + i * gap)
-        .fromTo(li, { opacity: 0.45 }, { opacity: 1, ease: 'none', duration: 0.3 }, first + i * gap);
+        .fromTo(li, { x: 22 }, { x: 0, ease: 'power2.out', duration: 0.35 }, first + i * gap);
     });
   });
 };

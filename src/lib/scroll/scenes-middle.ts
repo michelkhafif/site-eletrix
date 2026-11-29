@@ -127,7 +127,7 @@ export const it41: Scene = (el, { wide }) => {
   } else {
     // a primeira se ergue e as seguintes chegam pela borda direita, uma atrás da outra
     scrubbed({ trigger: el, start: 'top 94%', end: 'top 50%', scrub: 0.6 }, (tl) => tl.fromTo(cards,
-      { x: (i) => (i ? 130 + i * 40 : 0), y: (i) => (i ? 40 : 90), rotation: (i) => (i ? 9 : -7), scale: (i) => (i ? 0.94 : 0.86), opacity: 0.35, transformOrigin: '0% 100%' },
-      { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power1.out', duration: 1, stagger: 0.22 }));
+      { x: (i) => (i ? 130 + i * 40 : 0), y: (i) => (i ? 40 : 90), rotation: (i) => (i ? 9 : -7), scale: (i) => (i ? 0.94 : 0.86), transformOrigin: '0% 100%' },
+      { x: 0, y: 0, rotation: 0, scale: 1, ease: 'power1.out', duration: 1, stagger: 0.22 }));
   }
 };

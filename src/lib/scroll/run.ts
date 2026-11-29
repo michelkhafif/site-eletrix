@@ -101,9 +101,11 @@ export function startScenes(): () => void {
         else cleanups.push(whenOffscreen(el, () => build(el), queue));
       });
       // uma cena por vez, cada uma em um intervalo livre do navegador
-      const next = () => { queue.shift()?.(); if (queue.length) idle(next); };
+      // com um respiro entre elas, para a montagem não se juntar em uma tarefa longa durante a rolagem
+      let pause: ReturnType<typeof setTimeout> | undefined;
+      const next = () => { queue.shift()?.(); if (queue.length) pause = setTimeout(() => idle(next), 120); };
       idle(next);
-      cleanups.push(() => queue.splice(0));
+      cleanups.push(() => { clearTimeout(pause); queue.splice(0); });
       if (env.fine) cleanups.push(cursor());
       return () => cleanups.splice(0).reverse().forEach((f) => f());
     },

@@ -195,7 +195,7 @@ const states = {
   network: () => document.querySelectorAll('[data-chips] li[data-lit]').length + Number(document.querySelector('[data-count="300"]').textContent) / 300,
   buildings: () => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.carousel-stage')).transform).m42),
   why: () => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector('.why-curtain-left')).transform).m41),
-  switch: () => [...document.querySelectorAll('.switch-card li')].reduce((s, l) => s + Number(getComputedStyle(l).opacity), 0),
+  switch: () => [...document.querySelectorAll('.switch-card li > :first-child')].reduce((s, i) => s + Math.abs(new DOMMatrix(getComputedStyle(i).transform).a), 0),
   voices: () => [...document.querySelectorAll('.mk i')].reduce((s, i) => s + new DOMMatrix(getComputedStyle(i).transform).a, 0),
   closing: () => 1 - Math.abs(parseFloat(getComputedStyle(document.querySelector('.seal path.seal-arc')).strokeDashoffset)),
 };
@@ -266,6 +266,20 @@ await block('B-6 cedo demais', async () => {
     ok(await el.evaluate((e) => !e.classList.contains('rv-wait')), `B-6: título ${i} aparece ao chegar`);
   }
   ok(early === 0, 'B-6: nenhum título se revela com o topo ainda a 90% da tela', `${early}`);
+  await ctx.close();
+});
+
+await block('Contraste e carregamento', async () => {
+  const { ctx, page } = await open('/');
+  const scripts = [];
+  page.on('request', (r) => { if (r.url().endsWith('.js')) scripts.push(r.url()); });
+  await sleep(page, 4000);
+  ok(await page.evaluate(() => !document.querySelector('[data-scene-ready]')), 'B-6: sem interação, nenhuma cena (nem o GSAP) carrega');
+  await page.mouse.move(40, 400); await sleep(page, 3500);
+  ok(await page.evaluate(() => document.querySelectorAll('[data-scene-ready]').length === document.querySelectorAll('[data-scene]').length), 'B-6: na primeira interação, todas as cenas são montadas');
+  // com as cenas no estado inicial, nenhum texto fica esmaecido abaixo do contraste legível
+  const faded = await page.evaluate(() => [...document.querySelectorAll('main h2, main h3, main li, main p')].filter((e) => { if (e.closest('.sr-only, [aria-hidden="true"], figcaption, .app-grid')) return false; let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) o *= +getComputedStyle(n).opacity; return o > 0.02 && o < 0.58; }).map((e) => e.textContent.slice(0, 30)));
+  ok(faded.length === 0, 'B-6: nenhum texto esmaecido nas cenas', faded.slice(0, 5).join(' | '));
   await ctx.close();
 });
 
