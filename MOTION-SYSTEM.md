@@ -1,119 +1,81 @@
 # Sistema de movimento da Eletrix
 
-Rodada 4. Tokens em `src/app/globals.css` (bloco "Sistema de movimento") e `src/lib/motion.ts`.
+Rodada 5 (substitui a da rodada 4 onde houver diferença). Tokens em `src/app/globals.css` e `src/lib/motion.ts`; cenas ligadas à rolagem em `src/lib/scroll/`.
 
-**Ideia central:** o movimento da Eletrix é **energia que chega e assenta**. Uma peça entra rápido, desacelera e para. Há um único elemento que nunca para por conta própria na primeira tela (a luz do hero). Cada seção tem no máximo uma cena; o resto responde a um gesto.
+**Ideia central:** a energia desce pela página junto com a pessoa. Cada seção conta a própria história com um movimento ligado a ela (o cabo que se conecta, a rede que se acende, o app que carrega); descendo, a história avança; subindo, volta.
 
-## 1. Auditoria (antes desta rodada)
+## 1. A regra da rolagem
 
-| Onde | O que existia | Oportunidade | Prioridade | Resultado |
+- A rolagem é sempre livre e natural. Nada de prender, fixar (nenhuma seção fixada) ou acelerar a rolagem.
+- O HTML nasce no **estado final**. Só a cena, ao ser montada, cria o estado inicial. Sem JavaScript ou com movimento reduzido, tudo aparece completo.
+- Uma cena só é montada com o seu elemento **fora da tela** (em um intervalo livre do navegador ou quando ele se aproxima): nada salta diante da pessoa.
+- Todos os itens de uma sequência nascem juntos no estado inicial (`scrub.ts`). Sem isso, o GSAP aplica o estado de cada item só na vez dele.
+- O progresso acompanha a rolagem nos dois sentidos, com suavização curta (`scrub` de 0,5 a 0,8 s: segue o dedo com um atraso macio).
+- Cada cena **termina com o conteúdo bem à vista**, inclusive para quem chega pelo menu.
+- Só se movem `transform`, `opacity`, `clip-path` e `stroke-dashoffset`. Contadores trocam apenas o texto, em um espaço já reservado.
+- Texto nunca fica ilegível: o piso de opacidade é 0,3 em títulos grandes e 0,42 nos demais; legendas da IT-41 só aparecem quando os cartões já se separaram.
+- Celular pensado à parte: distâncias menores, sem parallax em texto, sem inclinação 3D.
+
+## 2. Cenas (home)
+
+"topo 94% → topo 38%" quer dizer: começa quando o topo do elemento está a 94% da altura da janela e termina quando chega a 38%.
+
+| Seção | Cena | Computador | Celular | Suavização |
 |---|---|---|---|---|
-| Hero | Cobrinha de LED, contagem dos números | Remover a pausa da luz; entrada orquestrada; profundidade ao rolar | Alta | Feito |
-| App | iPhone parado | Carrossel em profundidade (peça central) | Alta | Feito |
-| Prédios | Carrossel com engasgo, barra de progresso | Transição fluida, controles claros | Alta | Feito |
-| Menu do celular | Abria sem transição, tela cheia | Gaveta com mola | Alta | Feito |
-| Etapas do síndico | Linha estática | Desenhar conforme a rolagem | Alta | Feito |
-| Seção IT-41 (nova) | — | Contar os quatro itens em sequência | Média | Feito |
-| Mapa | Halos pulsando | Pins chegando por região | Média | Feito |
-| Títulos e fotos | Nenhuma entrada | Máscara no título, recorte na foto, sequência nas listas, só onde ajudam | Média | Feito |
-| Mega menu | Aparecia de uma vez | Painel e colunas em defasagem curta; item ativo por seção | Média | Feito |
-| Botões | Troca de cor | Pressionar com mola; ímã sutil nos principais | Polimento | Feito |
-| Cartões de perfil | Nenhum | Elevar e aproximar a foto, só com mouse | Polimento | Feito |
-| Fotos carregando | Buraco até chegar | Cor predominante e dissolver | Polimento | Feito |
-| Troca de página | Corte seco | Dissolver curto | Polimento | Feito (ver 6) |
-| Perguntas (accordion) | Abria de uma vez | Altura animada onde o navegador permite | Polimento | Feito |
+| Hero | foto se aproxima (1 → 1,08) e escurece; texto sobe mais depressa e esmaece até 0,45 | rolagem de 0 a uma tela | só foto e escurecimento | direta (CSS) ou 0,5 |
+| Parceiros | a faixa ganha velocidade com a rolagem e volta ao ritmo | igual | igual | — |
+| Qual é o seu caso? | cartões de alturas diferentes se alinham; fotos deslizam na moldura | grade 94% → 38% | cada cartão 96% → 56%, de lados alternados | 0,8 / 0,5 |
+| Eletrix Hub | traço de luz contorna a foto; seis diferenciais acendem; foto desliza | foto 84% → centro 42%; lista 92% → base 72% | foto → centro 46%; lista → base 74% | 0,8 / 0,6 |
+| **App** ★ | iPhone sobe do Hub; anel de carga enche, percentual conta, passos acendem; carga completa solta uma onda | sobe 92% → 24%; carga 62% → 6% | sobe 92% → 40%; barra 94% → 34% | 0,8 |
+| Vaga | cabo desce do quadro à vaga, acende as etapas, o plugue encaixa; a foto clareia | lista 82% → base 84% (foto junto) | cabo igual; foto 86% → centro 52% | 0,8 |
+| Síndicos (título) | palavras carregam | 88% → 46% | igual | 0,5 |
+| Síndicos | a linha cresce com uma centelha; cada etapa liga número e ícone | 86% → 48% | 76% → base 62% | 0,8 |
+| IT-41 | pilha de fotos se espalha; legendas depois | 94% → 48% | a primeira se ergue, as outras entram pela direita (94% → 50%) | 0,8 / 0,6 |
+| **Estações** ★ | divisas se desenham, mapa aparece, rede sai de São Paulo, pins caem, selos acendem; números contam com a frase | mapa 94% → centro 69%; frase 94% → 56% | mapa → centro 66% | 0,8 / 0,6 |
+| Prédios | a fileira se levanta (rotação em perspectiva) | 94% → 34% | 94% → 46%, menor | 0,8 |
+| Por que a Eletrix | cortina abre a foto; a menor entra de lado; pilares sobem com marcador | foto 88% → centro 50%; pilares 94% → 64% | foto → centro 56% | 0,7 / 0,6 |
+| Troca de operador | título carrega; cartão vira; itens marcados | 86% → 30% | cartão sobe, 96% → 54% | 0,6 |
+| Depoimentos | marca-texto palavra por palavra | trecho 82% → base 48% | igual | 0,5 |
+| **Fechamento** ★ | contato sobe como cartão; o símbolo se desenha na borda e acende | cartão: entrada → 46%; símbolo 82% → 18% | igual | 0,6 / 0,8 |
 
-**O que de propósito não se move:** texto corrido; formulários (nada se desloca enquanto a pessoa digita); preços; tabelas; rodapé; páginas de guia, termos e privacidade; cartões de imprensa e depoimentos; o balão do WhatsApp depois de entrar; ações feitas pelo teclado não ganham atraso.
+Cursor (só com mouse): luz azul nos cartões escuros (`data-spot`); inclinação do iPhone (±7°) e da foto do Hub (±4°) (`data-tilt`). Toque: cartões dos casos encolhem de leve ao toque. Página 404: plugue que se aproxima da tomada.
 
-## 2. Durações
+## 3. Durações e curvas (o que acontece no tempo, não na rolagem)
 
-| Token | Valor | Uso |
-|---|---|---|
-| `--dur-micro` | 150 ms | cor, borda, pressionar (90 ms no toque) |
-| `--dur-ui-exit` | 200 ms | saídas e o painel do menu |
-| `--dur-ui` | 260 ms | saída da gaveta, accordion, véus |
-| entrada da gaveta | 520 ms | com mola |
-| `--dur-reveal` | 750 ms | títulos (fotos 900 ms, escala 1100 ms) |
-| trilho de prédios | 900 ms automático, 640 ms manual | |
-| palco do app | 900 ms mola, 520 ms opacidade | |
-| abertura do hero | título por máscara em 900 ms; botões, link e números a partir de 300 ms (90 ms entre eles) | uma vez |
-| `--stagger` | 80 ms | itens de uma lista |
+| Token | Rodada 4 | Rodada 5 | Uso |
+|---|---|---|---|
+| `--dur-micro` | 150 ms | 150 ms | cor, borda, pressionar |
+| `--dur-ui` / saída | 260 / 200 ms | iguais | menus, gaveta, accordion |
+| `--dur-reveal` (título) | 750 ms | **1050 ms** | revelação por máscara |
+| foto por recorte | 820 / 1100 ms | **1150 / 1500 ms** | |
+| lista em sequência | 520 / 620 ms, passo 80 | **700 / 860 ms, passo 120** | |
+| números do hero | 1500 ms | **2200 ms** | |
+| disparo das revelações | topo a 90% | **topo a 82%** | |
 
-## 3. Curvas
+Curvas: `--ease-out` (entradas), `--ease-in-out` (o que atravessa sozinho), `--ease-sheet` (resposta a gesto), `--ease-spring` (peças físicas). Nas cenas: `power1/power2.out` para chegadas, linear para traços e cargas.
 
-| Nome | Curva | Quando |
-|---|---|---|
-| `--ease-out` | `cubic-bezier(0.23, 1, 0.32, 1)` | tudo que entra |
-| `--ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | o que atravessa a tela sozinho (prédios no automático, recorte de foto) |
-| `--ease-sheet` | `cubic-bezier(0.32, 0.72, 0, 1)` | resposta a um gesto (prédios no manual) |
-| `--ease-spring` | `linear(...)` com menos de 2% de ultrapassagem; recua para `--ease-sheet` | peças "físicas": gaveta, telas do app, botões, bolinhas, nós das etapas |
+Revelações no tempo (`data-reveal`) continuam só onde não há cena: títulos do Hub, App, Vaga, IT-41, Estações e "Por que a Eletrix".
 
-Saída da gaveta: `cubic-bezier(0.4, 0, 0.7, 0.2)` (acelera para fora e é mais curta que a entrada).
-
-## 4. Coreografia por seção
-
-| Seção | Cena | Como |
-|---|---|---|
-| Hero | título (sobe de trás de uma máscara) → botões → link → números; luz contínua; de 768 px para cima, a foto desce 44 px nos primeiros 720 px | CSS; `animation-timeline: scroll()` onde houver |
-| Parceiros | faixa de ponta a ponta, sem pausa | CSS |
-| Qual é o seu caso? | três cartões em sequência; elevação no hover | revelação `seq` + CSS |
-| Eletrix Hub | título, foto por recorte, seis itens em sequência | revelações |
-| App | telas recolhidas se abrem; troca a cada 3 s | `AppCarousel` (transform/opacity) |
-| Vaga | foto por recorte, três passos em sequência | revelações |
-| Síndicos | a linha se desenha e acende cada etapa | `JourneyTrack`: SVG `stroke-dashoffset` ligado à rolagem |
-| IT-41 | quatro itens, um de cada vez | revelação `seq` |
-| Estações | pins caem Norte → Nordeste → Centro-Oeste → Sudeste → Sul; halos | CSS dentro do SVG |
-| Prédios | passagem contínua e controles | `ProjectCarousel` |
-| Por que a Eletrix | foto por recorte, três pilares em sequência | revelações |
-| Demais | nada entra animado | contenção |
-
-Regra de direção: títulos sobem (vêm de baixo, como o resto da leitura); fotos se abrem do centro para as bordas; a gaveta vem do lado do botão que a abriu; o painel do menu desce do cabeçalho.
-
-## 4.1 Crítica com quadros (M-8)
-
-Quadros em `qa/rodada-4/rolagem-*.jpg`, `app-quadros-*.jpg` e `cobrinha-emenda-*.jpg`, vistos em sequência.
-
-| O que se viu | Mudança |
-|---|---|
-| As fotos entravam abrindo de cima para baixo: no meio do caminho sobrava uma tira fina com um vazio grande embaixo, parecendo falha de carregamento | Passaram a abrir do centro para as bordas, com opacidade, em 820 ms |
-| A quarta etapa do síndico só acendia com a seção já saindo de cena | A linha completa mais cedo |
-| O mapa aparecia um instante depois da área dele | Entra assim que 8% da figura está na tela |
-
-O ritmo ficou assim: uma cena por seção, nenhuma sequência repetindo o mesmo "sobe e aparece", e metade das seções (parceiros, prédios, troca de operador, depoimentos, imprensa, dúvidas, contato) sem entrada nenhuma.
-
-## 5. Movimento reduzido (`prefers-reduced-motion: reduce`)
+## 4. Movimento reduzido (`prefers-reduced-motion: reduce`)
 
 | Efeito | Comportamento |
 |---|---|
-| Abertura do hero, profundidade | desligadas, estado final |
-| Cobrinha do hero | apagada (regra que já valia) |
-| Faixa de parceiros | parada, arrastável (regra que já valia); em `/parceiros/`, grade |
-| Contagem | número final direto |
-| Revelações, linha do síndico, fotos dissolvendo, ímã | não são ativados |
-| Mapa | arquivo sem animação |
-| Carrossel do app | não anda sozinho; troca manual com dissolver de 0,3 s |
-| Carrossel de prédios | não anda sozinho; troca instantânea |
-| Menu, gaveta, botões, accordion | instantâneos |
+| Todas as cenas de rolagem | o GSAP nem é baixado; estado final (anel em 100%, mapa completo, linhas desenhadas) |
+| Parallax em CSS | não é aplicado |
+| Cobrinha e faixa de parceiros | regras que já valiam (apagada; parada e arrastável) |
+| Halos do mapa | ocultos; pins parados |
+| Carrosséis | não andam sozinhos |
+| 404, aviso de cookies, menus | sem animação |
 
-**Sem JavaScript** nada fica escondido: as revelações só escondem o que o próprio script acabou de marcar; o mapa tem versão parada em `<noscript>`.
+## 5. Tecnologia e custo
 
-## 6. Tecnologia e custo
+- **GSAP 3 + ScrollTrigger** (licença gratuita), em um pedaço separado baixado **depois** da primeira pintura: na primeira interação ou 1,8 s após o carregamento. Nada no caminho do hero. Cerca de 45 KB comprimidos.
+- **CSS `animation-timeline`** para o parallax puro (hero, fotos dos casos, foto do Hub) onde o navegador permite; nos demais, o GSAP faz o mesmo. Distâncias em px: com porcentagem o navegador recalcula estilo a cada quadro.
+- Camadas no compositor (`will-change`) só na cena que está na tela (`data-near`). Peças miúdas (palavras, marca-texto) são redesenhadas no lugar: dezenas de camadas custavam mais que a pintura.
+- Anel de carga: duas metades que giram (sem redesenhar). Cortina: duas folhas que deslizam. Linhas da rede: um círculo que cresce a partir de São Paulo. Linha dos síndicos: escala, em vez de `stroke-dashoffset` em SVG (a causa principal do engasgo da rodada 4, junto com a falta de suavização).
+- Halos do mapa: três camadas animadas só com opacidade. Dentro do SVG, eles redesenhavam o mapa a cada quadro e travavam o carrossel de prédios.
+- Cabeçalho sem desfoque no computador: o desfoque era refeito a cada quadro das cenas por baixo.
 
-- **Nenhuma biblioteca de animação.** CSS faz entradas, mola (`linear()`), parallax ligado à rolagem e pins; o resto são observadores pequenos escritos no projeto. GSAP e Motion foram avaliados: a única cena ligada à rolagem (a linha) cabe em cerca de 40 linhas, e as interações (gaveta, carrosséis) são poucas e específicas. Instalar qualquer uma acrescentaria dezenas de KB para pouco uso.
-- Só `transform`, `opacity`, `translate`, `scale`, `clip-path` e `stroke-dashoffset`. No carregamento, apenas `translate` e `opacity` (um `clip-path` animado no título custava cerca de meio segundo de cálculo de estilo no celular simulado).
-- Carrosséis param fora da tela, com a aba escondida e durante o arraste.
-- **Transição de página:** a View Transitions API nativa não cobre a navegação do App Router sem recursos experimentais do React. Ficou um dissolver de 320 ms no conteúdo, só em trocas internas (nunca na primeira abertura).
-- **WebGL / Three.js:** não usado. Nenhuma ideia avaliada justificava o custo no celular.
+## 6. Referências da rodada 4
 
-## 7. Referências lidas (28/11/2026)
-
-A leitura foi feita por um agente auxiliar com a ferramenta de busca de páginas; o que está aqui é o que ele conseguiu abrir.
-
-| Referência | O que abriu | Aproveitado | Descartado e por quê |
-|---|---|---|---|
-| motionprompts.dev/component | O índice do catálogo (cerca de 40 mil caracteres literais, o resto resumido). Nenhuma página de componente. | Revelação por recorte, desenho de SVG, narrativa com a rolagem | Cenas fixadas por várias telas, WebGL, física, 3D, rolagem sequestrada: chamativo demais e pesado |
-| matinmonshizadeh.github.io/animation-handbook | A página inicial é só um buscador; a lista não carregou. `/famous/` abriu inteira. | Faixas de tempo (hover ~0,2 s, menu ~0,5 s), pausar fora da tela, saída mais rápida que a entrada, sempre ter versão parada | Faixa de luz em WebGL, gotas líquidas, formas orgânicas, grão animado |
-| buildmotions.com/prompts | O catálogo. Os textos dos prompts são pagos e não aparecem. | Nada com número; só conferir no celular | Estilos cinematográficos e lúdicos |
-| github.com/emilkowalski/skills | README, as duas folhas de consulta e duas skills (`emil-design-eng`, `animation-performance`). Cerca de 20 outras não foram lidas. | Curva `cubic-bezier(0.23, 1, 0.32, 1)`; botões com `scale(0.97)`; saída mais rápida; defasagem de 30 a 80 ms; hover só com `(hover: hover) and (pointer: fine)`; nunca `transition: all`; nunca partir de `scale(0)`; menos movimento = sem deslocamento | Exemplos com Motion/WAAPI (acrescentam JavaScript). A regra de interface abaixo de 300 ms foi seguida em menus e saídas; entradas de seção e gaveta são mais longas de propósito |
-| github.com/greensock/gsap-skills | README, `gsap-core` e `gsap-performance`. As skills de ScrollTrigger e React não foram lidas. | Só transform e opacidade, `will-change` com parcimônia, parar o que está fora da tela | O GSAP em si |
-| github.com/Vivvidai/vividsites | Só o README e a lista da raiz. | Conferir em 390 px | Sites em WebGL/Three.js |
+Lidas em 28/11/2026 (ver o histórico deste arquivo): motionprompts.dev, animation-handbook, buildmotions.com, emilkowalski/skills, gsap-skills, vividsites. Nesta rodada não houve nova leitura de referências de movimento; o estudo novo foi o comportamento do Safari do iOS 26 no topo da tela (B-2).

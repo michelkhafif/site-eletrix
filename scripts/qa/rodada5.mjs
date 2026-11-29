@@ -428,12 +428,16 @@ await block('Teclado na home', async () => {
     const bad = [];
     let steps = 0;
     for (; steps < 220; steps++) {
-      await page.keyboard.press('Tab'); await sleep(page, 55);
+      await page.keyboard.press('Tab'); await sleep(page, 60);
+      // a rolagem até o foco é suave: confere depois que a página para
+      for (let k = 0, last = -1; k < 25; k++) { const y = await page.evaluate(() => scrollY); if (y === last) break; last = y; await sleep(page, 90); }
       const f = await page.evaluate(() => {
         const e = document.activeElement;
         if (!e || e === document.body) return { end: true };
         const s = getComputedStyle(e), r = e.getBoundingClientRect();
-        let op = 1; for (let n = e; n; n = n.parentElement) op *= +getComputedStyle(n).opacity;
+        // as opções de perfil do formulário são um rádio invisível sobre o rótulo, que é quem mostra o foco
+        const shown = e.matches('input[type="radio"]') ? e.nextElementSibling : e;
+        let op = 1; for (let n = shown; n; n = n.parentElement) op *= +getComputedStyle(n).opacity;
         const ringed = s.outlineStyle !== 'none' || s.boxShadow !== 'none' || e.matches('input,select,textarea');
         return { name: (e.getAttribute('aria-label') || e.textContent || e.tagName).trim().slice(0, 40), seen: r.width > 0 && r.bottom > 0 && r.top < innerHeight, op, ringed };
       });

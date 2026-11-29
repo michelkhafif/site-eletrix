@@ -45,6 +45,32 @@ function whenOffscreen(el: HTMLElement, build: () => void, queue: (() => void)[]
   return stop;
 }
 
+/**
+ * Teclado: a seção que recebe o foco vai direto ao estado final (data-focus, em globals.css), para o elemento
+ * focado nunca estar deslocado ou apagado no meio de uma cena; se preciso, a página se ajusta para mostrá-lo.
+ */
+function keyboard(): () => void {
+  const into = (e: FocusEvent) => {
+    const target = e.target as HTMLElement;
+    if (!target.matches?.(':focus-visible')) return;
+    let inside = false;
+    for (let el = target.closest<HTMLElement>('[data-scene]'); el; el = el.parentElement?.closest<HTMLElement>('[data-scene]') ?? null) { el.dataset.focus = ''; inside = true; }
+    if (!inside) return;
+    requestAnimationFrame(() => {
+      const r = target.getBoundingClientRect();
+      if (r.top < 88 || r.bottom > window.innerHeight - 24) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+  };
+  const out = (e: FocusEvent) => {
+    for (let el = (e.target as HTMLElement).closest<HTMLElement>('[data-focus]'); el; el = el.parentElement?.closest<HTMLElement>('[data-focus]') ?? null) {
+      if (!el.contains(e.relatedTarget as Node | null)) delete el.dataset.focus;
+    }
+  };
+  document.addEventListener('focusin', into);
+  document.addEventListener('focusout', out);
+  return () => { document.removeEventListener('focusin', into); document.removeEventListener('focusout', out); };
+}
+
 export function startScenes(): () => void {
   gsap.registerPlugin(ScrollTrigger);
   // a barra do navegador do celular aparece e some ao rolar: não recalcular tudo por causa disso
@@ -96,5 +122,7 @@ export function startScenes(): () => void {
   });
   ro.observe(document.body);
 
-  return () => { clearTimeout(timer); ro.disconnect(); media.revert(); };
+  const keys = keyboard();
+
+  return () => { keys(); clearTimeout(timer); ro.disconnect(); media.revert(); };
 }

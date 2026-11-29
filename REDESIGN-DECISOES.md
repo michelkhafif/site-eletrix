@@ -329,3 +329,82 @@ Sistema aplicado na home: `light` (branco), `paper` (neutro com luz de cima, sem
 - `experimental.cssChunking: false`: a folha global passou do limite do agrupador do Next e as fontes saíam em um segundo arquivo que bloqueava a pintura.
 - Faixa de logos com `overflow: clip`: o navegador deixa de pedir os logos fora da tela.
 - Resultado final no relatório. Para ganhar o resto, o caminho seria dividir a home (carregar o carrossel do app e o menu do celular só quando necessários), com mais complexidade.
+
+---
+
+# Rodada 5 (29/11/2026)
+
+Branch `rodada-5`. Onde esta seção contradiz as anteriores, vale esta.
+
+## B-1 Hero no celular
+- Medida no print: tela de 440 × 956; "clientes" precisava descer cerca de 62 px CSS.
+- O bloco desce `clamp(0, altura da tela − 580 px, 62 px)`: 62 px a partir de 642 px de altura útil; abaixo disso desce menos, e com 580 px ou menos não desce, para os números continuarem na tela.
+- A foto não mudou (mesma altura, recorte e posição). Só o véu escuro do pé dela encolheu junto com a descida, para o plugue aparecer.
+- Para a faixa de parceiros continuar aparecendo: respiro menor sob os números e acima do título da faixa.
+- Descartado: mover ou aumentar a foto (o pedido manda não mexer) e descer 62 px fixos (esconderia os números em telas baixas).
+
+## B-2 Topo cinza no iPhone
+- Causa provável: o Safari do iOS 26 ignora `theme-color` e pinta a área do relógio a partir do elemento fixo no topo. O cabeçalho só tinha um degradê translúcido sobre o corpo branco, e a mistura dá o cinza do print. Fontes: hawkshift.com, domfly.com e 1ar.io (não há documentação oficial da Apple).
+- Alternativas: (A) só o `theme-color`: o Safari ignora; (B) cabeçalho transparente que não recebe toques, deixando a foto sob o relógio: não é "a cor escura do site"; **(C, escolhida)** tira fixa opaca de 12 px na cor do cabeçalho, degradê partindo dela, `html` e `body` escuros (o `main` continua branco), `viewport-fit=cover` com áreas seguras.
+- Ao rolar, o cabeçalho no celular é opaco: no topo não aparece faixa de outra cor.
+
+## B-3 Menu "Operações"
+- Mesmo comportamento do "Soluções" (mouse, clique que fixa, Esc, clique fora), agora com um só estado: um menu aberto por vez. Fecha também quando o foco do teclado sai.
+- Painel pequeno sob o botão, com ícone e uma linha por item. Na gaveta, grupo que abre e fecha.
+- Com um item a menos e sem o "Suporte", o cabeçalho ganhou respiro entre 1024 e 1440 px, e "Baixe o App" mantém o ícone em todas as larguras.
+
+## B-4 Suporte e contato
+- No `/contato/` do celular não havia ícone de telefone: o atalho já abria o popup, com um fone de ouvido pequeno. Troquei por um **atendente com fone e microfone**, que se lê como suporte.
+- No computador, dois blocos com título ("Comercial: orçamentos e visitas" e "Suporte: problema em uma estação"), com tons diferentes. No suporte, o telefone liga direto e o WhatsApp abre a conversa.
+
+## B-5 Carrossel de prédios
+- Medido antes (CPU 4×): 45 cartões, trilho de 13 a 18 mil px, 608 KB de fotos no celular. A causa maior, porém, estava na seção de cima: os **halos pulsando dentro do SVG do mapa** redesenhavam o mapa a cada quadro. Só retirando o mapa, os quadros lentos no celular caíam de 28% para 4%.
+- Mudanças: só os cartões que cabem na tela (6 a 8), posicionados por CSS; fotos já recortadas em quadrado (400, 560 e 720 px), decodificadas antes de entrar; `will-change` só durante a passagem; `contain: layout paint`; halos em três camadas fora do SVG.
+- `content-visibility: auto` não foi usado: com tão poucos cartões o ganho seria desprezível, e ele atrapalha a medição das âncoras e das cenas.
+
+## B-6 Movimento ligado à rolagem 💡
+Ideias e custos em `REDESIGN-IDEIAS.md`; cenas e faixas em `MOTION-SYSTEM.md`.
+
+**Tecnologia.** (A) Só CSS `animation-timeline`: roda fora da thread principal, mas não existe no Safari anterior ao 26 nem em todos os navegadores e não tem suavização. (B) Só GSAP: suaviza e funciona em todos, com custo na thread principal. **(C, escolhida)** GSAP + ScrollTrigger sob demanda para a coreografia (com `scrub`), e CSS para o parallax puro onde houver suporte.
+
+**Momentos de destaque** (três): a rede que se acende no mapa, a carga do app e o símbolo no fechamento. Para o app: barra de carga ao lado dos passos (discreta demais no computador; ficou só no celular) contra **anel em volta do iPhone** (escolhido). Para o fechamento: contador de carga no rodapé (genérico) contra **o símbolo da marca se desenhando na borda** (escolhido).
+
+**Seção fixada:** nenhuma.
+
+**Gatilhos mais tarde:** revelações com o topo a 82% (antes 90%) e durações maiores.
+
+**Fluidez.** A primeira versão das cenas engasgava com CPU 4×. Mudanças depois de medir: anel, cortina e linha dos síndicos só com `transform`; linhas da rede descobertas por um círculo; parallax em CSS; camadas só na cena visível; montagem das cenas em intervalos livres; cabeçalho sem desfoque. Resultado e limites no relatório.
+
+## B-7.1 Inventário de cookies, scripts e terceiros
+| O quê | Quando carrega | Guarda no navegador | Categoria |
+|---|---|---|---|
+| Hospedagem (GitHub Pages) | sempre | nada no navegador; o servidor registra o IP | necessário |
+| Fontes, imagens, mapa | sempre (arquivos do próprio site) | nada | não se aplica |
+| GSAP | depois da primeira pintura (arquivo do próprio site) | nada | não se aplica |
+| Escolha de cookies | ao responder o aviso | `localStorage eletrix-consentimento` | necessário |
+| Balão do WhatsApp | ao fechar | `sessionStorage eletrix-wa-balao` | necessário |
+| FormSubmit (formsubmit.co) | só no envio do formulário | nada (pedido sem credenciais) | atendimento do pedido |
+| Google Analytics 4 | só em produção, com ID **e** aceite de análise | `_ga`, `_ga_*` | análise |
+| Meta Pixel | só em produção, com ID **e** aceite de marketing | `_fbp`, `_fbc` | marketing |
+| Search Console | não é script (registro no DNS) | nada | não se aplica |
+| WhatsApp, lojas, redirecionador do app, Instagram, Estadão | só ao clicar no link | nada por este site | não se aplica |
+
+Hoje não há ID de Analytics nem de Pixel: o painel diz que essas categorias não estão ativas.
+
+- **Aviso:** três botões idênticos; compacto, embaixo; no celular o botão do WhatsApp sobe e diminui, e o balão volta quando o aviso fecha. Aparece 0,9 s depois de a página montar.
+- **Guarda:** data e versão; pergunta de novo em 12 meses ou se a versão mudar.
+- **Consent Mode v2:** tudo negado por padrão; o script do Google só é pedido com o aceite de análise. Ao retirar, os sinais voltam a negado e os cookies são apagados.
+- O aviso aparece também no ambiente de teste (o comportamento é o mesmo do lançamento).
+
+## B-7.2 Política de privacidade
+Tabela de cookies, bases legais atualizadas, ANPD, data de 29/11/2026. O encarregado (DPO) aparece como "a ser indicado": não inventei nome.
+
+## B-7.3 Formulários
+- **Caixa de consentimento removida.** Responder a um pedido de contato se apoia em procedimentos preliminares de contrato a pedido da pessoa (LGPD, art. 7º, V); a caixa acrescentava atrito sem mudar essa base. Ficou a linha com o link sob o botão. Alternativa descartada: manter a caixa. **Confirmar com advogado.**
+- Antispam: campo-armadilha (já existia) e tempo mínimo de 3 s; o envio rápido demais mostra um aviso e passa no segundo clique, para não perder um contato real.
+- Estados: enviando (com indicador), sucesso (recebe o foco; sem prazo prometido além do horário comercial já informado) e erro (dados mantidos, saída pelo WhatsApp, limite de 15 s).
+
+## B-7.4 Auditoria "site de empresa grande"
+Aplicado: 404 com desenho, busca dos destinos, início e WhatsApp; o atalho "Pular para o conteúdo" agora leva o foco; "voltar ao topo" (só ao subir, à esquerda); `Organization` + `LocalBusiness` com endereço, telefones e horários do suporte, logo em PNG; rodapé com quatro garantias já ditas no site e "Preferências de cookies"; impressão limpa; limite de tempo no formulário; eventos de conversão; política de referência. Conferido e mantido: migalhas com `BreadcrumbList` nas páginas internas, ícones e manifest, `noopener`, nada em `http`.
+
+Fora, com motivo: teste de resultados avançados do Google (precisa do site publicado: fazer no lançamento); horário do escritório (não informado); página offline e instalação como aplicativo (sem ganho para este site); chat ao vivo e newsletter (não há operação para sustentar); outros idiomas.

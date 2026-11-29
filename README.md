@@ -5,7 +5,7 @@
 Site institucional da Eletrix (Next.js 15, exportação estática, TypeScript, Tailwind).
 
 - **Lançamento em eletrix.mobi:** [`GO-LIVE.md`](GO-LIVE.md)
-- Última rodada: [`RODADA-4-RELATORIO.md`](RODADA-4-RELATORIO.md) (anterior: [`RODADA-3-RELATORIO.md`](RODADA-3-RELATORIO.md))
+- Última rodada: [`RODADA-5-RELATORIO.md`](RODADA-5-RELATORIO.md) (anteriores: [`RODADA-4-RELATORIO.md`](RODADA-4-RELATORIO.md), [`RODADA-3-RELATORIO.md`](RODADA-3-RELATORIO.md))
 - Movimento e interações: [`MOTION-SYSTEM.md`](MOTION-SYSTEM.md)
 - Decisões, pendências e ideias: `REDESIGN-DECISOES.md`, `REDESIGN-PENDENCIAS.md`, `REDESIGN-IDEIAS.md`
 - Histórico da primeira versão: pasta `docs/`
@@ -31,9 +31,12 @@ npm run og       # imagens de compartilhamento (usa o Edge para a imagem padrão
 
 ```bash
 npm run typecheck && npm run lint && npm run seo:check && npm run links:check
-node scripts/qa/rodada4.mjs http://localhost:3001      # testes de ponta a ponta
-node scripts/qa/telas4.mjs http://localhost:3001       # capturas e sequências de quadros em qa/rodada-4/
-node scripts/qa/fluidez.mjs http://localhost:3001      # fluidez com processador 4x mais lento (máquina livre)
+node scripts/qa/rodada5.mjs http://localhost:3001      # testes de ponta a ponta
+node scripts/qa/topo-webkit.mjs http://localhost:3001  # topo do iPhone no WebKit (npx playwright install webkit)
+node scripts/qa/telas5.mjs http://localhost:3001       # capturas, vídeos e quadros das cenas em qa/rodada-5/
+node scripts/qa/carrossel5.mjs http://localhost:3001   # fluidez do carrossel de prédios (máquina livre)
+node scripts/qa/fluidez5.mjs http://localhost:3001 3 4 # rolagem da home inteira, CPU 4x (use 1 para a velocidade normal)
+# consentimento com GA4/Meta: build com NEXT_PUBLIC_SITE_ENV=production e IDs falsos, depois scripts/qa/consentimento.mjs
 node scripts/qa/golive.mjs                             # depois de um build de produção
 ```
 

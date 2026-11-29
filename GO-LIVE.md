@@ -115,10 +115,24 @@ RewriteRule ^app/?$ /#app [R=301,L,NE]
 
 ## 7. Medição (opcional)
 
+O aviso de cookies já está no site (inclusive no teste). Sem IDs, nenhuma ferramenta carrega.
+
 1. Crie a propriedade no Google Analytics 4 (e o Pixel da Meta, se for anunciar).
-2. Preencha `analytics.ga4Id` e `analytics.metaPixelId` em `src/config/site.ts`, faça commit na `main`.
-3. Em produção aparece o aviso de cookies; as ferramentas só carregam depois do aceite.
-4. Abra o site, aceite e confira a visita em **Tempo real**.
+2. Preencha `analytics.ga4Id` e `analytics.metaPixelId` em `src/config/site.ts` e faça commit na `main`. Eles só funcionam no modo de produção.
+3. No site no ar, clique em **Aceitar todos** e confira a visita em **Tempo real**. Depois, em **Preferências de cookies** (rodapé), clique em **Recusar** e confira que os eventos param.
+4. No GA4, marque como **eventos principais** (conversões) os que interessam, em especial `envio_formulario` e `clique_whatsapp`.
+5. Se mudar as categorias ou o que elas fazem, suba `CONSENT_VERSION` em `src/lib/consent.ts` (todos serão perguntados de novo) e atualize a tabela da política de privacidade.
+
+**Consentimento (Consent Mode v2):** tudo começa negado. O script do Google só é pedido com o aceite de **Análise**; o do Meta, com o aceite de **Marketing**.
+
+| Evento (GA4) | Quando | Parâmetros | No Meta Pixel |
+|---|---|---|---|
+| `clique_whatsapp` | clique em um link do WhatsApp | `canal` (comercial ou suporte), `pagina` | `Contact` |
+| `clique_telefone` | clique em um telefone | `canal`, `pagina` | `Contact` |
+| `clique_baixar_app` | "Baixe o App" e selos das lojas | `loja` (app_store, google_play, redirecionador), `pagina` | `ViewContent` |
+| `envio_formulario` | formulário enviado com sucesso | `perfil`, `interesse`, `pagina` | `Lead` |
+
+Nenhum evento leva nome, telefone, e-mail, endereço ou mensagem. Os links do popup de suporte (ligar e WhatsApp) contam como os demais.
 
 ## 8. Checklist do dia
 

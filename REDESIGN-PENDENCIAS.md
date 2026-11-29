@@ -71,3 +71,21 @@ As pendências da rodada 3 sobre depoimentos, link do "orelhão", FormSubmit, 11
 
 ## Textos
 9. `CLAUDE.md` continua com números antigos, preço da IT-41 e foto do CEO como material de destaque. Atualizar para uma próxima rodada não voltar atrás.
+
+---
+
+# Rodada 5: pendências (29/11/2026)
+
+As pendências das rodadas anteriores continuam (depoimentos provisórios, link do "orelhão", 11º estado, FormSubmit, fotos, prints do app com "(Privado)" e Pix).
+
+## Antes de publicar ou lançar
+1. **Conferir em um iPhone de verdade:** a cor da área do relógio (B-2), a altura de "clientes" (B-1), a fluidez das cenas, o menu e o aviso de cookies. A emulação não reproduz as barras do Safari.
+2. **Encarregado pelo tratamento de dados (DPO):** indicar nome e canal; o texto está marcado em `/politica-de-privacidade/`.
+3. **Revisão jurídica** da política de privacidade e de cookies, incluindo a retirada da caixa de consentimento do formulário e os prazos dos cookies do Google e do Meta.
+4. **IDs do Google Analytics e do Meta Pixel:** em branco em `src/config/site.ts`. Sem eles nada é medido (ver `GO-LIVE.md`).
+5. **Validar os dados estruturados** no teste de resultados avançados do Google, com o site no ar.
+
+## Para decidir
+6. **Aviso de cookies sobre o hero no celular:** na primeira visita ele cobre os números até a pessoa responder.
+7. **Fluidez em aparelhos fracos:** com o processador 4× mais lento, a thread principal perde mais quadros que na versão anterior (a rolagem em si não). Em velocidade normal não houve diferença para pior. Se travar em um aparelho real, a primeira cena a simplificar é a do mapa.
+8. **Faixa de parceiros** agora acelera com a rolagem; segue sem botão de pausa (ver rodada 4, item 3).
