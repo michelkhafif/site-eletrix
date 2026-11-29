@@ -51,10 +51,11 @@ export const marquee: Scene = (el) => {
   const track = el.querySelector<HTMLElement>('.marquee-track');
   if (!track) return;
   let rate = 1, boost = 0, frame = 0, lastY = window.scrollY, lastT = performance.now(), visible = true;
+  let animation: Animation | undefined;
   const tick = () => {
     boost *= 0.92;
     rate += (1 + boost - rate) * 0.12;
-    const animation = track.getAnimations()[0];
+    animation ??= track.getAnimations()[0];
     if (animation) animation.playbackRate = rate;
     frame = Math.abs(rate - 1) > 0.02 || boost > 0.02 ? requestAnimationFrame(tick) : 0;
     if (!frame && animation) animation.playbackRate = 1;
@@ -70,5 +71,5 @@ export const marquee: Scene = (el) => {
   const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
   io.observe(el);
   window.addEventListener('scroll', scroll, { passive: true });
-  return () => { cancelAnimationFrame(frame); io.disconnect(); window.removeEventListener('scroll', scroll); const a = track.getAnimations()[0]; if (a) a.playbackRate = 1; };
+  return () => { cancelAnimationFrame(frame); io.disconnect(); window.removeEventListener('scroll', scroll); if (animation) animation.playbackRate = 1; };
 };

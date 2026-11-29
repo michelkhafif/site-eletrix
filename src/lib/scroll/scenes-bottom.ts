@@ -21,7 +21,8 @@ function splitWords(el: Element, make: (word: string) => HTMLElement): [HTMLElem
 /** Título que "carrega": as palavras vão do apagado ao cheio conforme a leitura avança. */
 export const words: Scene = (el) => {
   const [list, undo] = splitWords(el, (word) => Object.assign(document.createElement('span'), { textContent: word }));
-  gsap.fromTo(list, { opacity: 0.36 }, { opacity: 1, ease: 'none', stagger: 0.6, duration: 1, scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.5 } });
+  // peças miúdas são redesenhadas no lugar (force3D: false): dezenas de camadas custariam mais que a pintura
+  gsap.fromTo(list, { opacity: 0.36 }, { opacity: 1, ease: 'none', force3D: false, stagger: 0.6, duration: 1, scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 46%', scrub: 0.5 } });
   return undo;
 };
 
@@ -34,7 +35,7 @@ export const switchOperator: Scene = (el, { wide }) => {
     { x: 0, y: 0, rotationY: 0, scale: 1, opacity: 1, ease: 'power2.out', duration: wide ? 1 : 0.6 }, 0);
   const first = wide ? 0.55 : 0.2, gap = wide ? 0.22 : 0.17;
   items.forEach((li, i) => {
-    tl.fromTo(li.firstElementChild, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, ease: 'back.out(2.6)', duration: 0.35 }, first + i * gap)
+    tl.fromTo(li.firstElementChild, { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, force3D: false, ease: 'back.out(2.6)', duration: 0.35 }, first + i * gap)
       .fromTo(li, { opacity: 0.45 }, { opacity: 1, ease: 'none', duration: 0.3 }, first + i * gap);
   });
 };
@@ -53,7 +54,7 @@ export const voices: Scene = (el) => {
     mark.classList.add('mk-armed');
     // o espaço entre duas palavras marcadas entra na barra da anterior, para a marca ficar contínua
     list.slice(0, -1).forEach((s) => s.classList.add('mk-join'));
-    gsap.fromTo(list.map((s) => s.firstElementChild), { scaleX: 0 }, { scaleX: 1, ease: 'none', stagger: 1, duration: 1, scrollTrigger: { trigger: mark, start: 'top 82%', end: 'bottom 48%', scrub: 0.5 } });
+    gsap.fromTo(list.map((s) => s.firstElementChild), { scaleX: 0 }, { scaleX: 1, ease: 'none', force3D: false, stagger: 1, duration: 1, scrollTrigger: { trigger: mark, start: 'top 82%', end: 'bottom 48%', scrub: 0.5 } });
     return () => { mark.classList.remove('mk-armed'); restore(); };
   });
   return () => undo.forEach((f) => f());

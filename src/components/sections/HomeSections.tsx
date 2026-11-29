@@ -46,7 +46,7 @@ export function WhichCase() {
           {order.map((p) => {
             const photo = casePhoto[p];
             return (
-              <div key={p} className="flex">
+              <div key={p} className="case-cell flex">
               <div data-card className="flex w-full">
               <article data-tone="ink" data-spot className="case-card flex w-full flex-col overflow-hidden rounded-3xl shadow-lift">
                 <div className="relative aspect-[4/3] overflow-hidden bg-ink-800">
@@ -313,6 +313,8 @@ export function Why() {
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
             <div className="why-photo relative aspect-[16/10] overflow-hidden rounded-3xl shadow-lift lg:aspect-[4/5] lg:w-[82%]">
               <div className="why-zoom absolute inset-0"><Picture name="case-4" alt="Estação de recarga Eletrix numerada em uma parede de garagem" fill sizes="(min-width:1024px) 420px, 90vw" className="object-[50%_42%] lg:object-center" /></div>
+              <span aria-hidden="true" className="why-curtain why-curtain-left" />
+              <span aria-hidden="true" className="why-curtain why-curtain-right" />
             </div>
             <div className="why-inset absolute -bottom-5 right-0 aspect-[4/3] w-[38%] overflow-hidden rounded-2xl border-4 border-white shadow-lift lg:-bottom-6 lg:w-[58%] lg:border-[6px]">
               <Picture name="hub-recarga" alt="Técnico da Eletrix conectando o plug a uma estação de recarga" fill sizes="280px" position="60% 50%" />

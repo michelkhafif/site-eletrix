@@ -23,7 +23,8 @@ export const app: Scene = (el, { wide }) => {
     { y: 0, scale: 1, rotationX: 0, rotation: 0, ease: 'power1.out', scrollTrigger: { trigger: section, start: 'top 92%', end: wide ? 'top 24%' : 'top 40%', scrub: 0.8 } });
 
   const meter = el.querySelector<HTMLElement>(wide ? '.charge-ring' : '.charge-bar')!;
-  const arc = meter.querySelector<SVGCircleElement>('.ring-arc');
+  const right = meter.querySelector<HTMLElement>('.ring-half-right > i');
+  const left = meter.querySelector<HTMLElement>('.ring-half-left > i');
   const head = meter.querySelector<HTMLElement>('.ring-head');
   const fill = meter.querySelector<HTMLElement>('.bar-fill');
   const value = meter.querySelector<HTMLElement>('[data-value]')!;
@@ -33,7 +34,8 @@ export const app: Scene = (el, { wide }) => {
   follow(
     wide ? { trigger: section, start: 'top 62%', end: 'top 6%' } : { trigger: meter, start: 'top 94%', end: 'top 34%' },
     (p) => {
-      if (arc) arc.style.strokeDashoffset = String(1 - p);
+      if (right) right.style.transform = `rotate(${(Math.min(0.5, p) * 360).toFixed(2)}deg)`;
+      if (left) left.style.transform = `rotate(${(Math.max(0, p - 0.5) * 360).toFixed(2)}deg)`;
       if (head) head.style.transform = `rotate(${(p * 360).toFixed(2)}deg)`;
       if (fill) fill.style.transform = `scaleX(${p.toFixed(4)})`;
       const percent = Math.round(p * 100);
@@ -42,7 +44,7 @@ export const app: Scene = (el, { wide }) => {
       el.toggleAttribute('data-full', p > 0.995);
     },
   );
-  return () => { delete el.dataset.armed; el.removeAttribute('data-full'); value.textContent = '100'; steps.forEach((s) => s.removeAttribute('data-lit')); [arc, head, fill].forEach((n) => n?.removeAttribute('style')); };
+  return () => { delete el.dataset.armed; el.removeAttribute('data-full'); value.textContent = '100'; steps.forEach((s) => s.removeAttribute('data-lit')); [right, left, head, fill].forEach((n) => n?.removeAttribute('style')); };
 };
 
 /**
@@ -70,7 +72,7 @@ export const cable: Scene = (el, { wide }) => {
     photo.style.transform = `scale(${(1.12 - 0.12 * p).toFixed(4)})`;
   };
   if (!wide) follow({ trigger: photo.parentElement!, start: 'top 86%', end: 'center 52%' }, light);
-  follow({ trigger: flow, start: 'top 80%', end: 'bottom 70%' }, (p) => {
+  follow({ trigger: flow, start: 'top 82%', end: 'bottom 84%' }, (p) => {
     fill.style.transform = `scaleY(${p.toFixed(4)})`;
     tip.style.transform = `translateY(${(p * 100).toFixed(2)}%)`;
     tip.style.opacity = p > 0.005 && p < 0.995 ? '1' : '0';
@@ -92,7 +94,7 @@ export const journey: Scene = (el, { wide }) => {
     return line && { fill: line.querySelector<HTMLElement>('.journey-fill')!, tip: line.querySelector<HTMLElement>('.journey-tip')! };
   });
   el.dataset.armed = '';
-  follow(wide ? { trigger: el, start: 'top 82%', end: 'top 34%' } : { trigger: el, start: 'top 76%', end: 'bottom 62%' }, (p) => {
+  follow(wide ? { trigger: el, start: 'top 86%', end: 'top 48%' } : { trigger: el, start: 'top 76%', end: 'bottom 62%' }, (p) => {
     const at = p * (steps.length - 1);
     steps.forEach((step, i) => {
       step.toggleAttribute('data-lit', p > 0.004 && at >= i - 0.015);
@@ -117,13 +119,13 @@ export const it41: Scene = (el, { wide }) => {
     // distância de cada item até o meio da fileira (os itens não se movem; os cartões dentro deles, sim)
     const toCenter = (i: number) => { const list = items[0].parentElement!; return list.offsetWidth / 2 - (items[i].offsetLeft - items[0].offsetLeft + items[i].offsetWidth / 2); };
     gsap.set(cards, { zIndex: (i: number) => [1, 3, 4, 2][i], position: 'relative' });
-    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 26%', scrub: 0.8, invalidateOnRefresh: true } })
+    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 48%', scrub: 0.8, invalidateOnRefresh: true } })
       .fromTo(cards, { x: (i) => toCenter(i), y: (i) => [44, 10, 0, 30][i], rotation: (i) => [-11, -3.5, 4, 10.5][i], scale: 0.9 },
         { x: 0, y: 0, rotation: 0, scale: 1, ease: 'power2.inOut', duration: 1, stagger: 0.04 }, 0)
       .fromTo(captions, { opacity: 0, y: 14 }, { opacity: 1, y: 0, ease: 'power1.out', duration: 0.3, stagger: 0.07 }, 0.72);
   } else {
     // a primeira se ergue e as seguintes chegam pela borda direita, uma atrás da outra
     gsap.fromTo(cards, { x: (i) => (i ? 130 + i * 40 : 0), y: (i) => (i ? 40 : 90), rotation: (i) => (i ? 9 : -7), scale: (i) => (i ? 0.94 : 0.86), opacity: 0.35, transformOrigin: '0% 100%' },
-      { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power1.out', duration: 1, stagger: 0.22, scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 30%', scrub: 0.6 } });
+      { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, ease: 'power1.out', duration: 1, stagger: 0.22, scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 50%', scrub: 0.6 } });
   }
 };

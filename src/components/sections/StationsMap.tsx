@@ -60,7 +60,7 @@ export function StationsMap() {
       <div ref={ref} className="map-figure relative" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={withBase('/mapa/rede-base.svg')} alt={ALT} {...size} loading="lazy" decoding="async" className="map-base" />
-        <div ref={lines} aria-hidden="true" className="map-lines" />
+        <div ref={lines} aria-hidden="true" className="map-lines" data-hub={`${mapSummary.hub.x}% ${mapSummary.hub.y}%`} data-reach={mapSummary.hub.reach} />
         {show && (
           <picture>
             <source media="(prefers-reduced-motion: reduce)" srcSet={withBase('/mapa/rede-pins-parado.svg')} />

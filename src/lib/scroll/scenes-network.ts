@@ -13,18 +13,19 @@ export const network: Scene = (el, { wide }) => {
   const base = figure.querySelector<HTMLElement>('.map-base')!;
   const chips = q(el, '[data-region]');
   const counts = q(el, '[data-count]').map((node) => ({ node, to: Number(node.dataset.count), shown: -1 }));
-  type Line = { node: SVGElement; at: number; last: number; dot: boolean };
+  type Line = { node: SVGElement; at: number; last: number };
+  const max = Number(figure.querySelector<HTMLElement>('.map-lines')!.dataset.reach);
+  const hubAt = figure.querySelector<HTMLElement>('.map-lines')!.dataset.hub!;
+  let web: SVGElement | null = null;
+  let reach = -1;
   let lines: Line[] = [];
   // o desenho das linhas chega por um pedido à parte (StationsMap): é recolhido quando estiver na página
   const collect = () => {
     if (lines.length) return true;
+    web = figure.querySelector<SVGElement>('.line-web');
     const states = q<SVGPathElement>(figure, '.line-state');
     if (!states.length) return false;
-    lines = [
-      ...states.map((node, i) => ({ node: node as SVGElement, at: 0.02 + (i / states.length) * 0.16, last: -1, dot: false })),
-      ...q<SVGElement>(figure, '.line-arc').map((node) => ({ node, at: 0.28 + Number(node.dataset.d) * 0.36, last: -1, dot: false })),
-      ...q<SVGElement>(figure, '.line-node').map((node) => ({ node, at: 0.28 + Number(node.dataset.d) * 0.36 + 0.13, last: -1, dot: true })),
-    ];
+    lines = states.map((node, i) => ({ node: node as SVGElement, at: 0.02 + (i / states.length) * 0.16, last: -1 }));
     return true;
   };
 
@@ -35,13 +36,16 @@ export const network: Scene = (el, { wide }) => {
     base.style.opacity = (0.08 + 0.92 * span(p, 0.14, 0.46)).toFixed(3);
     if (collect()) {
       for (const l of lines) {
-        const part = Number(span(p, l.at, l.at + (l.dot ? 0.05 : 0.16)).toFixed(3));
+        const part = Number(span(p, l.at, l.at + 0.16).toFixed(3));
         if (part === l.last) continue;
         l.last = part;
-        if (l.dot) { l.node.style.opacity = String(part); l.node.style.transform = `scale(${(0.2 + 0.8 * part).toFixed(3)})`; }
-        else { l.node.style.strokeDashoffset = String(1 - part); l.node.style.opacity = part > 0 ? '1' : '0'; }
+        l.node.style.strokeDashoffset = String(1 - part);
+        l.node.style.opacity = part > 0 ? '1' : '0';
       }
     }
+    // a rede se espalha a partir de São Paulo: um círculo cresce e vai descobrindo as linhas e as cidades
+    const radius = Number((span(p, 0.28, 0.82) * max).toFixed(1));
+    if (web && radius !== reach) { reach = radius; web.style.clipPath = `circle(${radius}% at ${hubAt})`; }
     // os pins caem uma vez ao cruzar o ponto; abaixo dele, saem de cena
     if (p > 0.6) figure.dataset.pins = '';
     else if (p < 0.5) delete figure.dataset.pins;
@@ -62,7 +66,8 @@ export const network: Scene = (el, { wide }) => {
   const state = { p: 0 };
   gsap.to(state, {
     p: 1, ease: 'none', onUpdate: () => render(state.p),
-    scrollTrigger: { trigger: figure, start: 'top 84%', end: wide ? 'center 46%' : 'center 42%', scrub: 0.8 },
+    // termina com o mapa já bem na tela: quem chega pelo menu "Estações" o encontra pronto
+    scrollTrigger: { trigger: figure, start: 'top 94%', end: wide ? 'center 69%' : 'center 66%', scrub: 0.8 },
   });
   render(0);
   el.querySelector('[data-chips]')?.setAttribute('data-armed', '');
@@ -70,7 +75,7 @@ export const network: Scene = (el, { wide }) => {
     figure.removeEventListener('map:lines', redraw);
     delete figure.dataset.armed; delete figure.dataset.pins;
     el.querySelector('[data-chips]')?.removeAttribute('data-armed');
-    base.removeAttribute('style'); lines.forEach((l) => l.node.removeAttribute('style'));
+    base.removeAttribute('style'); web?.removeAttribute('style'); lines.forEach((l) => l.node.removeAttribute('style'));
     counts.forEach((c) => { c.node.textContent = String(c.to); });
   };
 };
@@ -85,9 +90,10 @@ export const buildings: Scene = (el, { wide }) => {
 export const why: Scene = (el, { wide }) => {
   const photo = el.querySelector('.why-photo')!;
   const open = { trigger: photo, start: 'top 88%', end: wide ? 'center 50%' : 'center 56%', scrub: 0.7 };
-  gsap.timeline({ defaults: { duration: 1, ease: 'power1.out' }, scrollTrigger: open })
-    // parte de mais da metade aberta: uma fresta estreita pareceria foto que não carregou
-    .fromTo(photo, { clipPath: 'inset(0% 27% 0% 27% round 24px)' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)' }, 0)
+  // a cortina parte com quase metade aberta: uma fresta estreita pareceria foto que não carregou
+  gsap.timeline({ defaults: { duration: 1, ease: 'power1.out' }, scrollTrigger: { ...open, onUpdate: (s) => photo.toggleAttribute('data-open', s.progress > 0.97) } })
+    .fromTo(photo.querySelector('.why-curtain-left'), { xPercent: 0 }, { xPercent: -101 }, 0)
+    .fromTo(photo.querySelector('.why-curtain-right'), { xPercent: 0 }, { xPercent: 101 }, 0)
     .fromTo(photo.querySelector('.why-zoom'), { scale: 1.35 }, { scale: 1 }, 0)
     .fromTo(el.querySelector('.why-inset'), { x: wide ? 110 : 70, y: 34, rotation: 9, opacity: 0 }, { x: 0, y: 0, rotation: 0, opacity: 1, duration: 0.6 }, 0.4);
   q(el, '.why-pillar').forEach((pillar) => {
@@ -95,4 +101,5 @@ export const why: Scene = (el, { wide }) => {
       .fromTo(pillar.querySelector('.why-body'), { y: 40, opacity: clamp(0.3) }, { y: 0, opacity: 1, ease: 'power2.out', duration: 1 }, 0)
       .fromTo(pillar.querySelector('.why-bar'), { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 1 }, 0);
   });
+  return () => photo.removeAttribute('data-open');
 };

@@ -20,8 +20,13 @@ const scenes: Record<string, Scene> = {
   hero, cases, hub, app, cable, journey, it41, network, buildings, why, words, switch: switchOperator, voices, closing, marquee,
 };
 
-/** Chama `build` na primeira vez que o elemento estiver perto da tela, mas fora dela. */
-function whenOffscreen(el: HTMLElement, build: () => void): () => void {
+const idle = (run: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 120));
+
+/**
+ * Chama `build` uma vez, com o elemento fora da tela: na fila de quando o navegador está livre (assim a montagem
+ * não disputa quadros com a rolagem) ou, se a pessoa chegar antes, quando ele se aproximar.
+ */
+function whenOffscreen(el: HTMLElement, build: () => void, queue: (() => void)[]): () => void {
   let done = false;
   const check = () => {
     if (done) return;
@@ -33,16 +38,17 @@ function whenOffscreen(el: HTMLElement, build: () => void): () => void {
   };
   const near = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) check(); }, { rootMargin: '120% 0px' });
   const seen = new IntersectionObserver(check);
-  const stop = () => { near.disconnect(); seen.disconnect(); };
+  const stop = () => { done = true; near.disconnect(); seen.disconnect(); };
   near.observe(el);
   seen.observe(el);
+  queue.push(check);
   return stop;
 }
 
 export function startScenes(): () => void {
   gsap.registerPlugin(ScrollTrigger);
   // a barra do navegador do celular aparece e some ao rolar: não recalcular tudo por causa disso
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  ScrollTrigger.config({ ignoreMobileResize: true, limitCallbacks: true });
 
   const media = gsap.matchMedia();
   media.add(
@@ -52,17 +58,26 @@ export function startScenes(): () => void {
       if (!c.motion) return;
       const env: Env = { wide: c.wide, fine: c.fine };
       const cleanups: (() => void)[] = [];
+      // só a cena que está na tela ganha camadas próprias no compositor (data-near): poucas de cada vez
+      const near = new IntersectionObserver((entries) => entries.forEach((e) => (e.target as HTMLElement).toggleAttribute('data-near', e.isIntersecting)));
+      cleanups.push(() => near.disconnect());
       const build = (el: HTMLElement) => context.add(() => {
         const clean = scenes[el.dataset.scene!]?.(el, env);
         if (clean) cleanups.push(clean);
         el.dataset.sceneReady = '';
-        cleanups.push(() => delete el.dataset.sceneReady);
+        near.observe(el);
+        cleanups.push(() => { delete el.dataset.sceneReady; delete el.dataset.near; });
       });
+      const queue: (() => void)[] = [];
       document.querySelectorAll<HTMLElement>('[data-scene]').forEach((el) => {
         // o hero e a faixa de logos começam no topo, no ponto zero: podem ser montados já
         if (el.dataset.scene === 'hero' || el.dataset.scene === 'marquee') build(el);
-        else cleanups.push(whenOffscreen(el, () => build(el)));
+        else cleanups.push(whenOffscreen(el, () => build(el), queue));
       });
+      // uma cena por vez, cada uma em um intervalo livre do navegador
+      const next = () => { queue.shift()?.(); if (queue.length) idle(next); };
+      idle(next);
+      cleanups.push(() => queue.splice(0));
       if (env.fine) cleanups.push(cursor());
       return () => cleanups.splice(0).reverse().forEach((f) => f());
     },

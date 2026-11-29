@@ -1,11 +1,12 @@
 /** Hero, "Qual é o seu caso?" e Eletrix Hub. */
 import { gsap } from 'gsap';
-import type { Scene } from './types';
+import { cssScroll, type Scene } from './types';
 
 const q = <T extends Element = HTMLElement>(el: Element, s: string) => Array.from(el.querySelectorAll<T & Element>(s));
 
 /** Ao descer, a câmera se aproxima do carro e a foto escurece; no computador o texto sai um pouco mais depressa. */
 export const hero: Scene = (el, { wide }) => {
+  if (cssScroll()) return; // o CSS faz o mesmo, ligado à rolagem (globals.css)
   const zoom = el.querySelector('.hero-zoom');
   const tl = gsap.timeline({ defaults: { ease: 'none', duration: 1 }, scrollTrigger: { trigger: el, start: 'top top', end: 'bottom top', scrub: 0.5 } });
   tl.to(zoom, { scale: 1.08 }, 0).to(el.querySelector('.hero-dim'), { opacity: 0.62 }, 0);
@@ -17,7 +18,7 @@ export const hero: Scene = (el, { wide }) => {
 export const cases: Scene = (el, { wide }) => {
   const cards = q(el, '[data-card]');
   if (wide) {
-    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 30%', scrub: 0.8 } })
+    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 94%', end: 'top 38%', scrub: 0.8 } })
       .fromTo(cards, { y: (i) => 90 + i * 110, rotation: (i) => (i - 1) * 3.2, transformOrigin: '50% 100%' }, { y: 0, rotation: 0, ease: 'power2.out', duration: 1 }, 0)
       .fromTo(cards, { opacity: 0.25 }, { opacity: 1, ease: 'none', duration: 0.45, stagger: 0.1 }, 0);
   } else {
@@ -27,7 +28,7 @@ export const cases: Scene = (el, { wide }) => {
         { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, ease: 'power2.out', scrollTrigger: { trigger: card.parentElement, start: 'top 96%', end: 'top 56%', scrub: 0.5 } });
     });
   }
-  cards.forEach((card) => {
+  if (!cssScroll()) cards.forEach((card) => {
     gsap.fromTo(card.querySelector('.case-parallax'), { yPercent: -5, scale: 1.12 },
       { yPercent: 5, scale: 1.12, ease: 'none', scrollTrigger: { trigger: card.parentElement, start: 'top bottom', end: 'bottom top', scrub: 0.3 } });
   });
@@ -44,12 +45,12 @@ export const hub: Scene = (el, { wide }) => {
   gsap.timeline({ defaults: { ease: 'none', duration: 1 }, scrollTrigger: { ...trace, onUpdate: (s) => full(s.progress > 0.985) } })
     .fromTo(q(box, '.hub-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 0)
     .fromTo(q(box, '.hub-head'), { strokeDashoffset: 0.07 }, { strokeDashoffset: -0.93 }, 0);
-  gsap.fromTo(box.querySelector('.hub-parallax'), { yPercent: -6, scale: 1.14 },
+  if (!cssScroll()) gsap.fromTo(box.querySelector('.hub-parallax'), { yPercent: -6, scale: 1.14 },
     { yPercent: 6, scale: 1.14, ease: 'none', scrollTrigger: { trigger: box, start: 'top bottom', end: 'bottom top', scrub: 0.3 } });
 
   const list = el.querySelector('.hub-points')!;
   const points = q(list, '.hub-point');
-  const tl = gsap.timeline({ scrollTrigger: { trigger: list, start: 'top 88%', end: wide ? 'bottom 56%' : 'bottom 72%', scrub: 0.6 } });
+  const tl = gsap.timeline({ scrollTrigger: { trigger: list, start: 'top 92%', end: wide ? 'bottom 72%' : 'bottom 74%', scrub: 0.6 } });
   points.forEach((p, i) => {
     tl.fromTo(p, { opacity: 0.42, x: -16 }, { opacity: 1, x: 0, ease: 'power2.out', duration: 0.5 }, i * 0.3)
       .fromTo(p.querySelector('.hub-glow'), { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, ease: 'back.out(2.2)', duration: 0.45 }, i * 0.3 + 0.1);

@@ -328,6 +328,35 @@ section[tabindex='-1']:focus { outline: none; }
    data-armed / data-scene-ready), então sem JavaScript ou com movimento reduzido nada fica escondido. */
 main { overflow-x: clip; }
 
+/* O que se move ganha camada própria enquanto a sua cena está na tela: o navegador recompõe em vez de redesenhar */
+[data-near] :is([data-card], .case-parallax, .hub-parallax, .hero-zoom, .hero-dim, .hero-lift, .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .why-zoom, .why-body, .why-bar, .why-curtain, .why-inset, .switch-card, .switch-card li, .vaga-photo, .vaga-dim, .map-base, .journey-fill, .journey-tip, .cable-fill, .cable-tip, .bar-fill, .ring-half i, .ring-head, .seal-in, .seal-out) { will-change: transform, opacity; }
+[data-near] :is(.map-lines svg, .hub-trace) { will-change: transform; }
+.closing[data-near] > section { will-change: transform; }
+
+/* Parallax puro direto no CSS, onde o navegador permite: anda junto com a rolagem, fora da thread principal.
+   Nos outros navegadores, o GSAP faz o mesmo (scenes-top.ts). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scene='hero'][data-scene-ready] .hero-zoom { animation: hero-zoom linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    [data-scene='hero'][data-scene-ready] .hero-dim { animation: hero-dim linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .case-cell { view-timeline: --case block; }
+    [data-scene='cases'][data-scene-ready] .case-parallax { animation: case-drift linear both; animation-timeline: --case; animation-range: cover 0% cover 100%; }
+    .hub-photo { view-timeline: --hub-photo block; }
+    [data-scene='hub'][data-scene-ready] .hub-parallax { animation: hub-drift linear both; animation-timeline: --hub-photo; animation-range: cover 0% cover 100%; }
+  }
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) { [data-scene='hero'][data-scene-ready] .hero-zoom { animation-name: hero-zoom-wide; } }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    [data-scene='hero'][data-scene-ready] .hero-lift { animation: hero-lift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+  }
+}
+@keyframes hero-zoom { to { transform: scale(1.08); } }
+@keyframes hero-zoom-wide { to { transform: translate3d(0, 40px, 0) scale(1.08); } }
+@keyframes hero-dim { to { opacity: 0.62; } }
+@keyframes hero-lift { 50% { opacity: 1; } to { transform: translate3d(0, -96px, 0); opacity: 0.45; } }
+/* distâncias em px: com porcentagem o navegador recalcula o estilo na thread principal a cada quadro */
+@keyframes case-drift { from { transform: translate3d(0, -15px, 0) scale(1.12); } to { transform: translate3d(0, 15px, 0) scale(1.12); } }
+@keyframes hub-drift { from { transform: translate3d(0, -30px, 0) scale(1.14); } to { transform: translate3d(0, 30px, 0) scale(1.14); } }
+
 /* Linha do processo do síndico: cresce por escala, com uma centelha na ponta */
 .journey-line { background: rgba(255, 255, 255, 0.13); border-radius: 2px; }
 .journey-fill { position: absolute; inset: 0; border-radius: inherit; background: #10b7ff; transform-origin: top; }
@@ -348,7 +377,7 @@ main { overflow-x: clip; }
 .hero-zoom { transform-origin: 50% 42%; }
 .hero-dim { background: #050b14; opacity: 0; pointer-events: none; }
 @media (min-width: 768px) { .hero-dim { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24%); mask-image: linear-gradient(to right, transparent 0, #000 24%); } }
-[data-scene='hero'][data-scene-ready] .hero-zoom { will-change: transform; }
+
 
 /* Luz que acompanha o mouse sobre cartões escuros; toque com resposta no celular */
 @media (hover: hover) and (pointer: fine) {
@@ -384,10 +413,16 @@ main { overflow-x: clip; }
   .charge-bar { display: none; }
   /* centralizado por margem (sem transform), para o selo do percentual poder ficar à frente dos aparelhos */
   .charge-ring { --ring: min(620px, 112%); display: block; position: absolute; left: 50%; top: 50%; width: var(--ring); aspect-ratio: 1; margin: calc(var(--ring) / -2) 0 0 calc(var(--ring) / -2); pointer-events: none; }
-  .charge-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
 }
-.ring-track { fill: none; stroke: rgba(16, 183, 255, 0.2); stroke-width: 1.3; }
-.ring-arc { fill: none; stroke: #10b7ff; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1 1; }
+.ring-track { position: absolute; inset: 1.5%; border-radius: 50%; border: 2px solid rgba(16, 183, 255, 0.2); }
+/* cada metade é uma janela; dentro dela, um semicírculo gira para entrar em cena (cheio = estado final) */
+.ring-half { position: absolute; top: 1.2%; bottom: 1.2%; width: 48.8%; overflow: hidden; }
+.ring-half-right { left: 50%; }
+.ring-half-left { right: 50%; }
+.ring-half i { position: absolute; top: 0; bottom: 0; width: 200%; border-radius: 50%; border: 4px solid #10b7ff; transform: rotate(180deg); }
+.ring-half-right i { right: 0; clip-path: inset(0 50% 0 0); }
+.ring-half-left i { left: 0; clip-path: inset(0 0 0 50%); }
 .ring-head { position: absolute; inset: 0; opacity: 0; transition: opacity 300ms ease; }
 .ring-head i { position: absolute; left: 50%; top: 1.5%; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: #eefaff; box-shadow: 0 0 0 4px rgba(16, 183, 255, 0.6), 0 0 30px 10px rgba(16, 183, 255, 0.5); }
 .ring-label { position: absolute; z-index: 3; left: -2%; bottom: 14%; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.9rem 0.5rem 0.75rem; border-radius: 999px; background: #0a1220; color: #fff; font-family: var(--font-display), sans-serif; font-size: 1.15rem; box-shadow: 0 14px 30px -14px rgba(5, 11, 20, 0.6); transition: background-color 260ms ease, color 260ms ease, scale 520ms var(--ease-spring); }
@@ -427,15 +462,22 @@ main { overflow-x: clip; }
 .map-lines svg { overflow: visible; }
 .map-lines { pointer-events: none; z-index: 1; }
 .line-state { fill: none; stroke: #7fdcff; stroke-width: 1.5; stroke-opacity: 0.5; stroke-linejoin: round; stroke-dasharray: 1 1; }
-.line-arc { fill: none; stroke: #bdeeff; stroke-width: 1.5; stroke-opacity: 0.55; stroke-linecap: round; stroke-dasharray: 1 1; }
-.line-node { fill: #eefaff; transform-box: fill-box; transform-origin: center; }
+.line-arc { fill: none; stroke: #bdeeff; stroke-width: 1.5; stroke-opacity: 0.55; stroke-linecap: round; }
+.line-node { fill: #eefaff; }
 .map-pins { z-index: 2; transition: opacity 360ms ease; }
 .map-pulses { transition: opacity 600ms ease; z-index: 3; }
 .map-figure[data-armed]:not([data-pins]) .map-pins, .map-figure[data-armed]:not([data-pins]) .map-pulses { opacity: 0; }
 [data-chips] li { transition: opacity 320ms ease, scale 520ms var(--ease-spring); }
 [data-chips][data-armed] li:not([data-lit]) { opacity: 0.45; scale: 0.92; }
 
-/* "Por que a Eletrix": marcador de cada pilar */
+/* "Por que a Eletrix": duas folhas da cor do fundo deslizam para os lados (a cortina), e o marcador de cada pilar */
+.why-curtain { position: absolute; top: 0; bottom: 0; width: 27%; background: #fff; opacity: 0; pointer-events: none; }
+.why-curtain-left { left: 0; }
+.why-curtain-right { right: 0; }
+[data-scene='why'][data-scene-ready] .why-curtain { opacity: 1; }
+/* aberta a cortina, a sombra do quadro volta */
+.why-photo { transition: box-shadow 400ms ease; }
+[data-scene='why'][data-scene-ready] .why-photo:not([data-open]) { box-shadow: none; }
 .why-bar { position: absolute; left: 0; top: 1.6rem; bottom: 1.6rem; width: 3px; border-radius: 3px; background: #10b7ff; transform-origin: top; }
 
 /* Depoimentos: o marca-texto passa palavra por palavra */

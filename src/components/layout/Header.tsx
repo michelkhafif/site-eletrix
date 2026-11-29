@@ -193,9 +193,10 @@ export function Header() {
       <div aria-hidden="true" className="safe-top" />
       <header
         data-top={solid || open ? undefined : ''}
-        className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ${
-          // no celular o fundo é opaco (a mesma cor da área do relógio); no computador, vidro escuro
-          solid || open ? 'border-white/10 bg-ink-950 lg:bg-ink-950/90 lg:backdrop-blur-xl' : 'border-transparent'
+        className={`site-header fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-300 ${
+          // no celular o fundo é opaco (a mesma cor da área do relógio); no computador, quase opaco. Sem desfoque:
+          // ele obrigava o navegador a refiltrar o topo a cada quadro das cenas que passam por baixo
+          solid || open ? 'border-white/10 bg-ink-950 lg:bg-ink-950/[0.97]' : 'border-transparent'
         }`}
       >
         <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-brand-500 focus:px-4 focus:py-2 focus:font-semibold focus:text-ink-950">

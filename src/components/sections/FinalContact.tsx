@@ -36,7 +36,7 @@ export function FinalContact({ initial, origin, whatsappMessage = wa.default, ti
       )}
       <Container className={seal ? 'relative pt-2' : 'relative'}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
-          <div className="flex flex-col justify-between gap-10 rounded-3xl bg-white/[0.04] p-6 ring-1 ring-white/10 backdrop-blur-sm md:p-9">
+          <div className="flex flex-col justify-between gap-10 rounded-3xl bg-white/[0.05] p-6 ring-1 ring-white/10 md:p-9">
             <div>
               <h2 id="final-t" className="text-h2">{title}</h2>
               <ol className="mt-7 space-y-3.5">

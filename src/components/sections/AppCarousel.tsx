@@ -103,10 +103,10 @@ export function AppCarousel() {
       {/* célula do aparelho: o anel de carga fica atrás; a cena de rolagem ergue o iPhone e o mouse o inclina */}
       <div className="app-cell">
       <div aria-hidden="true" className="charge-ring">
-        <svg viewBox="0 0 200 200" focusable="false">
-          <path className="ring-track" d="M100 3a97 97 0 1 1 0 194a97 97 0 1 1 0-194" />
-          <path className="ring-arc" pathLength={1} d="M100 3a97 97 0 1 1 0 194a97 97 0 1 1 0-194" />
-        </svg>
+        <span className="ring-track" />
+        {/* o arco é feito de duas metades que giram: só transform, sem redesenhar a cada quadro */}
+        <span className="ring-half ring-half-right"><i /></span>
+        <span className="ring-half ring-half-left"><i /></span>
         <span className="ring-head"><i /></span>
         <span className="ring-label"><Icon name="zap" size={17} /><b className="tnum"><span data-value>100</span>%</b></span>
       </div>

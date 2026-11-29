@@ -197,11 +197,12 @@ const arcs = reachCities.map(({ x, y, d }) => {
   // arco suave: o ponto de controle sai para o lado, sempre "para cima" do segmento
   const side = x >= hx ? -1 : 1;
   const mx = (hx + x) / 2 - side * ((y - hy) / d) * d * 0.2, my = (hy + y) / 2 + side * ((x - hx) / d) * d * 0.2;
-  const order = (d / farthest).toFixed(3);
-  return `<path class="line-arc" data-d="${order}" pathLength="1" d="M${r1(hx)} ${r1(hy)}Q${r1(mx)} ${r1(my)} ${r1(x)} ${r1(y)}"/><circle class="line-node" data-d="${order}" cx="${r1(x)}" cy="${r1(y)}" r="3.4"/>`;
+  return `<path class="line-arc" d="M${r1(hx)} ${r1(hy)}Q${r1(mx)} ${r1(my)} ${r1(x)} ${r1(y)}"/><circle class="line-node" cx="${r1(x)}" cy="${r1(y)}" r="3.4"/>`;
 });
 const outlines = brUF.features.filter(isPresent).map((f) => `<path class="line-state" pathLength="1" d="${toPath([f], main, 0.6, 2)}"/>`);
-const linesSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" focusable="false" aria-hidden="true"><g>${outlines.join('')}</g><g>${arcs.join('')}<circle class="line-node" data-d="0" cx="${r1(hx)}" cy="${r1(hy)}" r="6"/></g></svg>\n`;
+/** onde fica São Paulo no mapa (em %) e o raio do círculo que alcança a cidade mais distante (em % do raio de referência do CSS) */
+const hub = { x: Math.round((hx / main.width) * 1000) / 10, y: Math.round((hy / main.height) * 1000) / 10, reach: Math.ceil(((farthest + 12) / (Math.hypot(main.width, main.height) / Math.SQRT2)) * 100) };
+const linesSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" focusable="false" aria-hidden="true"><g>${outlines.join('')}</g></svg><svg class="line-web" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" focusable="false" aria-hidden="true">${arcs.join('')}<circle class="line-node" cx="${r1(hx)}" cy="${r1(hy)}" r="6"/></svg>\n`;
 
 const frame = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" width="${main.width}" height="${main.height}">
 ${inner}
@@ -267,6 +268,8 @@ const summary = {
   main: [main.width, main.height],
   /** enquadramento do mapa geral (para conferir pontos) */
   bbox: main.b,
+  /** São Paulo: origem das linhas da rede */
+  hub,
   /** halos que pulsam: [x %, y %, diâmetro % da largura, atraso em s] */
   pulses,
   /** posição do rótulo do detalhe, em % do mapa */
