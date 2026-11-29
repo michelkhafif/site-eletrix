@@ -6,10 +6,10 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'onDark' | 'dark';
 type Size = 'md' | 'lg' | 'sm';
 
 const base =
-  'group inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-tight text-center sm:whitespace-nowrap transition-[background,color,border-color,box-shadow,transform] duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50';
+  'btn group inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-tight text-center sm:whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-500 text-ink-950 hover:bg-brand-400 active:bg-brand-600 active:translate-y-px focus-visible:outline-brand-500 shadow-[0_8px_24px_-10px_rgba(16,183,255,.7)]',
+  primary: 'bg-brand-500 text-ink-950 hover:bg-brand-400 active:bg-brand-600 focus-visible:outline-brand-500 shadow-[0_8px_24px_-10px_rgba(16,183,255,.7)]',
   dark: 'bg-ink-900 text-white hover:bg-ink-700 active:bg-ink-950 focus-visible:outline-ink-900',
   secondary: 'bg-ink-900 text-white hover:bg-ink-700 active:bg-ink-950 focus-visible:outline-brand-700',
   onDark: 'border border-brand-400/60 bg-brand-500/15 text-white hover:bg-brand-500/30 hover:border-brand-400 active:bg-brand-500/40 focus-visible:outline-brand-400',
@@ -31,9 +31,11 @@ type Props = {
   className?: string;
   ariaLabel?: string;
   onClick?: () => void;
+  /** Só nos botões principais: com mouse, o botão é levemente atraído pelo ponteiro. */
+  magnetic?: boolean;
 };
 
-export function Button({ href, children, variant = 'primary', size = 'md', icon = null, external, className = '', ariaLabel, onClick }: Props) {
+export function Button({ href, children, variant = 'primary', size = 'md', icon = null, external, className = '', ariaLabel, onClick, magnetic }: Props) {
   const cls = `${base} ${variants[variant]} ${variant === 'ghost' ? '' : sizes[size]} ${className}`;
   const inner = (
     <>
@@ -45,13 +47,13 @@ export function Button({ href, children, variant = 'primary', size = 'md', icon 
   if (isExternal) {
     const newTab = href.startsWith('http');
     return (
-      <a href={href} className={cls} aria-label={ariaLabel} onClick={onClick} data-wa-avoid {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a href={href} className={cls} aria-label={ariaLabel} onClick={onClick} data-magnetic={magnetic || undefined} {...(newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
         {inner}
       </a>
     );
   }
   return (
-    <Link href={href} className={cls} aria-label={ariaLabel} onClick={onClick} data-wa-avoid>
+    <Link href={href} className={cls} aria-label={ariaLabel} onClick={onClick} data-magnetic={magnetic || undefined}>
       {inner}
     </Link>
   );
