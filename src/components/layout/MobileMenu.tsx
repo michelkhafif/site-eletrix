@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Logo } from './Logo';
-import { menu } from '@/data/destinations';
+import { menu, operations } from '@/data/destinations';
+import type { MenuId, NavEntry, NavLink } from './nav';
 import { profiles, type Profile } from '@/data/solutions';
 import { site } from '@/config/site';
 
@@ -12,15 +13,13 @@ const profileOrder: Profile[] = ['morador', 'sindico', 'negocio'];
 /** Quanto é preciso arrastar a gaveta para fechar. */
 const SWIPE = 70;
 
-type NavItem = { href: string; label: string };
 type Props = {
   open: boolean;
   /** Fechar sem navegar (X, fresta, Esc, arraste): o foco volta ao botão do menu. */
   onDismiss: () => void;
   /** Clique em um link: fecha e navega. */
   onNavigate: (href: string) => (e: React.MouseEvent) => void;
-  before: NavItem[];
-  after: NavItem[];
+  items: NavEntry[];
   current: (href: string) => boolean;
   contact: string;
 };
@@ -29,8 +28,8 @@ type Props = {
  * Menu do celular: gaveta que entra pela direita e ocupa 85% da largura. Os 15% restantes mostram o site
  * sob um véu, e tocar ali fecha. Fica sempre no HTML (para a saída ter animação), inerte quando fechado.
  */
-export function MobileMenu({ open, onDismiss, onNavigate, before, after, current, contact }: Props) {
-  const [solutionsOpen, setSolutionsOpen] = useState(false);
+export function MobileMenu({ open, onDismiss, onNavigate, items, current, contact }: Props) {
+  const [expanded, setExpanded] = useState<Partial<Record<MenuId, boolean>>>({});
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; id: number; on: boolean; dx: number } | null>(null);
@@ -80,12 +79,13 @@ export function MobileMenu({ open, onDismiss, onNavigate, before, after, current
   };
 
   const row = 'flex min-h-[3.1rem] shrink-0 items-center border-b border-white/10 py-2 font-display text-[1.15rem] font-bold';
-  const link = (l: NavItem) => (
+  const link = (l: NavLink) => (
     <Link key={l.href} href={l.href} onClick={onNavigate(l.href)} aria-current={current(l.href) ? 'page' : undefined}
       className={`${row} ${current(l.href) ? 'text-brand-400' : 'text-white'}`}>
       {l.label}
     </Link>
   );
+  const sub = 'flex min-h-11 items-center justify-between gap-3 py-1 text-[0.97rem] leading-snug text-white/90 active:text-brand-400';
   const small = 'flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-white';
 
   return (
@@ -100,29 +100,49 @@ export function MobileMenu({ open, onDismiss, onNavigate, before, after, current
           </button>
         </div>
         <nav aria-label="Menu móvel" className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          {before.map(link)}
-          <button type="button" aria-expanded={solutionsOpen} onClick={() => setSolutionsOpen((v) => !v)} className={`${row} justify-between text-left text-white`}>
-            Soluções <Icon name="chevronDown" className={`transition-transform duration-300 ${solutionsOpen ? 'rotate-180' : ''}`} />
-          </button>
-          {solutionsOpen && (
-            <div className="drawer-sub space-y-5 border-b border-white/10 py-4">
-              {profileOrder.map((p) => (
-                <div key={p}>
-                  <p className="font-display text-sm font-bold text-brand-400">{profiles[p].title}</p>
-                  <ul className="mt-1">
-                    {menu[p].map((s) => (
-                      <li key={s.id}>
-                        <Link href={s.href} onClick={onNavigate(s.href)} className="flex min-h-11 items-center justify-between gap-3 py-1 text-[0.97rem] leading-snug text-white/90 active:text-brand-400">
-                          {s.name}{s.step && <span className="shrink-0 text-xs text-muted-dark">{s.step}</span>}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+          {items.map((n) => {
+            if (!('menu' in n)) return link(n);
+            const isOpen = Boolean(expanded[n.menu]);
+            const lit = n.menu === 'operacoes' && operations.some((o) => current(o.href));
+            return (
+              <div key={n.menu} className="flex shrink-0 flex-col">
+                <button type="button" aria-expanded={isOpen} aria-controls={`gaveta-${n.menu}`} onClick={() => setExpanded((v) => ({ ...v, [n.menu]: !v[n.menu] }))} className={`${row} justify-between text-left ${lit ? 'text-brand-400' : 'text-white'}`}>
+                  {n.label} <Icon name="chevronDown" className={`transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+                <div id={`gaveta-${n.menu}`} hidden={!isOpen}>
+                  {isOpen && n.menu === 'solucoes' && (
+                    <div className="drawer-sub space-y-5 border-b border-white/10 py-4">
+                      {profileOrder.map((p) => (
+                        <div key={p}>
+                          <p className="font-display text-sm font-bold text-brand-400">{profiles[p].title}</p>
+                          <ul className="mt-1">
+                            {menu[p].map((s) => (
+                              <li key={s.id}>
+                                <Link href={s.href} onClick={onNavigate(s.href)} className={sub}>
+                                  {s.name}{s.step && <span className="shrink-0 text-xs text-muted-dark">{s.step}</span>}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {isOpen && n.menu === 'operacoes' && (
+                    <ul className="drawer-sub border-b border-white/10 py-2">
+                      {operations.map((o) => (
+                        <li key={o.id}>
+                          <Link href={o.href} onClick={onNavigate(o.href)} aria-current={current(o.href) ? 'location' : undefined} className={`${sub} !justify-start aria-[current]:text-brand-400`}>
+                            <Icon name={o.icon} size={18} className="shrink-0 text-brand-400" />{o.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
-              ))}
-            </div>
-          )}
-          {after.map(link)}
+              </div>
+            );
+          })}
           <div className="mt-auto pt-5">
             <div className="grid grid-cols-2 gap-2.5">
               <a href={site.app.download} target="_blank" rel="noopener" onClick={onDismiss} className={`${small} border border-brand-400/60 bg-brand-500/15 active:bg-brand-500/40`}>

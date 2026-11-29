@@ -20,6 +20,12 @@ export const dest = {
 
 export type MenuItem = { id: string; name: string; tagline: string; icon: IconName; href: string; step?: string; caseLabel?: string };
 
+/** Grupo "Operações": onde a Eletrix está, no mapa e nos prédios. */
+export const operations: MenuItem[] = [
+  { id: 'estacoes', name: 'Estações', tagline: 'O mapa da rede no Brasil.', icon: 'pin', href: dest.estacoes },
+  { id: 'portfolio', name: 'Portfólio', tagline: 'Alguns prédios onde a Eletrix opera.', icon: 'building', href: dest.portfolio },
+];
+
 export const menu: Record<Profile, MenuItem[]> = {
   morador: [
     { id: 'instalacao-vaga', name: 'Instalação em vaga privativa', tagline: 'Carregue na sua vaga. Pague na sua conta de luz.', icon: 'home', href: dest.vaga },
