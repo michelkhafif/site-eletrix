@@ -415,8 +415,8 @@ await section('Carrossel de prédios (A-16)', async () => {
     const seq = []; let prev = (await state()).dot; const t0 = Date.now();
     while (seq.length < 3 && Date.now() - t0 < 12000) { const s = await state(); if (s.dot !== prev) { seq.push(Date.now()); prev = s.dot; } await page.waitForTimeout(80); }
     ok(seq.length === 3 && seq.slice(1).every((t, i) => t - seq[i] > 2700 && t - seq[i] < 3500), `${w}: avança a cada 3 s (${seq.slice(1).map((t, i) => t - seq[i]).join(', ')} ms)`);
-    const order = await page.evaluate(() => { const c = document.querySelector('.carousel').getBoundingClientRect(), d = document.querySelector('.carousel + div').getBoundingClientRect(); const kids = [...document.querySelector('.carousel + div').children].map((e) => e.tagName + (e.getAttribute('aria-label') ?? '')); return { below: d.top >= c.bottom, kids }; });
-    ok(order.below && order.kids[0].includes('anterior') && order.kids[1] === 'UL' && order.kids[2].includes('Próximo'), `${w}: voltar, bolinhas e avançar embaixo das fotos`);
+    const order = await page.evaluate(() => { const c = document.querySelector('.carousel').getBoundingClientRect(), d = document.querySelector('.carousel + div').getBoundingClientRect(); const kids = [...document.querySelector('.carousel + div').children].filter((e) => e.getClientRects().length).map((e) => e.tagName + (e.getAttribute('aria-label') ?? '')); return { below: d.top >= c.bottom, kids }; });
+    ok(order.below && order.kids.length === 3 && order.kids[0].includes('anterior') && order.kids[1] === (touch ? 'SPAN' : 'UL') && order.kids[2].includes('Próximo'), `${w}: voltar, bolinhas e avançar embaixo das fotos`);
     await page.getByRole('button', { name: 'Pausar a passagem automática' }).click(); await page.mouse.move(1, 1); await page.waitForTimeout(900);
     const a = await state(); await page.waitForTimeout(3400); ok((await state()).dot === a.dot && a.n === 15 && a.off <= 2, `${w}: pausa pelo botão; 15 bolinhas; cartão alinhado à margem (${a.off}px)`);
     let good = true;
@@ -481,10 +481,12 @@ await section('Movimento reduzido', async () => {
   ok(s.counter === '+300 +22 +11 +6 mil', `números direto: ${s.counter}`);
   ok(s.words === 0 && s.drift === 'none', 'abertura do hero e profundidade desligadas');
   ok(s.pause === 0, 'sem botões de pausa (nada anda sozinho)');
-  const a = await page.evaluate(() => [document.querySelector('.app-slide[data-place="front"]').dataset.index, document.querySelector('.carousel-track').style.transform]);
-  await page.locator('.carousel').scrollIntoViewIfNeeded(); await page.waitForTimeout(3500); await page.locator('.app-stage').scrollIntoViewIfNeeded(); await page.waitForTimeout(3500);
-  const b = await page.evaluate(() => [document.querySelector('.app-slide[data-place="front"]').dataset.index, document.querySelector('.carousel-track').style.transform]);
-  ok(a[0] === b[0] && a[1] === b[1], 'carrosséis não andam sozinhos');
+  // cada um é observado já na tela (o de prédios só é posicionado quando se aproxima)
+  const track = () => page.evaluate(() => document.querySelector('.carousel-track').style.transform);
+  const front = () => page.evaluate(() => document.querySelector('.app-slide[data-place="front"]').dataset.index);
+  await page.locator('.carousel').scrollIntoViewIfNeeded(); await page.waitForTimeout(1200); const t1 = await track(); await page.waitForTimeout(6500); const t2 = await track();
+  await page.locator('.app-stage').scrollIntoViewIfNeeded(); await page.waitForTimeout(800); const f1 = await front(); await page.waitForTimeout(6500); const f2 = await front();
+  ok(t1 === t2 && f1 === '0' && f2 === '0', `carrosséis não andam sozinhos em 6,5 s (prédios ${t1 === t2 ? 'parados' : 'mudaram'}, app na tela ${+f2 + 1})`);
   await page.getByRole('button', { name: 'Próxima tela' }).click();
   const fade = await page.evaluate(() => { const f = document.querySelector('.app-slide[data-place="front"]'); return [f.dataset.index, getComputedStyle(f).animationName, getComputedStyle(f).animationDuration, parseFloat(getComputedStyle(f).transitionDuration)]; });
   ok(fade[0] === '1' && fade[1] === 'app-fade' && fade[2] === '0.3s' && fade[3] < 0.01, `troca manual com dissolver (${fade[2]}), sem deslocamento`);
