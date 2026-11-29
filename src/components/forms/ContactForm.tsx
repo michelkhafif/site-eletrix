@@ -130,7 +130,7 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-describedby={`${uid}-hint`} className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2" data-wa-avoid>
+    <form onSubmit={onSubmit} noValidate aria-describedby={`${uid}-hint`} className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
       {params}
       <fieldset className="sm:col-span-2">
         <legend className="sr-only">Qual é o seu perfil?</legend>

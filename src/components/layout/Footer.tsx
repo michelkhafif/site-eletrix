@@ -25,7 +25,7 @@ const empresa = [
 export function Footer() {
   const a = site.contact.address;
   return (
-    <footer data-tone="dark" className="relative border-t border-white/10 bg-ink-950 pb-8 pt-14 md:pt-16">
+    <footer data-tone="dark" className="relative border-t border-white/10 bg-ink-950 pb-28 pt-14 md:pt-16">
       <div className="container-x">
         <div className="grid gap-12 lg:grid-cols-[1.2fr_0.8fr_0.8fr_1.2fr]">
           <div>
