@@ -8,19 +8,6 @@ import { HeroScene } from './HeroScene';
 import { site, withBase } from '@/config/site';
 import { contactHref } from '@/data/services';
 
-/** Cada palavra sobe de trás de uma máscara, uma única vez, ao abrir a página (só CSS). */
-function MaskedWords({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(' ').map((word, i, all) => (
-        <span key={i}>
-          <span className="mask-word"><span style={{ ['--i' as string]: i }}>{word}</span></span>
-          {i < all.length - 1 ? ' ' : ''}
-        </span>
-      ))}
-    </>
-  );
-}
 
 /* ------------------------------------------------------------------ HERO */
 export function Hero() {
@@ -33,9 +20,9 @@ export function Hero() {
 
       <Container className="pointer-events-none relative z-10 -mt-[88px] pb-6 md:mt-0 md:pb-14 md:pt-[calc(var(--header-h)+32px)]">
         <div className="pointer-events-auto md:max-w-[54%] lg:max-w-[640px] xl:max-w-[700px]">
-          <h1 id="hero-t" className="max-w-[18ch] text-[clamp(1.85rem,0.45rem+6.4vw,2.9rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white md:max-w-none md:text-[clamp(2.4rem,0.8rem+3.4vw,4.2rem)] md:leading-[1.05]">
-            <MaskedWords text="Rede de recarga para carros elétricos, do prédio à sua vaga." />
-          </h1>
+          <div className="hero-mask"><h1 id="hero-t" className="hero-title max-w-[18ch] text-[clamp(1.85rem,0.45rem+6.4vw,2.9rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white md:max-w-none md:text-[clamp(2.4rem,0.8rem+3.4vw,4.2rem)] md:leading-[1.05]">
+            Rede de recarga para carros elétricos, do prédio à sua vaga.
+          </h1></div>
           <div className="hero-step mt-5 grid max-w-xl grid-cols-2 gap-3 md:mt-9" style={{ ['--step' as string]: 1 }}>
             <Link href={contactHref({ perfil: 'empreendimento' })} data-magnetic className="group flex min-h-[3.5rem] flex-col justify-center rounded-2xl bg-brand-500 px-4 py-3 text-ink-950 shadow-[0_14px_40px_-14px_rgba(16,183,255,.85)] transition hover:bg-brand-400 active:translate-y-px md:px-5 md:py-4">
               <span className="font-display text-[0.88rem] font-bold leading-tight min-[380px]:text-[0.98rem] md:text-base lg:text-lg">Tenho um empreendimento</span>

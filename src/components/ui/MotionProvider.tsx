@@ -1,7 +1,7 @@
 'use client';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { MOTION } from '@/lib/motion';
+import { MOTION, whenIdle } from '@/lib/motion';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -11,19 +11,35 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  */
 export function MotionProvider() {
   const pathname = usePathname();
+  const firstPage = useRef(pathname);
+  const navigated = useRef(false);
 
-  // Logos das faixas rolantes: carregam depois que a página termina (sem disputar com a foto principal),
-  // para nenhum chegar em branco à tela.
+  // Troca de página dentro do site: o conteúdo novo surge em um dissolver curto. A primeira página aberta
+  // nunca é animada, para não atrasar a pintura. (useLayoutEffect: antes de o navegador desenhar.)
+  useLayoutEffect(() => {
+    if (pathname !== firstPage.current) navigated.current = true;
+    const main = document.getElementById('conteudo');
+    if (!navigated.current || !main) return;
+    main.classList.add('page-enter');
+    const done = setTimeout(() => main.classList.remove('page-enter'), 360);
+    return () => { clearTimeout(done); main.classList.remove('page-enter'); };
+  }, [pathname]);
+
+  // Logos das faixas rolantes: carregam um pouco depois que a página termina (sem disputar com a foto
+  // principal), ou assim que a pessoa começa a rolar, para nenhum chegar em branco à tela.
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const load = () => document.querySelectorAll<HTMLImageElement>('.marquee img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
-    if (document.readyState === 'complete') load();
-    else window.addEventListener('load', load, { once: true });
-    return () => window.removeEventListener('load', load);
+    const later = () => { timer = setTimeout(load, 2000); };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    window.addEventListener('scroll', load, { once: true, passive: true });
+    return () => { clearTimeout(timer); window.removeEventListener('load', later); window.removeEventListener('scroll', load); };
   }, [pathname]);
 
   // Revelações: títulos por máscara, fotos por recorte e listas em sequência. Só é escondido o que ainda
   // está abaixo da tela; o que já está visível nunca pisca.
-  useEffect(() => {
+  useEffect(() => whenIdle(() => {
     if (reducedMotion() || !('IntersectionObserver' in window)) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal="title"],[data-reveal="media"],[data-reveal="seq"]'))
@@ -39,10 +55,10 @@ export function MotionProvider() {
     }), { rootMargin: '0px 0px -10% 0px' });
     targets.forEach((el) => io.observe(el));
     return () => { io.disconnect(); timers.forEach(clearTimeout); targets.forEach((el) => el.classList.remove('rv-wait', 'rv-in')); };
-  }, [pathname]);
+  }), [pathname]);
 
   // Fotos que ainda não chegaram: a cor predominante ocupa o lugar e a foto aparece por cima, sem salto.
-  useEffect(() => {
+  useEffect(() => whenIdle(() => {
     if (reducedMotion()) return;
     const pending = Array.from(document.querySelectorAll<HTMLImageElement>('img[data-color][loading="lazy"]')).filter((i) => !i.complete);
     const done = (e: Event) => {
@@ -57,7 +73,7 @@ export function MotionProvider() {
       img.addEventListener('error', done, { once: true });
     });
     return () => pending.forEach((img) => { img.removeEventListener('load', done); img.removeEventListener('error', done); img.classList.remove('img-wait', 'img-in'); });
-  }, [pathname]);
+  }), [pathname]);
 
   // Botões magnéticos: só os principais ([data-magnetic]) e só com mouse.
   useEffect(() => {

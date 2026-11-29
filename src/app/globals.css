@@ -167,7 +167,8 @@ img.img-in { transition: opacity 450ms ease; }
 
 /* ---------- Trilho de logos ---------- */
 /* de ponta a ponta, sem esmaecimento; nada pausa o movimento (mouse, clique, toque ou foco) */
-.marquee { width: 100%; overflow: hidden; }
+/* "clip" (e não só "hidden"): a faixa não vira área rolável, e o navegador não pede os logos que estão fora da tela */
+.marquee { width: 100%; overflow: hidden; overflow: clip; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .marquee-track { animation: marquee 80s linear infinite; width: max-content; }
 /* movimento reduzido: fileira parada, que a pessoa arrasta se quiser */
@@ -231,7 +232,9 @@ section[tabindex='-1']:focus { outline: none; }
 .dots button::before { content: ''; width: 8px; height: 8px; border-radius: 999px; background: #94a3b8; opacity: 0.6; transition: transform 380ms var(--ease-spring), background-color var(--dur-ui) ease, opacity var(--dur-ui) ease; }
 .dots button:hover::before { opacity: 1; }
 .dots button[aria-current]::before { background: #10b7ff; opacity: 1; transform: scale(1.45); }
-@media (max-width: 767px) { .dots[data-many] button { width: 11.5px; } .dots[data-many] button::before { width: 6px; height: 6px; } }
+.dots-static i { display: grid; place-items: center; width: 11.5px; height: 24px; }
+.dots-static i::before { content: ''; width: 6px; height: 6px; border-radius: 999px; background: #94a3b8; opacity: 0.6; transition: transform 380ms var(--ease-spring), background-color var(--dur-ui) ease; }
+.dots-static i[data-current]::before { background: #10b7ff; opacity: 1; transform: scale(1.45); }
 
 /* ---------- Carrossel do app: palco em arco ---------- */
 .app-grid { display: flex; flex-direction: column; }
@@ -255,6 +258,8 @@ section[tabindex='-1']:focus { outline: none; }
 .app-stage[style*='--drag'] .app-slide { transition-duration: 90ms; }
 /* antes de entrar em cena, as telas ficam recolhidas atrás da primeira */
 .app-stage[data-closed] .app-slide:not([data-place='front']) { opacity: 0; transform: translate3d(0, 0, 0) scale(0.7); }
+/* recolher no carregamento é instantâneo; só a abertura é animada */
+.app-stage[data-closed] .app-slide, .app-stage[data-closed] .app-slide::after, .app-stage[data-closed] .app-soft { transition: none; }
 @keyframes app-fade { from { opacity: 0.15; } }
 @media (prefers-reduced-motion: reduce) {
   /* troca sem deslocamento: só um dissolver curto na tela que chega */
@@ -282,7 +287,9 @@ section[tabindex='-1']:focus { outline: none; }
 /* ---------- Linha do processo do síndico ---------- */
 .journey-line { background: rgba(255, 255, 255, 0.13); border-radius: 2px; }
 .journey-line path { fill: none; stroke: #10b7ff; stroke-width: 2; stroke-dasharray: 1 1; stroke-dashoffset: 0; }
-.journey-node { background: #10b7ff; color: #050b14; box-shadow: 0 0 0 5px #0a1220, 0 0 26px 5px rgba(16, 183, 255, 0.28); transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, box-shadow 600ms ease, scale 520ms var(--ease-spring); }
+.journey-node { background: #10b7ff; color: #050b14; box-shadow: 0 0 0 5px #0a1220, 0 0 26px 5px rgba(16, 183, 255, 0.28); }
+/* a transição só vale depois de armada: apagar as etapas no carregamento não é uma animação */
+.journey[data-live] .journey-node { transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, box-shadow 600ms ease, scale 520ms var(--ease-spring); }
 .journey[data-armed] > li:not([data-lit]) .journey-node { background: #1d3050; color: #a9b8cf; box-shadow: 0 0 0 5px #0a1220; scale: 0.88; }
 
 /* ---------- Faixa da IT-41: arrasta no celular, quatro colunas no desktop ---------- */
@@ -333,16 +340,19 @@ details[open] > summary .chev { transform: rotate(180deg); }
   left: calc((100cqw - max(100cqw, 100cqh * 0.75)) * var(--hx));
   top: calc((100cqh - max(100cqh, 100cqw / 0.75)) * var(--hy));
 }
-/* abertura, uma única vez: as palavras do título sobem de trás de uma máscara; botões, link e números em seguida */
-.mask-word { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.04em 0.05em 0.16em 0; margin: -0.04em -0.05em -0.16em 0; }
-.mask-word > span { display: inline-block; animation: word-up 700ms var(--ease-out) backwards; animation-delay: calc(60ms + var(--i) * 34ms); }
-@keyframes word-up { from { transform: translateY(112%); } }
+/* abertura, uma única vez: o título sobe de trás de uma máscara, linha após linha; botões, link e números em seguida.
+   A máscara é o contêiner (overflow) e só o translate se move: nada redesenha a cada quadro, e o texto não é
+   dividido, para a chegada da fonte não deslocar nada. */
+.hero-mask { overflow: hidden; overflow: clip; overflow-clip-margin: 0.35rem; }
+.hero-title { animation: hero-title 900ms var(--ease-out) 60ms backwards; }
+@keyframes hero-title { from { translate: 0 105%; } }
 .hero-step { animation: hero-step 620ms var(--ease-out) backwards; animation-delay: calc(300ms + var(--step) * 90ms); }
 @keyframes hero-step { from { opacity: 0; translate: 0 14px; } }
-@media (prefers-reduced-motion: reduce) { .mask-word > span, .hero-step { animation: none; } }
-/* profundidade ao rolar: a foto (e a luz junto) desce um pouco mais devagar que o texto */
+@media (prefers-reduced-motion: reduce) { .hero-title, .hero-step { animation: none; } }
+/* profundidade ao rolar (telas médias e grandes): a foto, e a luz junto, desce um pouco mais devagar que o texto.
+   Fora do celular para não disputar processamento com a primeira pintura. */
 @supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
     .hero-photo, .hero-led { animation: hero-drift linear both; animation-timeline: scroll(root); animation-range: 0 720px; }
   }
 }

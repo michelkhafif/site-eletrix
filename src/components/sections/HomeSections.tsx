@@ -49,7 +49,7 @@ export function WhichCase() {
             return (
               <article key={p} data-tone="ink" className="case-card flex flex-col overflow-hidden rounded-3xl shadow-lift">
                 <div className="relative aspect-[4/3] overflow-hidden bg-ink-800">
-                  <div className="case-photo absolute inset-0"><Picture name={photo.name} alt={photo.alt} fill sizes="(min-width:1024px) 400px, (min-width:640px) 90vw, 100vw" /></div>
+                  <div className="case-photo absolute inset-0"><Picture name={photo.name} alt={photo.alt} fill sizes="(min-width:1024px) 400px, (min-width:640px) 90vw, calc(100vw - 40px)" /></div>
                 </div>
                 <div className="relative flex flex-1 flex-col p-6 md:p-7">
                   <span aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-brand-500 via-brand-500/40 to-transparent md:inset-x-7" />

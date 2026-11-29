@@ -56,8 +56,16 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
     metrics.current = { step: card.getBoundingClientRect().width + gap, lead: Math.max(edge, (width - 1240) / 2 + 32) };
   }, []);
 
-  useEffect(() => setLooped(true), []);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); setLooped(true); } }, { rootMargin: '1200px 0px' });
+    near.observe(el);
+    return () => near.disconnect();
+  }, []);
   useLayoutEffect(() => {
+    // até o carrossel se aproximar, quem posiciona é o CSS: nada de medir o layout durante o carregamento
+    if (!looped) return;
     const sync = () => { measure(); place(x(pos.current), 'none'); };
     sync();
     const ro = new ResizeObserver(sync);

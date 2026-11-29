@@ -13,6 +13,9 @@ const nextConfig = {
   assetPrefix: basePath || undefined,
   images: { unoptimized: true },
   reactStrictMode: true,
+  // um arquivo de CSS só: o agrupador do Next separa as fontes quando a folha global passa do limite dele,
+  // e o segundo pedido bloqueia a primeira pintura no celular
+  experimental: { cssChunking: false },
   poweredByHeader: false,
   eslint: { ignoreDuringBuilds: false },
 };

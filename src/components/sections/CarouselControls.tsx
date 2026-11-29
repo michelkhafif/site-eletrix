@@ -23,13 +23,19 @@ export function CarouselControls({ count, current, onPrev, onNext, onSelect, nam
   return (
     <div className={`flex items-center justify-center gap-2 sm:gap-4 ${className}`}>
       <button type="button" className={carouselButton} onClick={onPrev} aria-label={previousLabel}><Icon name="arrowRight" size={19} className="rotate-180" /></button>
-      <ul className="dots flex items-center" data-many={count > 8 || undefined}>
+      <ul className={`dots items-center ${count > 8 ? 'hidden md:flex' : 'flex'}`}>
         {Array.from({ length: count }, (_, i) => (
           <li key={i}>
             <button type="button" onClick={() => onSelect(i)} aria-label={`Mostrar ${names[i]} (${i + 1} de ${count})`} aria-current={i === current || undefined} />
           </li>
         ))}
       </ul>
+      {/* muitas posições em tela estreita: as bolinhas só informam (não há espaço para alvos de toque); quem troca são os botões e o arraste */}
+      {count > 8 && (
+        <span aria-hidden="true" className="dots dots-static flex items-center md:hidden">
+          {Array.from({ length: count }, (_, i) => <i key={i} data-current={i === current || undefined} />)}
+        </span>
+      )}
       <button type="button" className={carouselButton} onClick={onNext} aria-label={nextLabel}><Icon name="arrowRight" size={19} /></button>
       {children}
     </div>

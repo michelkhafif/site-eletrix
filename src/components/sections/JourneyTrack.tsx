@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { whenIdle } from '@/lib/motion';
 
 /**
  * Linha do processo do síndico: desenha-se conforme a rolagem e acende cada etapa quando chega nela.
@@ -11,6 +12,7 @@ export function JourneyTrack({ children, className = '' }: { children: ReactNode
   useEffect(() => {
     const list = ref.current;
     if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    return whenIdle(() => {
     // se a seção já passou ou está na tela ao carregar, não apaga nada
     if (list.getBoundingClientRect().top < window.innerHeight * 0.8) return;
     const steps = Array.from(list.children) as HTMLElement[];
@@ -37,9 +39,11 @@ export function JourneyTrack({ children, className = '' }: { children: ReactNode
       else window.removeEventListener('scroll', queue);
     });
     draw();
+    const live = requestAnimationFrame(() => { list.dataset.live = ''; });
     io.observe(list);
     window.addEventListener('resize', queue);
-    return () => { io.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); delete list.dataset.armed; };
+    return () => { io.disconnect(); cancelAnimationFrame(frame); cancelAnimationFrame(live); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); delete list.dataset.armed; delete list.dataset.live; };
+    });
   }, []);
   return <ol ref={ref} className={`journey ${className}`}>{children}</ol>;
 }

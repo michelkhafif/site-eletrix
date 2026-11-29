@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { whenIdle } from '@/lib/motion';
 
 /** Seções da home que têm item no menu, da mais específica para a mais ampla. */
 const targets = [
@@ -27,10 +28,11 @@ export function useActiveSection(pathname: string): string | null {
       setActive(hit?.id ?? null);
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(check); };
-    queue();
+    // a primeira leitura espera o navegador ficar livre (no topo da página nenhuma seção está acesa)
+    const first = whenIdle(queue);
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); };
+    return () => { first(); cancelAnimationFrame(frame); window.removeEventListener('scroll', queue); window.removeEventListener('resize', queue); };
   }, [pathname]);
   return active;
 }

@@ -6,6 +6,7 @@ import { Picture } from '@/components/ui/Picture';
 import { withBase } from '@/config/site';
 import { CarouselControls, carouselButton } from './CarouselControls';
 import { useCarouselClock } from './useCarouselClock';
+import { whenIdle } from '@/lib/motion';
 
 /** O mapa é sempre o primeiro. */
 const screens = [
@@ -45,7 +46,7 @@ export function AppCarousel() {
   const clock = useCarouselClock(stage, () => go(current + 1), [current], dragging);
 
   // as telas começam recolhidas atrás da primeira e se abrem quando o palco aparece
-  useEffect(() => {
+  useEffect(() => whenIdle(() => {
     const el = stage.current;
     if (!el) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,7 +63,7 @@ export function AppCarousel() {
     near.observe(el);
     open.observe(el);
     return () => { near.disconnect(); open.disconnect(); };
-  }, []);
+  }), []);
 
   const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;

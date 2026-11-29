@@ -28,9 +28,10 @@ export function WhatsAppFloat() {
   useEffect(() => setBubble(!dismissed()), []);
 
   return (
-    <div className="wa-float fixed z-40 flex items-center gap-2.5" style={{ right: 'calc(1rem + env(safe-area-inset-right))', bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+    <div className="wa-float fixed z-40 h-[58px] w-[58px]" style={{ right: 'calc(1rem + env(safe-area-inset-right))', bottom: 'calc(1rem + env(safe-area-inset-bottom))' }}>
+      {/* o balão é posicionado por fora da caixa do botão: ao aparecer, nada na página se desloca */}
       {bubble && (
-        <div className="wa-bubble relative flex items-center rounded-2xl bg-white py-1 pl-3.5 pr-0.5 shadow-[0_12px_32px_-8px_rgba(5,11,20,.35)] ring-1 ring-ink-900/10">
+        <div className="wa-bubble absolute bottom-[7px] right-[68px] flex w-max items-center rounded-2xl bg-white py-1 pl-3.5 pr-0.5 shadow-[0_12px_32px_-8px_rgba(5,11,20,.35)] ring-1 ring-ink-900/10">
           <a href={whatsappLink(msg)} target="_blank" rel="noopener noreferrer" className="block max-w-[7.2rem] py-1.5 text-[0.82rem] font-semibold leading-tight text-ink-900 2xl:max-w-none 2xl:whitespace-nowrap 2xl:text-[0.95rem]">Como podemos ajudar?</a>
           <button type="button" onClick={() => { remember(); setBubble(false); }} aria-label="Fechar a mensagem" className="grid h-9 w-8 place-items-center rounded-full text-slate-600 transition-colors hover:bg-slate-100 hover:text-ink-900">
             <Icon name="close" size={15} strokeWidth={2} />

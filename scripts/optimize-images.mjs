@@ -114,14 +114,16 @@ async function processImage(name, entry) {
   const meta = await sharp(file).metadata();
   const aspect = meta.height / meta.width;
   // a foto do hero ganha uma largura intermediária para o celular
-  const wl = name === 'totem-orelhao' ? [480, 640, 800, 1280] : HERO.includes(name) ? [...WIDTHS, 1920] : WIDTHS;
+  // as três fotos dos perfis são pedidas cedo no celular: ganham a largura justa (680) e um pouco mais de compressão
+  const caso = name.startsWith('caso-');
+  const wl = name === 'totem-orelhao' ? [480, 640, 800, 1280] : caso ? [480, 680, 800, 1280] : HERO.includes(name) ? [...WIDTHS, 1920] : WIDTHS;
   const ws = wl.filter((w) => w < meta.width);
   const maxW = Math.min(meta.width, wl[wl.length - 1]);
   if (!ws.includes(maxW)) ws.push(maxW);
   ws.sort((a, b) => a - b);
   for (const w of ws) {
     const base = sharp(file).rotate().resize({ width: w, withoutEnlargement: true });
-    await base.clone().avif({ quality: 52, effort: 4 }).toFile(path.join(OUT_IMG, `${name}-${w}.avif`));
+    await base.clone().avif({ quality: caso ? 44 : 52, effort: 4 }).toFile(path.join(OUT_IMG, `${name}-${w}.avif`));
     await base.clone().webp({ quality: 74 }).toFile(path.join(OUT_IMG, `${name}-${w}.webp`));
   }
   // JPG só como fallback, em uma largura (a maior até 1280)
@@ -341,7 +343,8 @@ async function processIcons() {
   const pub = (f) => path.join(ROOT, 'public', f);
 
   // favicon.ico com 16, 32 e 48 px (PNG dentro do contêiner ICO)
-  const entries = [[16, await small(16)], [32, await small(32)], [48, await full(48)]];
+  // o de 48 px vai em paleta reduzida, para o arquivo pesar pouco
+  const entries = [[16, await small(16)], [32, await small(32)], [48, await sharp(await full(48)).png({ palette: true, quality: 90, compressionLevel: 9 }).toBuffer()]];
   const head = Buffer.alloc(6 + 16 * entries.length);
   head.writeUInt16LE(1, 2); head.writeUInt16LE(entries.length, 4);
   let offset = head.length;

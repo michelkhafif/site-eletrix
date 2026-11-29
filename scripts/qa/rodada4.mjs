@@ -410,7 +410,7 @@ await section('Carrossel de prédios (A-16)', async () => {
     const { ctx, page } = await open({ w, h, touch, dismissed: true });
     await go(page);
     await page.evaluate(() => document.querySelector('.carousel').scrollIntoView({ block: 'center', behavior: 'instant' })); await page.mouse.move(1, 1);
-    const state = () => page.evaluate(() => { const box = document.querySelector('.carousel').getBoundingClientRect(); const lead = innerWidth < 768 ? 20 : Math.max(32, (box.width - 1240) / 2 + 32); const s = [...document.querySelectorAll('.carousel-slide')].map((e) => ({ e, d: Math.abs(e.getBoundingClientRect().left - lead) })).sort((a, b) => a.d - b.d)[0]; const dots = [...document.querySelectorAll('.carousel + div .dots button')]; return { name: s.e.querySelector('h4').firstChild.textContent, off: Math.round(s.d), dot: dots.findIndex((x) => x.hasAttribute('aria-current')), n: dots.length, copy: +s.e.dataset.copy }; });
+    const state = () => page.evaluate(() => { const box = document.querySelector('.carousel').getBoundingClientRect(); const lead = innerWidth < 768 ? 20 : Math.max(32, (box.width - 1240) / 2 + 32); const s = [...document.querySelectorAll('.carousel-slide')].map((e) => ({ e, d: Math.abs(e.getBoundingClientRect().left - lead) })).sort((a, b) => a.d - b.d)[0]; const dots = [...document.querySelectorAll(innerWidth < 768 ? '.carousel + div .dots-static i' : '.carousel + div .dots button')]; return { name: s.e.querySelector('h4').firstChild.textContent, off: Math.round(s.d), dot: dots.findIndex((x) => x.hasAttribute('aria-current') || x.hasAttribute('data-current')), n: dots.length, copy: +s.e.dataset.copy }; });
     await page.waitForTimeout(900);
     const seq = []; let prev = (await state()).dot; const t0 = Date.now();
     while (seq.length < 3 && Date.now() - t0 < 12000) { const s = await state(); if (s.dot !== prev) { seq.push(Date.now()); prev = s.dot; } await page.waitForTimeout(80); }
@@ -427,8 +427,11 @@ await section('Carrossel de prédios (A-16)', async () => {
     for (let i = 0; i < 20; i++) { await page.getByRole('button', { name: 'Prédio anterior' }).click(); await page.waitForTimeout(i % 6 === 0 ? 800 : 60); }
     await page.waitForTimeout(900);
     const y2 = await state(); ok(y2.dot === (z.dot - 20 + 30) % 15 && y2.off <= 2, `${w}: 20 voltas rápidas (posição ${y2.dot + 1})`);
-    await page.locator('.carousel + div .dots button').nth(11).click(); await page.waitForTimeout(900);
-    const th = await state(); ok(th.dot === 11 && th.name === 'Thera Corporate' && th.off <= 2, `${w}: bolinha 12 leva ao Thera`);
+    if (touch) { // no celular as bolinhas só informam: vai até o 12º pelos botões
+      for (let k = (11 - (await state()).dot + 15) % 15; k > 0; k--) { await page.getByRole('button', { name: 'Próximo prédio' }).click(); await page.waitForTimeout(80); }
+    } else await page.locator('.carousel + div .dots button').nth(11).click();
+    await page.waitForTimeout(900);
+    const th = await state(); ok(th.dot === 11 && th.name === 'Thera Corporate' && th.off <= 2, `${w}: ${touch ? 'botões levam' : 'bolinha 12 leva'} ao Thera`);
     const src = await page.evaluate(() => [...document.querySelectorAll('.carousel-slide img')].find((i) => /Thera/.test(i.alt)).currentSrc);
     ok(src.includes('predio-thera'), `${w}: foto nova do Thera (${src.split('/').pop()})`);
     const car = await page.locator('.carousel').boundingBox(); const cy = car.y + car.height / 2;
@@ -471,7 +474,7 @@ await section('Revelações, linha do processo e mapa (M)', async () => {
 await section('Movimento reduzido', async () => {
   const { ctx, page } = await open({ reduced: true });
   await go(page); await page.waitForTimeout(1500);
-  const s = await page.evaluate(() => ({ wait: document.querySelectorAll('.rv-wait,.img-wait,[data-armed],[data-closed]').length, led: [...document.querySelectorAll('.led-seg')].filter((g) => g.style.display !== 'none').length, marquee: [...document.querySelectorAll('.marquee-track')].map((e) => getComputedStyle(e).animationName).join(), counter: [...document.querySelectorAll('.hero dd [aria-hidden] > span:last-child')].map((e) => e.textContent).join(' '), words: [...document.querySelectorAll('.mask-word > span, .hero-step')].filter((e) => getComputedStyle(e).animationName !== 'none').length, drift: getComputedStyle(document.querySelector('.hero-photo')).animationName, pause: document.querySelectorAll('[data-playpause]').length }));
+  const s = await page.evaluate(() => ({ wait: document.querySelectorAll('.rv-wait,.img-wait,[data-armed],[data-closed]').length, led: [...document.querySelectorAll('.led-seg')].filter((g) => g.style.display !== 'none').length, marquee: [...document.querySelectorAll('.marquee-track')].map((e) => getComputedStyle(e).animationName).join(), counter: [...document.querySelectorAll('.hero dd [aria-hidden] > span:last-child')].map((e) => e.textContent).join(' '), words: [...document.querySelectorAll('.hero-title, .hero-step')].filter((e) => getComputedStyle(e).animationName !== 'none').length, drift: getComputedStyle(document.querySelector('.hero-photo')).animationName, pause: document.querySelectorAll('[data-playpause]').length }));
   ok(s.wait === 0, 'nada escondido, armado ou recolhido');
   ok(s.led === 0, 'cobrinha apagada (como antes)');
   ok(/^none(,none)*$/.test(s.marquee), 'faixa de parceiros parada (como antes)');

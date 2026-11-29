@@ -2,6 +2,22 @@
  * Constantes do sistema de movimento usadas em JavaScript. As mesmas escalas existem como variáveis CSS
  * em globals.css (bloco "Sistema de movimento"). Documento: MOTION-SYSTEM.md.
  */
+/**
+ * Prepara efeitos que estão fora da primeira tela quando o navegador estiver livre, depois da primeira
+ * pintura. Devolve a limpeza, que também desfaz o que o preparo criou.
+ */
+export function whenIdle(setup: () => void | (() => void)): () => void {
+  let cleanup: void | (() => void);
+  const run = () => { cleanup = setup(); };
+  const idle = typeof window.requestIdleCallback === 'function';
+  const id = idle ? window.requestIdleCallback(run, { timeout: 1200 }) : window.setTimeout(run, 300);
+  return () => {
+    if (idle) window.cancelIdleCallback(id);
+    else window.clearTimeout(id);
+    cleanup?.();
+  };
+}
+
 export const MOTION = {
   /** microinteração: pressionar, trocar de cor */
   micro: 150,
