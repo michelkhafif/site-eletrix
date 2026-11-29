@@ -118,10 +118,10 @@ a[data-magnetic]:not(.btn):active { transform: scale(0.97); transition-duration:
 /* título: sobe de trás de uma máscara */
 .rv-wait[data-reveal='title'] { clip-path: inset(0 0 98% 0); translate: 0 0.55em; }
 .rv-in[data-reveal='title'] { clip-path: inset(-10% -5% -15% -5%); transition: clip-path var(--dur-reveal) var(--ease-out), translate var(--dur-reveal) var(--ease-out); }
-/* foto: o recorte se abre e a imagem assenta */
-.rv-wait[data-reveal='media'] { clip-path: inset(0 0 98% 0 round 28px); }
+/* foto: o recorte se abre do centro para as bordas e a imagem assenta (nunca vira uma tira, que parece falha) */
+.rv-wait[data-reveal='media'] { clip-path: inset(9% 7% 9% 7% round 28px); opacity: 0; }
 .rv-wait[data-reveal='media'] img { scale: 1.12; }
-.rv-in[data-reveal='media'] { clip-path: inset(0 0 0 0 round 28px); transition: clip-path 900ms var(--ease-in-out); }
+.rv-in[data-reveal='media'] { clip-path: inset(0 0 0 0 round 28px); transition: clip-path 820ms var(--ease-out), opacity 360ms ease-out; }
 .rv-in[data-reveal='media'] img { transition: scale 1100ms var(--ease-out); }
 /* lista: um item de cada vez */
 .rv-wait[data-reveal='seq'] > * { opacity: 0; translate: 0 22px; }
@@ -268,6 +268,16 @@ section[tabindex='-1']:focus { outline: none; }
   .app-text { grid-column: 1; grid-row: 1; margin-top: 0; padding-top: 1.5rem; }
 }
 @media (min-width: 1280px) { .app-stage { --w: 290px; --side: 46%; } .app-text { padding-top: 4rem; } }
+/* entre 1024 e 1279 px, botão e selos das lojas ficam compactos para caber na mesma linha */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .app-actions { flex-wrap: nowrap; gap: 0.5rem; }
+  .app-actions > .btn { padding-inline: 1rem; font-size: 0.9rem; }
+  .app-actions > div { flex-wrap: nowrap; gap: 0.5rem; }
+  .app-actions > div a { gap: 0.4rem; padding-inline: 0.6rem; height: 3rem; }
+  .app-actions > div a span span:last-child { font-size: 0.82rem; }
+  .app-actions > div a span span:first-child { font-size: 0.54rem; }
+  .app-actions > div a svg { width: 18px; height: 18px; }
+}
 
 /* ---------- Linha do processo do síndico ---------- */
 .journey-line { background: rgba(255, 255, 255, 0.13); border-radius: 2px; }

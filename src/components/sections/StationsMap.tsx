@@ -23,7 +23,7 @@ export function StationsMap() {
       near.disconnect();
       fetch(withBase(still ? '/mapa/rede-brasil-parado.svg' : '/mapa/rede-brasil.svg')).catch(() => {});
     }, { rootMargin: '1400px 0px' });
-    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); setShow(true); } }, { threshold: 0.18 });
+    const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); setShow(true); } }, { threshold: 0.08 });
     near.observe(el);
     seen.observe(el);
     return () => { near.disconnect(); seen.disconnect(); };
