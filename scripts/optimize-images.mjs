@@ -71,6 +71,8 @@ const images = {
   'predio-spazio-faria-lima': C + '10_Spazio-Faria-Lima_SP.jpg',
   'predio-bfl1355': C + '11_BFL1355_SP.jpg',
   'predio-thera': { file: R4 + '13_thera-corporate_foto-nova.png', crop: { left: 66, top: 0, width: 1417, height: 1417 } },
+  // abertura da página Sobre: a garagem com as cinco estações, um pouco mais clara
+  'sobre-garagem': { file: E + 'eletrix_hub_garagem.jpg', crop: { left: 0, top: 50, width: 1280, height: 700 }, tone: { brightness: 1.14, saturation: 1.04 } },
   // vaga privativa e adequação à IT-41 (fotos de nov/2026)
   vaga: { file: R4 + '02_vaga-privativa_carregador-preto-com-placas.png', crop: { left: 23, top: 0, width: 1099, height: 1374 } },
   'it41-carregador': { file: R4 + '03_it41_1-carregador-adequado.png', crop: { left: 40, top: 0, width: 1024, height: 1366 } },
