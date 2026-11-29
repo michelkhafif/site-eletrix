@@ -12,13 +12,15 @@ const glows = [0, 1, 2].map((layer) => mapSummary.pulses
   .join(','));
 
 /**
- * O mapa é um SVG estático. Os pins caem em sequência, região por região, na primeira vez que o mapa
- * entra na tela: como a animação mora dentro do arquivo e começa quando a imagem é criada, a imagem só
- * é colocada na página nessa hora (o arquivo já foi baixado um pouco antes). Sem JavaScript, aparece a
- * versão parada. O espaço fica reservado, então nada se desloca.
+ * O mapa em camadas: a base (divisas), as linhas da rede (SVG colocado na própria página, para a cena de
+ * rolagem desenhá-las), os pins e os halos. A animação de queda dos pins mora no arquivo e começa quando a
+ * imagem é criada, por isso ela só entra na página quando o mapa aparece. Sem cena (antes de o GSAP chegar,
+ * ou com movimento reduzido) o mapa fica completo; sem JavaScript, aparecem a base e os pins parados.
  */
 export function StationsMap() {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const lines = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
   const [show, setShow] = useState(false);
   // os halos só pulsam com o mapa na tela
   const [live, setLive] = useState(false);
@@ -26,40 +28,57 @@ export function StationsMap() {
     const el = ref.current;
     if (!el) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const near = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      near.disconnect();
-      fetch(withBase(still ? '/mapa/rede-brasil-parado.svg' : '/mapa/rede-brasil.svg')).catch(() => {});
-    }, { rootMargin: '1400px 0px' });
+    const close = new IntersectionObserver(([e]) => { if (e.isIntersecting) { close.disconnect(); setNear(true); } }, { rootMargin: '1400px 0px' });
     const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); setShow(true); } }, { threshold: 0.08 });
     const watch = new IntersectionObserver(([e]) => setLive(e.intersectionRatio > 0.15), { threshold: [0, 0.15, 0.3] });
-    near.observe(el);
+    close.observe(el);
     seen.observe(el);
     if (!still) watch.observe(el);
-    return () => { near.disconnect(); seen.disconnect(); watch.disconnect(); };
+    return () => { close.disconnect(); seen.disconnect(); watch.disconnect(); };
   }, []);
+
+  // perto da tela: busca as linhas (arquivo próprio do site) e adianta o arquivo dos pins
+  useEffect(() => {
+    if (!near) return;
+    const control = new AbortController();
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    fetch(withBase(still ? '/mapa/rede-pins-parado.svg' : '/mapa/rede-pins.svg'), { signal: control.signal }).catch(() => {});
+    fetch(withBase('/mapa/rede-linhas.svg'), { signal: control.signal })
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
+      .then((svg) => {
+        if (!lines.current) return;
+        lines.current.innerHTML = svg;
+        ref.current?.dispatchEvent(new Event('map:lines'));
+      })
+      .catch(() => {}); // sem as linhas, o mapa continua completo
+    return () => control.abort();
+  }, [near]);
 
   const size = { width: mapSummary.main[0], height: mapSummary.main[1] };
   return (
-    <figure ref={ref} className="relative mx-auto w-full max-w-[560px]">
-      <div className="relative" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+    <figure className="relative mx-auto w-full max-w-[560px]">
+      <div ref={ref} className="map-figure relative" style={{ aspectRatio: `${size.width} / ${size.height}` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={withBase('/mapa/rede-base.svg')} alt={ALT} {...size} loading="lazy" decoding="async" className="map-base" />
+        <div ref={lines} aria-hidden="true" className="map-lines" />
+        {show && (
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet={withBase('/mapa/rede-pins-parado.svg')} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={withBase('/mapa/rede-pins.svg')} alt="" {...size} decoding="async" className="map-pins" />
+          </picture>
+        )}
         {show && (
           <div aria-hidden="true" className="map-pulses" data-live={live || undefined}>
             {glows.map((background, i) => <i key={i} style={{ backgroundImage: background }} />)}
           </div>
         )}
-        {show && (
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcSet={withBase('/mapa/rede-brasil-parado.svg')} />
-            <img src={withBase('/mapa/rede-brasil.svg')} alt={ALT} {...size} decoding="async" className="block h-auto w-full" />
-          </picture>
-        )}
         <noscript>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={withBase('/mapa/rede-brasil-parado.svg')} alt={ALT} {...size} className="block h-auto w-full" />
+          <img src={withBase('/mapa/rede-pins-parado.svg')} alt="" {...size} className="map-pins" />
         </noscript>
+        <figcaption className="absolute z-[4] -translate-y-full pb-1.5 text-[0.72rem] font-semibold text-brand-300 sm:text-sm" style={{ left: `${mapSummary.inset.left}%`, top: `${mapSummary.inset.top}%` }}>Grande São Paulo</figcaption>
       </div>
-      <figcaption className="absolute -translate-y-full pb-1.5 text-[0.72rem] font-semibold text-brand-300 sm:text-sm" style={{ left: `${mapSummary.inset.left}%`, top: `${mapSummary.inset.top}%` }}>Grande São Paulo</figcaption>
     </figure>
   );
 }

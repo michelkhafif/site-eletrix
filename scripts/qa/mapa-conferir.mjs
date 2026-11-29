@@ -15,7 +15,7 @@ const k = W / (b.lng1 - b.lng0);
 const project = (lng, lat) => [(lng - b.lng0) * k, (merc(b.lat1) - merc(lat)) * (180 / Math.PI) * k];
 const cities = ['Altamira', 'Jataí', 'Santa Maria', 'Blumenau', 'Campo Grande', 'Montes Claros'];
 const SCALE = 2;
-const base = await sharp(path.join(ROOT, 'public/mapa/rede-brasil.svg'), { density: 72 * SCALE }).flatten({ background: '#050b14' }).png().toBuffer();
+const base = await sharp(path.join(ROOT, 'public/mapa/rede-base.svg'), { density: 72 * SCALE }).flatten({ background: '#050b14' }).png().toBuffer();
 const crops = [];
 for (const c of cities) {
   const s = pts.find((p) => p.city === c);

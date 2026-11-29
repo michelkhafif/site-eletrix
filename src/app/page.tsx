@@ -7,6 +7,7 @@ import { WhichCase, HubFeature, Journey, Stations, Why, SwitchOperator, AppSecti
 import { FinalContact } from '@/components/sections/FinalContact';
 import { VagaSection } from '@/components/sections/VagaSection';
 import { It41Section } from '@/components/sections/It41Section';
+import { ScrollScenes } from '@/components/ui/ScrollScenes';
 
 export const metadata = pageMeta('/');
 
@@ -36,7 +37,8 @@ export default function Home() {
       <Testimonials />
       <PressSection />
       <HomeDuvidas />
-      <FinalContact />
+      <div className="closing" data-scene="closing"><FinalContact seal /></div>
+      <ScrollScenes />
       <script dangerouslySetInnerHTML={{ __html: legacyHashes }} />
     </>
   );

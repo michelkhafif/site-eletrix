@@ -1,6 +1,7 @@
 /**
- * Gera public/mapa/rede-brasil.svg: mapa estático (divisas estaduais e municipais em azul), pins
- * e o detalhe ampliado da Grande São Paulo, em um arquivo só. Fonte das divisas: API de malhas do
+ * Gera o mapa em camadas em public/mapa/: rede-base.svg (divisas estaduais e municipais em azul), rede-linhas.svg
+ * (a rede que sai de São Paulo), rede-pins.svg e rede-pins-parado.svg (pins que caem região por região, ou parados).
+ * A base e os pins trazem o detalhe ampliado da Grande São Paulo. Fonte das divisas: API de malhas do
  * IBGE (GeoJSON), simplificadas aqui, em tempo de build (nenhuma biblioteca de mapa no navegador).
  *
  * Uso: node scripts/build-map.mjs   (usa scripts/map-cache/ para não baixar de novo)
@@ -180,18 +181,39 @@ const pulse = `
 @media (prefers-reduced-motion:no-preference){.d{animation:d .7s cubic-bezier(.2,.9,.25,1.15) backwards}}
 @keyframes d{from{opacity:0;transform:translateY(-16px)}}`;
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" width="${main.width}" height="${main.height}">
-<defs>
-<radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b6ecff"/><stop offset=".42" stop-color="#10b7ff"/><stop offset="1" stop-color="#0a6fa3"/></radialGradient>
-<radialGradient id="h" r=".5"><stop offset="0" stop-color="#10b7ff" stop-opacity=".8"/><stop offset="1" stop-color="#10b7ff" stop-opacity="0"/></radialGradient>
-<g id="p"><ellipse cx=".06" cy=".02" rx=".3" ry=".1" fill="#000" opacity=".35"/><path d="M0 0C-.22-.4-.5-.66-.5-.98a.5.5 0 1 1 1 0C.5-.66.22-.4 0 0Z" fill="url(#g)" stroke="#031120" stroke-opacity=".7" stroke-width=".07"/><circle cx="0" cy="-.98" r=".19" fill="#eefaff"/></g>
+// --- a rede: uma linha de luz de São Paulo até cada cidade (desenhadas pela cena de rolagem)
+const cityPoints = new Map();
+for (const s of points) {
+  const key = `${s.city}/${s.uf}`;
+  const c = cityPoints.get(key) ?? { x: 0, y: 0, n: 0 };
+  const [x, y] = main.project(s.lng, s.lat);
+  c.x += x; c.y += y; c.n += 1;
+  cityPoints.set(key, c);
+}
+const [hx, hy] = main.project(-46.65, -23.56);
+const reachCities = [...cityPoints.values()].map((c) => [c.x / c.n, c.y / c.n]).map(([x, y]) => ({ x, y, d: Math.hypot(x - hx, y - hy) })).filter((c) => c.d > 16).sort((a, b) => a.d - b.d);
+const farthest = reachCities.at(-1).d;
+const arcs = reachCities.map(({ x, y, d }) => {
+  // arco suave: o ponto de controle sai para o lado, sempre "para cima" do segmento
+  const side = x >= hx ? -1 : 1;
+  const mx = (hx + x) / 2 - side * ((y - hy) / d) * d * 0.2, my = (hy + y) / 2 + side * ((x - hx) / d) * d * 0.2;
+  const order = (d / farthest).toFixed(3);
+  return `<path class="line-arc" data-d="${order}" pathLength="1" d="M${r1(hx)} ${r1(hy)}Q${r1(mx)} ${r1(my)} ${r1(x)} ${r1(y)}"/><circle class="line-node" data-d="${order}" cx="${r1(x)}" cy="${r1(y)}" r="3.4"/>`;
+});
+const outlines = brUF.features.filter(isPresent).map((f) => `<path class="line-state" pathLength="1" d="${toPath([f], main, 0.6, 2)}"/>`);
+const linesSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" focusable="false" aria-hidden="true"><g>${outlines.join('')}</g><g>${arcs.join('')}<circle class="line-node" data-d="0" cx="${r1(hx)}" cy="${r1(hy)}" r="6"/></g></svg>\n`;
+
+const frame = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" width="${main.width}" height="${main.height}">
+${inner}
+</svg>
+`;
+const base = frame(`<defs>
 <clipPath id="c"><rect width="${insetView.width}" height="${insetView.height}" rx="34"/></clipPath>
 <linearGradient id="fx" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".09" stop-color="#fff"/><stop offset=".91" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
 <linearGradient id="fy" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".08" stop-color="#fff"/><stop offset=".96" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
 <mask id="mx" maskUnits="userSpaceOnUse" x="0" y="0" width="${main.width}" height="${main.height}"><rect width="${main.width}" height="${main.height}" fill="url(#fx)"/></mask>
 <mask id="my" maskUnits="userSpaceOnUse" x="0" y="0" width="${main.width}" height="${main.height}"><rect width="${main.width}" height="${main.height}" fill="url(#fy)"/></mask>
 </defs>
-<style>.h{fill:url(#h);opacity:.42}${pulse}</style>
 <g mask="url(#mx)"><g mask="url(#my)" stroke-linejoin="round">
 <path d="${statesOther}" fill="#08142a" stroke="#10b7ff" stroke-opacity=".28" stroke-width="1"/>
 <path d="${statesOn}" fill="#0c2444" stroke="none"/>
@@ -202,28 +224,42 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} 
 <rect x="${r1(fx0)}" y="${r1(fy0)}" width="${r1(fx1 - fx0)}" height="${r1(fy1 - fy0)}" rx="4" stroke-opacity=".9"/>
 <path d="M${r1(fx1)} ${r1(fy0)}L${r1(ix + isize - 14)} ${r1(iy + 2)}M${r1(fx0)} ${r1(fy1)}L${r1(ix + 2)} ${r1(iy + isize - 14)}" stroke-opacity=".38" stroke-dasharray="4 5"/>
 </g>
-<g>${mainPins.halos}</g>
-<g>${mainPins.drops}</g>
 <g transform="translate(${r1(ix)} ${r1(iy)}) scale(${k.toFixed(4)})">
 <g clip-path="url(#c)">
 <rect width="${insetView.width}" height="${insetView.height}" fill="#071326"/>
 <path d="${insetCities}" fill="#0c2444" stroke="#10b7ff" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round"/>
 <path d="${capital}" fill="#12365f" stroke="#4ccbff" stroke-opacity=".9" stroke-width="2.4" stroke-linejoin="round"/>
-<g>${insetPins.halos}</g>
-<g>${insetPins.drops}</g>
 </g>
 <rect width="${insetView.width}" height="${insetView.height}" rx="34" fill="none" stroke="#4ccbff" stroke-width="${r1(1.6 / k)}"/>
-</g>
-</svg>
-`;
+</g>`);
+
+/** Pins e halos fixos, em um arquivo à parte: a página decide quando eles entram. */
+const pinsSvg = frame(`<defs>
+<radialGradient id="g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b6ecff"/><stop offset=".42" stop-color="#10b7ff"/><stop offset="1" stop-color="#0a6fa3"/></radialGradient>
+<radialGradient id="h" r=".5"><stop offset="0" stop-color="#10b7ff" stop-opacity=".8"/><stop offset="1" stop-color="#10b7ff" stop-opacity="0"/></radialGradient>
+<g id="p"><ellipse cx=".06" cy=".02" rx=".3" ry=".1" fill="#000" opacity=".35"/><path d="M0 0C-.22-.4-.5-.66-.5-.98a.5.5 0 1 1 1 0C.5-.66.22-.4 0 0Z" fill="url(#g)" stroke="#031120" stroke-opacity=".7" stroke-width=".07"/><circle cx="0" cy="-.98" r=".19" fill="#eefaff"/></g>
+<clipPath id="c"><rect width="${insetView.width}" height="${insetView.height}" rx="34"/></clipPath>
+</defs>
+<style>.h{fill:url(#h);opacity:.42}${pulse}</style>
+<g>${mainPins.halos}</g>
+<g>${mainPins.drops}</g>
+<g transform="translate(${r1(ix)} ${r1(iy)}) scale(${k.toFixed(4)})"><g clip-path="url(#c)">
+<g>${insetPins.halos}</g>
+<g>${insetPins.drops}</g>
+</g></g>`);
 
 const outDir = path.join(ROOT, 'public', 'mapa');
 fs.mkdirSync(outDir, { recursive: true });
-fs.rmSync(path.join(outDir, 'rede-grande-sp.svg'), { force: true });
-fs.writeFileSync(path.join(outDir, 'rede-brasil.svg'), svg);
-// versão sem animação, escolhida pela própria página quando a pessoa pede menos movimento
-// (a consulta de mídia dentro de um SVG carregado como imagem não é confiável em todos os navegadores)
-fs.writeFileSync(path.join(outDir, 'rede-brasil-parado.svg'), svg.replace(pulse, ''));
+for (const old of ['rede-grande-sp.svg', 'rede-brasil.svg', 'rede-brasil-parado.svg']) fs.rmSync(path.join(outDir, old), { force: true });
+const files = {
+  'rede-base.svg': base,
+  'rede-linhas.svg': linesSvg,
+  'rede-pins.svg': pinsSvg,
+  // versão sem animação, escolhida pela própria página quando a pessoa pede menos movimento
+  // (a consulta de mídia dentro de um SVG carregado como imagem não é confiável em todos os navegadores)
+  'rede-pins-parado.svg': pinsSvg.replace(pulse, ''),
+};
+for (const [name, content] of Object.entries(files)) fs.writeFileSync(path.join(outDir, name), content);
 
 const pct = (v, total) => Math.round((v / total) * 1000) / 10;
 const summary = {
@@ -237,7 +273,7 @@ const summary = {
   inset: { left: pct(ix, main.width), top: pct(iy, main.height), width: pct(isize, main.width) },
 };
 fs.writeFileSync(path.join(ROOT, 'src/data/map.generated.json'), JSON.stringify(summary));
-const size = fs.statSync(path.join(outDir, 'rede-brasil.svg')).size;
 const { gzipSync } = await import('node:zlib');
-console.log(`rede-brasil.svg ${Math.round(size / 1024)} KB (gzip ${Math.round(gzipSync(svg).length / 1024)} KB), pins no mapa ${mainPins.count}, no detalhe ${insetPins.count}`);
+for (const [name, content] of Object.entries(files)) console.log(`${name} ${Math.round(Buffer.byteLength(content) / 1024)} KB (gzip ${Math.round(gzipSync(content).length / 1024)} KB)`);
+console.log(`linhas até ${arcs.length} cidades; pins no mapa ${mainPins.count}, no detalhe ${insetPins.count}`);
 console.log(summary);

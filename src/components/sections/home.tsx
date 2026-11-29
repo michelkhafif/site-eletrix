@@ -12,14 +12,14 @@ import { contactHref } from '@/data/services';
 /* ------------------------------------------------------------------ HERO */
 export function Hero() {
   return (
-    <section data-tone="dark" aria-labelledby="hero-t" className="hero relative isolate flex flex-col overflow-hidden md:justify-center">
+    <section data-tone="dark" data-scene="hero" aria-labelledby="hero-t" className="hero relative isolate flex flex-col overflow-hidden md:justify-center">
       <div aria-hidden="true" className="hero-ambient -z-10" style={{ backgroundImage: `url(${withBase('/images/hero-ambiente.webp')})` }} />
       <div aria-hidden="true" className="hero-tint -z-10" />
       {/* foto real do carro carregando numa estação Eletrix, com a luz contornando os objetos */}
       <HeroScene />
 
       <Container className="hero-copy pointer-events-none relative z-10 md:pb-14 md:pt-[calc(var(--header-h)+32px)]">
-        <div className="pointer-events-auto md:max-w-[54%] lg:max-w-[640px] xl:max-w-[700px]">
+        <div className="hero-lift pointer-events-auto md:max-w-[54%] lg:max-w-[640px] xl:max-w-[700px]">
           <div className="hero-mask"><h1 id="hero-t" className="hero-title max-w-[18ch] text-[clamp(1.85rem,0.45rem+6.4vw,2.9rem)] font-extrabold leading-[1.06] tracking-[-0.035em] text-white md:max-w-none md:text-[clamp(2.4rem,0.8rem+3.4vw,4.2rem)] md:leading-[1.05]">
             Rede de recarga para carros elétricos, do prédio à sua vaga.
           </h1></div>
@@ -41,7 +41,7 @@ export function Hero() {
               <div key={s.label} className="flex flex-col">
                 <dt className="order-2 mt-1.5 text-[0.72rem] leading-tight text-white/75 sm:text-sm">{s.label}</dt>
                 <dd className="order-1 whitespace-nowrap font-display text-[1.55rem] font-extrabold leading-none tracking-tight text-white sm:text-4xl md:text-[1.9rem] lg:text-[2.35rem]">
-                  <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} delay={250 + i * 160} />
+                  <Counter value={s.value} prefix={s.prefix} suffix={s.suffix} delay={400 + i * 180} duration={2200} />
                 </dd>
               </div>
             ))}
@@ -60,7 +60,7 @@ export function LogoStrip() {
         <p className="mb-5 text-center text-[0.95rem] font-medium text-fg-muted">Quem já carrega com a Eletrix</p>
       </Container>
       {/* de uma borda da tela à outra: os logos saem por um lado e entram pelo outro */}
-      <LogoMarquee />
+      <div data-scene="marquee"><LogoMarquee /></div>
     </Section>
   );
 }

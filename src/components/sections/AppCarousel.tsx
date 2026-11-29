@@ -100,6 +100,17 @@ export function AppCarousel() {
 
   return (
     <div role="region" aria-roledescription="carrossel" aria-label="Telas do app Eletrix" {...clock.focusProps} className="contents">
+      {/* célula do aparelho: o anel de carga fica atrás; a cena de rolagem ergue o iPhone e o mouse o inclina */}
+      <div className="app-cell">
+      <div aria-hidden="true" className="charge-ring">
+        <svg viewBox="0 0 200 200" focusable="false">
+          <path className="ring-track" d="M100 3a97 97 0 1 1 0 194a97 97 0 1 1 0-194" />
+          <path className="ring-arc" pathLength={1} d="M100 3a97 97 0 1 1 0 194a97 97 0 1 1 0-194" />
+        </svg>
+        <span className="ring-head"><i /></span>
+        <span className="ring-label"><Icon name="zap" size={17} /><b className="tnum"><span data-value>100</span>%</b></span>
+      </div>
+      <div className="app-rise"><div data-tilt="7">
       <div ref={stage} className="app-stage" tabIndex={0} aria-label="Telas do app. Use as setas do teclado para trocar."
         onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1, true); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1, true); } }}
         onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDragStart={(e) => e.preventDefault()}>
@@ -119,6 +130,8 @@ export function AppCarousel() {
             </div>
           );
         })}
+      </div>
+      </div></div>
       </div>
       <CarouselControls className="app-controls" count={N} current={current} names={screens.map((s) => s.name)}
         onPrev={() => go(current - 1, true)} onNext={() => go(current + 1, true)} onSelect={(i) => go(i, true)}

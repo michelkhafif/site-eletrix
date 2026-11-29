@@ -80,12 +80,16 @@ const layers: { cls: string; dash: 'head' | 'body' | 'tail' }[] = [
 export function HeroScene() {
   return (
     <div className="hero-media" aria-hidden="true">
+      {/* foto e luz ficam no mesmo contêiner: na rolagem as duas se aproximam juntas, sem desalinhar */}
+      <div className="hero-zoom">
       <div className="hero-photo">
         <div className="cover-frame">
           <Picture name="totem-orelhao" alt="" priority fill sizes="(max-width: 767px) 80vw, 780px" />
         </div>
         <div className="hero-shade" />
       </div>
+      {/* escurece a foto conforme a página desce; a luz fica por cima e continua acesa */}
+      <div className="hero-dim" />
       <div className="hero-led">
         <div className="cover-frame">
           <svg viewBox={`0 0 ${led.w} ${led.h}`} preserveAspectRatio="xMidYMid slice" className="h-full w-full" focusable="false">
@@ -102,6 +106,7 @@ export function HeroScene() {
             })}
           </svg>
         </div>
+      </div>
       </div>
       <LedRunner period={f(period)} first={FIRST} />
     </div>

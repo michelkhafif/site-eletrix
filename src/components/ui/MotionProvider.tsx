@@ -51,8 +51,9 @@ export function MotionProvider() {
       target.classList.add('rv-in');
       target.classList.remove('rv-wait');
       // depois de entrar, o elemento volta às transições normais (hover etc.)
-      timers.push(setTimeout(() => target.classList.remove('rv-in'), MOTION.reveal + 700));
-    }), { rootMargin: '0px 0px -10% 0px' });
+      timers.push(setTimeout(() => target.classList.remove('rv-in'), MOTION.reveal + 900));
+    // só começa quando o elemento já está claramente na tela (topo a cerca de 82% da altura)
+    }), { rootMargin: '0px 0px -18% 0px' });
     targets.forEach((el) => io.observe(el));
     return () => { io.disconnect(); timers.forEach(clearTimeout); targets.forEach((el) => el.classList.remove('rv-wait', 'rv-in')); };
   }), [pathname]);

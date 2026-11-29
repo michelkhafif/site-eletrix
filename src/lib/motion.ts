@@ -24,7 +24,7 @@ export const MOTION = {
   /** elementos de interface: menu, gaveta, painel */
   ui: 260,
   /** entrada de seção */
-  reveal: 750,
+  reveal: 1050,
   /** intervalo dos carrosséis */
   carousel: 3000,
   /** deslocamento máximo de um botão magnético, em px */

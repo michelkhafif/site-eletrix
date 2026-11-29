@@ -13,7 +13,7 @@ import type { ContactContext } from '@/data/services';
  * Fechamento das páginas: conversa direta de um lado, o formulário do outro.
  * Os dois painéis têm o mesmo topo e a mesma base (grade com altura igual).
  */
-export function FinalContact({ initial, origin, whatsappMessage = wa.default, title = 'Vamos encontrar a solução ideal para o seu caso?' }: { initial?: ContactContext; origin?: string; whatsappMessage?: string; title?: string }) {
+export function FinalContact({ initial, origin, whatsappMessage = wa.default, title = 'Vamos encontrar a solução ideal para o seu caso?', seal = false }: { initial?: ContactContext; origin?: string; whatsappMessage?: string; title?: string; /** o símbolo da Eletrix na borda de cima (fechamento da home) */ seal?: boolean }) {
   const a = site.contact.address;
   const row = 'flex items-start gap-3.5';
   const icon = 'mt-0.5 shrink-0 text-brand-400';
@@ -23,7 +23,18 @@ export function FinalContact({ initial, origin, whatsappMessage = wa.default, ti
         <Picture name="aqwa-noite" alt="" fill sizes="100vw" className="opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/90 to-ink-950/65" />
       </div>
-      <Container className="relative">
+      {seal && (
+        <div aria-hidden="true" className="seal">
+          <span className="seal-in" />
+          <svg viewBox="14 11 48 42" focusable="false">
+            <path className="seal-arc" pathLength={1} d="M44.5 17.5A18.5 18.5 0 1 0 44.5 46.5" />
+            <path className="seal-ring" pathLength={1} d="M34 23.5a8.5 8.5 0 1 1 0 17a8.5 8.5 0 1 1 0-17" />
+            <path className="seal-ring" pathLength={1} d="M43.5 32H62" />
+          </svg>
+          <span className="seal-out" />
+        </div>
+      )}
+      <Container className={seal ? 'relative pt-2' : 'relative'}>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-6">
           <div className="flex flex-col justify-between gap-10 rounded-3xl bg-white/[0.04] p-6 ring-1 ring-white/10 backdrop-blur-sm md:p-9">
             <div>

@@ -28,8 +28,8 @@ export function It41Section() {
       </Container>
 
       {/* no celular, uma faixa que se arrasta para o lado; a partir de 1024 px, as quatro lado a lado */}
-      <div className="rail container-x mt-10 lg:mt-12" tabIndex={0} role="group" aria-label="Quatro itens da adequação à IT-41">
-        <ul data-reveal="seq" className="rail-list">
+      <div data-scene="it41" className="rail container-x mt-10 lg:mt-12" tabIndex={0} role="group" aria-label="Quatro itens da adequação à IT-41">
+        <ul className="rail-list">
           {items.map((i) => (
             <li key={i.image}>
               <figure className="it41-card h-full">
