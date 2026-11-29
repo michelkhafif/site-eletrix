@@ -134,7 +134,9 @@ const regionOf = Object.fromEntries([
 /** Atraso da entrada: pela região e, dentro dela, da esquerda para a direita. */
 const enter = (s, x, width) => (0.15 + (regionOf[s.uf] ?? 3) * 0.32 + (x / width) * 0.24).toFixed(2);
 let halo = 0;
-function pins(list, v, size, { thin = 0, minGap = 0 } = {}) {
+/** Halos que pulsam: ficam fora do SVG, em elementos da página (só assim o pulso não redesenha o mapa a cada quadro). */
+const pulses = [];
+function pins(list, v, size, { thin = 0, minGap = 0, toMain = (x, y, r) => [x, y, r] } = {}) {
   const kept = [];
   const halos = [], drops = [];
   let total = 0;
@@ -149,7 +151,12 @@ function pins(list, v, size, { thin = 0, minGap = 0 } = {}) {
     const delay = ((halo * 0.61) % 4.4).toFixed(2);
     halo += 1;
     const at = enter(s, x, v.width);
-    halos.push(`<g class="d" style="animation-delay:${at}s"><circle class="${animated ? 'h a' : 'h'}" cx="${r1(x)}" cy="${r1(y - size * 0.45)}" r="${r1(size * (s.pins > 1 ? 1.35 : 0.9))}"${animated ? ` style="animation-delay:${delay}s"` : ''}/></g>`);
+    const radius = size * (s.pins > 1 ? 1.35 : 0.9);
+    halos.push(`<g class="d" style="animation-delay:${at}s"><circle class="h" cx="${r1(x)}" cy="${r1(y - size * 0.45)}" r="${r1(radius)}"/></g>`);
+    if (animated) {
+      const [mx, my, mr] = toMain(x, y - size * 0.45, radius);
+      pulses.push([Math.round((mx / main.width) * 1000) / 10, Math.round((my / main.height) * 1000) / 10, Math.round(((mr * 2) / main.width) * 1000) / 10, Number(delay)]);
+    }
     const offsets = s.pins > 1 && !crowded ? cluster : [[0, 0]];
     const cluster3 = offsets.map(([dx, dy]) => `<use href="#p" transform="translate(${r1(x + dx * size)} ${r1(y + dy * size)}) scale(${size})"${s.status === 'operando' ? '' : ' opacity=".82"'}/>`).join('');
     drops.push(`<g class="d" style="animation-delay:${at}s">${cluster3}</g>`);
@@ -166,13 +173,12 @@ const isize = Math.min(main.width - ix - 12, main.height - iy - 14);
 const k = isize / insetView.width;
 
 const mainPins = pins(points, main, 23, { thin: 13 });
-const insetPins = pins(points.filter((s) => inside(s, insetView)), insetView, 20, { minGap: 5.5 });
+const insetPins = pins(points.filter((s) => inside(s, insetView)), insetView, 20, { minGap: 5.5, toMain: (x, y, r) => [ix + x * k, iy + y * k, r * k] });
 
-/** Entrada dos pins por região e pulso dos halos (só na versão animada). */
+/** Entrada dos pins por região (só na versão animada). Nada aqui se repete: depois de cair, o mapa fica parado. */
 const pulse = `
-@media (prefers-reduced-motion:no-preference){.a{animation:p 4.4s ease-in-out infinite}.d{animation:d .7s cubic-bezier(.2,.9,.25,1.15) backwards}}
-@keyframes d{from{opacity:0;transform:translateY(-16px)}}
-@keyframes p{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:.95;transform:scale(1.55)}}`;
+@media (prefers-reduced-motion:no-preference){.d{animation:d .7s cubic-bezier(.2,.9,.25,1.15) backwards}}
+@keyframes d{from{opacity:0;transform:translateY(-16px)}}`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} ${main.height}" width="${main.width}" height="${main.height}">
 <defs>
@@ -185,7 +191,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${main.width} 
 <mask id="mx" maskUnits="userSpaceOnUse" x="0" y="0" width="${main.width}" height="${main.height}"><rect width="${main.width}" height="${main.height}" fill="url(#fx)"/></mask>
 <mask id="my" maskUnits="userSpaceOnUse" x="0" y="0" width="${main.width}" height="${main.height}"><rect width="${main.width}" height="${main.height}" fill="url(#fy)"/></mask>
 </defs>
-<style>.h{fill:url(#h);opacity:.42;transform-box:fill-box;transform-origin:center}${pulse}</style>
+<style>.h{fill:url(#h);opacity:.42}${pulse}</style>
 <g mask="url(#mx)"><g mask="url(#my)" stroke-linejoin="round">
 <path d="${statesOther}" fill="#08142a" stroke="#10b7ff" stroke-opacity=".28" stroke-width="1"/>
 <path d="${statesOn}" fill="#0c2444" stroke="none"/>
@@ -225,6 +231,8 @@ const summary = {
   main: [main.width, main.height],
   /** enquadramento do mapa geral (para conferir pontos) */
   bbox: main.b,
+  /** halos que pulsam: [x %, y %, diâmetro % da largura, atraso em s] */
+  pulses,
   /** posição do rótulo do detalhe, em % do mapa */
   inset: { left: pct(ix, main.width), top: pct(iy, main.height), width: pct(isize, main.width) },
 };

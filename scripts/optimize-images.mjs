@@ -91,13 +91,28 @@ const images = {
   'caso-negocio': { file: E + 'eletrix_hub_garagem.jpg', crop: { left: 55, top: 0, width: 1022, height: 767 }, tone: { brightness: 1.14, saturation: 1.02 } },
 };
 
+/**
+ * Cartões quadrados do carrossel de prédios: o recorte já sai pronto (mesmo enquadramento do antigo
+ * object-position), sem pixels baixados para depois serem cortados no navegador.
+ */
+const squares = {
+  'predio-plaza-centenario': [0.38, 0.2], 'predio-quantum': [0.55, 0.5], 'predio-b500': [0.5, 0.25], 'predio-cea': [0.5, 0.55], 'predio-aqwa': [0.45, 0.5],
+  'predio-cbop': [0.5, 0.4], 'predio-pinheiros-corporate': [0.5, 0.5], 'predio-jk-square': [0.5, 0.4], 'predio-river-one': [0.45, 0.45],
+  'predio-spazio-faria-lima': [0.6, 0.4], 'predio-bfl1355': [0.5, 0.2], 'predio-thera': [0.5, 0.5], 'pinheiros-one-aerea': [0.5, 0.3], 'arquipeo-aerea': [0.5, 0.5],
+  'faria-lima-financial-center': [0.5, 0.3],
+};
+for (const [name, square] of Object.entries(squares)) {
+  const source = typeof images[name] === 'string' ? { file: images[name] } : images[name];
+  images[`q-${name}`] = { ...source, square };
+}
+
 const WIDTHS = [480, 800, 1280];
 const HERO = ['aqwa-por-do-sol', 'thera-praca', 'river-one-fim-de-tarde', 'pinheiros-one-aerea'];
 const manifest = {};
 
 async function processImage(name, entry) {
   // a entrada é um caminho ou { file, crop, tone }: recorte e ajuste de luz aplicados antes de redimensionar
-  const { file: rel, crop, tone, statusBar, soft, removePortrait } = typeof entry === 'string' ? { file: entry } : entry;
+  const { file: rel, crop, tone, statusBar, soft, removePortrait, square } = typeof entry === 'string' ? { file: entry } : entry;
   let file = path.join(SRC, rel);
   if (removePortrait) file = await withoutPortrait(file);
   if (crop || tone || statusBar) {
@@ -106,6 +121,12 @@ async function processImage(name, entry) {
     if (tone) img = img.modulate(tone);
     if (statusBar) img = img.composite([{ input: await cleanStatusBar(file), top: 0, left: 0 }]);
     file = await img.png().toBuffer();
+  }
+  if (square) {
+    const buffer = await sharp(file).rotate().png().toBuffer();
+    const { width, height } = await sharp(buffer).metadata();
+    const side = Math.min(width, height);
+    file = await sharp(buffer).extract({ left: Math.round((width - side) * square[0]), top: Math.round((height - side) * square[1]), width: side, height: side }).png().toBuffer();
   }
   // cor predominante: aparece no lugar da foto enquanto ela carrega
   const { dominant } = await sharp(file).stats();
@@ -116,15 +137,16 @@ async function processImage(name, entry) {
   // a foto do hero ganha uma largura intermediária para o celular
   // as três fotos dos perfis são pedidas cedo no celular: ganham a largura justa (680) e um pouco mais de compressão
   const caso = name.startsWith('caso-');
-  const wl = name === 'totem-orelhao' ? [480, 640, 800, 1280] : caso ? [480, 680, 800, 1280] : HERO.includes(name) ? [...WIDTHS, 1920] : WIDTHS;
+  // cartões do carrossel: 400 (tela comum), 560 e 720 (telas densas); nada maior que o cartão pede
+  const wl = square ? [400, 560, 720] : name === 'totem-orelhao' ? [480, 640, 800, 1280] : caso ? [480, 680, 800, 1280] : HERO.includes(name) ? [...WIDTHS, 1920] : WIDTHS;
   const ws = wl.filter((w) => w < meta.width);
   const maxW = Math.min(meta.width, wl[wl.length - 1]);
   if (!ws.includes(maxW)) ws.push(maxW);
   ws.sort((a, b) => a - b);
   for (const w of ws) {
     const base = sharp(file).rotate().resize({ width: w, withoutEnlargement: true });
-    await base.clone().avif({ quality: caso ? 44 : 52, effort: 4 }).toFile(path.join(OUT_IMG, `${name}-${w}.avif`));
-    await base.clone().webp({ quality: 74 }).toFile(path.join(OUT_IMG, `${name}-${w}.webp`));
+    await base.clone().avif({ quality: caso || square ? 44 : 52, effort: 4 }).toFile(path.join(OUT_IMG, `${name}-${w}.avif`));
+    await base.clone().webp({ quality: square ? 70 : 74 }).toFile(path.join(OUT_IMG, `${name}-${w}.webp`));
   }
   // JPG só como fallback, em uma largura (a maior até 1280)
   const fb = ws.filter((w) => w <= 1280).pop();

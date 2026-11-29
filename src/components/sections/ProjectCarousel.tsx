@@ -4,109 +4,111 @@ import { Icon } from '@/components/ui/Icon';
 import { CarouselControls, carouselButton } from './CarouselControls';
 import { useCarouselClock } from './useCarouselClock';
 
-type Slide = { name: string; node: ReactNode };
+type Slide = { name: string; label: string; node: ReactNode };
+type View = { pos: number; from: number; to: number };
 
-/** Passagem automática: entra e sai devagar. Manual: responde na hora e assenta suave. */
-const AUTO = 'transform 900ms cubic-bezier(0.65, 0, 0.35, 1)';
-const MANUAL = 'transform 640ms cubic-bezier(0.32, 0.72, 0, 1)';
+/** Duração de cada passagem (as mesmas do CSS), com uma folga para retirar os cartões que saíram. */
+const SETTLE = { auto: 960, manual: 700 };
+const mod = (a: number, n: number) => ((a % n) + n) % n;
 
 /**
- * Carrossel de ponta a ponta, em laço infinito: a lista é desenhada três vezes e, antes de cada passo,
- * a posição volta sem animação para a cópia do meio (idêntica na tela). O movimento é uma única transição
- * de transform aplicada direto no trilho, sem redesenhar os cartões, e as fotos são decodificadas antes de
- * precisarem aparecer. Avança a cada 3 segundos; pausa com o mouse, o foco, a aba escondida, fora da tela
- * ou pelo botão. Também por setas, bolinhas, teclado e arraste.
+ * Carrossel de ponta a ponta, em laço infinito, com poucos cartões no HTML: só os que cabem na tela, mais um
+ * de folga de cada lado. A cada passo, os cartões que vão aparecer entram antes (com a foto já decodificada),
+ * todos andam juntos em uma única transição de transform e os que saíram são retirados no fim.
+ * Avança a cada 3 segundos; pausa com o mouse, o foco, a aba escondida, fora da tela ou pelo botão.
+ * Também por setas, bolinhas, teclado e arraste.
  */
 export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; title: string; label: string }) {
   const n = slides.length;
-  const [current, setCurrent] = useState(0);
+  // antes de medir a tela, uma janela que serve até 1920 px
+  const [view, setView] = useState<View>({ pos: 0, from: -2, to: 5 });
   const [hover, setHover] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [announce, setAnnounce] = useState('');
-  // o HTML sai com uma cópia só (página mais leve); as de apoio entram depois de carregar
-  const [looped, setLooped] = useState(false);
+  const [near, setNear] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  /** posição lógica no trilho de três cópias */
-  const pos = useRef(n);
-  const metrics = useRef({ step: 320, lead: 20 });
-  const start = useRef<{ x: number; y: number; id: number; moved: boolean; origin: number } | null>(null);
+  /** cartões que precisam existir à esquerda e à direita do atual, e a largura de um passo */
+  const reach = useRef({ left: 2, right: 5, step: 320 });
+  const target = useRef<number | null>(null);
+  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const start = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
-  const x = (p: number) => metrics.current.lead - (looped ? p : p - n) * metrics.current.step;
+  const resting = useCallback((pos: number): View => ({ pos, from: pos - reach.current.left, to: pos + reach.current.right }), []);
 
-  const place = useCallback((value: number, transition: string) => {
+  /** Anda até a posição pedida: primeiro garante os cartões do caminho, depois move. */
+  const moveTo = useCallback((pos: number, mode: 'auto' | 'manual') => {
     const el = track.current;
     if (!el) return;
-    el.style.transition = transition;
-    el.style.transform = `translate3d(${value}px,0,0)`;
-  }, []);
+    clearTimeout(settle.current);
+    el.dataset.mode = mode;
+    el.dataset.moving = '';
+    const now = viewRef.current;
+    const { left, right } = reach.current;
+    const next = { pos: now.pos, from: Math.min(now.from, Math.min(now.pos, pos) - left), to: Math.max(now.to, Math.max(now.pos, pos) + right) };
+    target.current = pos;
+    viewRef.current = next;
+    setView(next);
+    settle.current = setTimeout(() => {
+      delete el.dataset.moving;
+      setView((v) => resting(v.pos));
+    }, SETTLE[mode]);
+  }, [resting]);
 
-  /** Onde o trilho está agora na tela, inclusive no meio de uma transição. */
-  const now = () => (track.current ? new DOMMatrixReadOnly(getComputedStyle(track.current).transform).m41 : 0);
+  // os cartões novos já estão na página, na posição antiga: agora todos partem juntos
+  useLayoutEffect(() => {
+    if (target.current === null) return;
+    const pos = target.current;
+    target.current = null;
+    void track.current?.offsetWidth;
+    setView((v) => ({ ...v, pos }));
+  }, [view]);
+  useEffect(() => () => clearTimeout(settle.current), []);
 
-  const measure = useCallback(() => {
-    const el = track.current, box = viewport.current;
-    const card = el?.children[0] as HTMLElement | undefined;
-    if (!el || !box || !card) return;
-    const gap = parseFloat(getComputedStyle(el).columnGap || '0');
-    const width = box.clientWidth;
-    const edge = window.innerWidth < 768 ? 20 : 32;
-    // largura com casas decimais: o arredondamento se acumularia a cada posição
-    metrics.current = { step: card.getBoundingClientRect().width + gap, lead: Math.max(edge, (width - 1240) / 2 + 32) };
-  }, []);
+  useEffect(() => {
+    const box = viewport.current;
+    if (!box) return;
+    const measure = () => {
+      const card = track.current?.firstElementChild as HTMLElement | null;
+      if (!card || !card.offsetWidth) return;
+      const step = card.offsetWidth + (window.innerWidth >= 1280 ? 20 : window.innerWidth >= 768 ? 16 : 12);
+      const lead = Math.max(window.innerWidth < 768 ? 20 : 32, (box.clientWidth - 1240) / 2 + 32);
+      reach.current = { step, left: Math.ceil(lead / step) + 1, right: Math.ceil((box.clientWidth - lead) / step) + 1 };
+      setView((v) => resting(v.pos));
+    };
+    const ro = new ResizeObserver(measure);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, [resting]);
 
+  // as fotos só são pedidas quando o carrossel se aproxima, e decodificadas antes de entrarem em cena
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); setLooped(true); } }, { rootMargin: '1200px 0px' });
-    near.observe(el);
-    return () => near.disconnect();
-  }, []);
-  useLayoutEffect(() => {
-    // até o carrossel se aproximar, quem posiciona é o CSS: nada de medir o layout durante o carregamento
-    if (!looped) return;
-    const sync = () => { measure(); place(x(pos.current), 'none'); };
-    sync();
-    const ro = new ResizeObserver(sync);
-    if (viewport.current) ro.observe(viewport.current);
-    return () => ro.disconnect();
-  }, [looped, measure, place]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // fotos prontas antes de entrarem em cena: pedidas e decodificadas quando o carrossel se aproxima
-  useEffect(() => {
-    const el = root.current;
-    if (!el || !looped) return;
-    const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      io.disconnect();
-      el.querySelectorAll<HTMLImageElement>('img').forEach((img) => { img.loading = 'eager'; img.decode().catch(() => {}); });
-    }, { rootMargin: '700px 0px' });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); setNear(true); } }, { rootMargin: '700px 0px' });
     io.observe(el);
     return () => io.disconnect();
-  }, [looped]);
+  }, []);
+  useEffect(() => {
+    if (!near) return;
+    track.current?.querySelectorAll<HTMLImageElement>('img:not([data-ready])').forEach((img) => {
+      img.dataset.ready = '';
+      img.loading = 'eager';
+      img.decode().catch(() => {});
+    });
+  }, [near, view.from, view.to]);
 
-  const go = useCallback((delta: number, manual = false) => {
-    const span = 3 * n;
-    let from = pos.current;
-    const target = from + delta;
-    // perto das pontas do trilho, volta (sem animação) para a cópia do meio, que é idêntica na tela
-    if (target < n || target >= 2 * n) {
-      const shift = target < n ? n : -n;
-      if (from + shift >= 0 && from + shift < span) {
-        const offset = now() - x(from);
-        from += shift;
-        place(x(from) + offset, 'none');
-        track.current?.getBoundingClientRect();
-      }
-    }
-    pos.current = Math.max(0, Math.min(span - 1, from + delta));
-    place(x(pos.current), manual ? MANUAL : AUTO);
-    const real = ((pos.current % n) + n) % n;
-    setCurrent(real);
-    if (manual) setAnnounce(`${slides[real].name}, ${real + 1} de ${n}`);
-  }, [n, slides, place, looped]); // eslint-disable-line react-hooks/exhaustive-deps
+  const current = mod(view.pos, n);
+  const say = (pos: number) => { const i = mod(pos, n); setAnnounce(`${slides[i].name}, ${i + 1} de ${n}`); };
 
+  const go = (delta: number, manual = false) => {
+    const pos = (target.current ?? viewRef.current.pos) + delta;
+    moveTo(pos, manual ? 'manual' : 'auto');
+    if (manual) say(pos);
+  };
   /** Vai até um prédio pelo caminho mais curto. */
   const select = (i: number) => {
     let delta = i - current;
@@ -115,40 +117,44 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
     if (delta) go(delta, true);
   };
 
-  const clock = useCarouselClock(root, () => go(1), [current], dragging, hover);
+  const clock = useCarouselClock(root, () => go(1), [view.pos], dragging, hover);
 
   const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, origin: 0 };
+    start.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
   };
   const move = (e: React.PointerEvent) => {
-    const s = start.current;
-    if (!s || s.id !== e.pointerId) return;
+    const s = start.current, el = track.current;
+    if (!s || !el || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x;
     if (!s.moved) {
       if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - s.y)) return;
       s.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(true);
-      go(0, true); // garante que há cartões dos dois lados
-      s.origin = x(pos.current);
+      clearTimeout(settle.current);
+      el.dataset.mode = 'drag';
+      // cartões de sobra dos dois lados enquanto o dedo manda
+      setView((v) => ({ ...v, from: v.pos - reach.current.left - reach.current.right, to: v.pos + 2 * reach.current.right }));
     }
-    place(s.origin + dx, 'none');
+    el.style.setProperty('--drag', `${dx}px`);
   };
   const end = (e: React.PointerEvent) => {
-    const s = start.current;
+    const s = start.current, el = track.current;
     start.current = null;
-    if (!s?.moved) return;
+    if (!s?.moved || !el) return;
     setDragging(false);
     const dx = e.clientX - s.x;
-    const cards = Math.abs(dx) < 36 ? 0 : Math.max(1, Math.round(Math.abs(dx) / metrics.current.step));
-    const delta = dx < 0 ? cards : -cards;
-    pos.current += delta;
-    place(x(pos.current), MANUAL);
-    const real = ((pos.current % n) + n) % n;
-    setCurrent(real);
-    if (delta) setAnnounce(`${slides[real].name}, ${real + 1} de ${n}`);
+    const cards = Math.abs(dx) < 36 ? 0 : Math.min(reach.current.right, Math.max(1, Math.round(Math.abs(dx) / reach.current.step)));
+    const pos = viewRef.current.pos + (dx < 0 ? cards : -cards);
+    el.dataset.mode = 'manual';
+    void el.offsetWidth;
+    el.style.removeProperty('--drag');
+    moveTo(pos, 'manual');
+    if (cards) say(pos);
   };
+
+  const window_ = Array.from({ length: view.to - view.from + 1 }, (_, i) => view.from + i);
 
   return (
     <div ref={root} role="region" aria-roledescription="carrossel" aria-label={label} {...clock.focusProps}
@@ -161,16 +167,20 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
           </button>
         )}
       </div>
+      {/* a lista completa, para leitores de tela e buscadores: o trilho abaixo mostra só alguns de cada vez */}
+      <ul className="sr-only">{slides.map((s) => <li key={s.name}>{s.label}</li>)}</ul>
 
-      <div ref={viewport} className="carousel mt-5 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing" tabIndex={0} aria-label="Use as setas do teclado para ver outros prédios"
-        onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1, true); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1, true); } }}
-        onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDragStart={(e) => e.preventDefault()}>
-        <div ref={track} className="carousel-track">
-          {(looped ? [0, 1, 2] : [1]).flatMap((copy) => slides.map((s, i) => (
-            <div key={`${copy}-${i}`} className="carousel-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} de ${n}`} aria-hidden={copy === 1 ? undefined : true} data-copy={copy}>
-              {s.node}
-            </div>
-          )))}
+      <div className="carousel-stage mt-5">
+        <div ref={viewport} className="carousel cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing" tabIndex={0} role="group" aria-label="Use as setas do teclado para ver outros prédios"
+          onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1, true); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1, true); } }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDragStart={(e) => e.preventDefault()}>
+          <div ref={track} className="carousel-track" aria-hidden="true">
+            {window_.map((p) => (
+              <div key={p} className="carousel-slide" data-index={mod(p, n)} data-current={p === view.pos || undefined} style={{ ['--p' as string]: p - view.pos }}>
+                {slides[mod(p, n)].node}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 

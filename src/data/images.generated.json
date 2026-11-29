@@ -622,5 +622,168 @@
   ],
   "fallback": 1022,
   "color": "#284838"
+ },
+ "q-predio-plaza-centenario": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#5888c8"
+ },
+ "q-predio-quantum": {
+  "w": 576,
+  "h": 576,
+  "widths": [
+   400,
+   560,
+   576
+  ],
+  "fallback": 576,
+  "color": "#283858"
+ },
+ "q-predio-b500": {
+  "w": 683,
+  "h": 683,
+  "widths": [
+   400,
+   560,
+   683
+  ],
+  "fallback": 683,
+  "color": "#283858"
+ },
+ "q-predio-cea": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#a8b8c8"
+ },
+ "q-predio-aqwa": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#88b8e8"
+ },
+ "q-predio-cbop": {
+  "w": 510,
+  "h": 510,
+  "widths": [
+   400,
+   510
+  ],
+  "fallback": 510,
+  "color": "#e8e8e8"
+ },
+ "q-predio-pinheiros-corporate": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#e8e8e8"
+ },
+ "q-predio-jk-square": {
+  "w": 579,
+  "h": 579,
+  "widths": [
+   400,
+   560,
+   579
+  ],
+  "fallback": 579,
+  "color": "#282828"
+ },
+ "q-predio-river-one": {
+  "w": 600,
+  "h": 600,
+  "widths": [
+   400,
+   560,
+   600
+  ],
+  "fallback": 600,
+  "color": "#c8d8e8"
+ },
+ "q-predio-spazio-faria-lima": {
+  "w": 584,
+  "h": 584,
+  "widths": [
+   400,
+   560,
+   584
+  ],
+  "fallback": 584,
+  "color": "#f8f8f8"
+ },
+ "q-predio-bfl1355": {
+  "w": 415,
+  "h": 415,
+  "widths": [
+   400,
+   415
+  ],
+  "fallback": 415,
+  "color": "#4888c8"
+ },
+ "q-predio-thera": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#6888c8"
+ },
+ "q-pinheiros-one-aerea": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#c8c8b8"
+ },
+ "q-arquipeo-aerea": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#d8d8e8"
+ },
+ "q-faria-lima-financial-center": {
+  "w": 720,
+  "h": 720,
+  "widths": [
+   400,
+   560,
+   720
+  ],
+  "fallback": 720,
+  "color": "#98a8c8"
  }
 }
