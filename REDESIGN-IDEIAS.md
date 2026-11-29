@@ -23,3 +23,11 @@ Cada uma passou pelo filtro: melhora o entendimento ou a conversão? Combina com
 7. **"O que acontece depois"** na confirmação do formulário, com prazo de resposta, se a equipe quiser assumir um prazo.
 8. **CSS crítico embutido.** Testado nesta rodada (`experimental.inlineCss` do Next): aumentou o HTML e piorou o LCP medido, então ficou de fora.
 9. **Horário do WhatsApp de suporte no próprio botão** do popup: fora das 8h às 20h, destacar o 0800 automaticamente.
+
+## Rodada 4
+1. **Transição de página com elementos que viajam** (View Transitions): a foto de um prédio crescendo até virar o topo de uma página. Vale quando o React estabilizar `ViewTransition` (esforço médio).
+2. **Calculadora da IT-41 sem preço:** a pessoa informa pavimentos e carregadores e o pedido de orçamento chega preenchido (esforço baixo).
+3. **"Qual carregador?" em três toques** na seção da vaga, abrindo o WhatsApp com o modelo (esforço baixo).
+4. **Legendas por tela no app:** uma linha sob o iPhone dizendo o que a tela atual faz (esforço baixo).
+5. **Foto do hero em vídeo curto** do plugue encaixando, só no desktop (depende de gravação; esforço médio, atenção ao LCP).
+6. **Contraste automático do botão de WhatsApp** nas seções verdes ou muito claras (esforço baixo).

@@ -50,3 +50,24 @@
 
 ## Itens das rodadas anteriores
 Resolvidos nesta rodada: estados faltantes no mapa (parcial, ver item 4) e links da imprensa (ver item 2). Continuam: redirecionamentos 301 no domínio definitivo (ver `GO-LIVE.md`) e a camada de grupos em `/guias/`.
+
+---
+
+# Rodada 4: pendências (28/11/2026)
+
+As pendências da rodada 3 sobre depoimentos, link do "orelhão", FormSubmit, 11º estado e fotos continuam, salvo o que está abaixo.
+
+## Decidir antes de publicar
+1. **Print "Lista de estações" do app:** aparece um ponto identificado como **"(Privado)"**, com o nome do edifício. O prompt manda não alterar os prints, então foi publicado como veio. A regra do projeto é não expor vagas privativas: se preferir, envie outro print ou peça para encobrir a linha.
+2. **Print "Carteira":** mostra datas, valores de recarga e depósitos por **Pix**. Confirme se a conta é de teste e se Pix é forma de pagamento oferecida (o texto do site fala em cartão de crédito ou saldo em carteira).
+3. **Faixa de parceiros sem nenhuma pausa** (pedido A-6). Para quem não ativa "reduzir movimento", um movimento contínuo sem botão de pausa não atende o critério **WCAG 2.2.2 (Pausar, parar, ocultar)**, nível AA. Se a conformidade pesar, a solução discreta é um botão de pausa pequeno ao lado do título.
+4. **Balão do WhatsApp sempre visível** (A-8): como todo botão flutuante, passa por cima de conteúdo durante a rolagem (no celular, inclusive sobre campos do formulário até a pessoa rolar um pouco). Nada fica permanentemente coberto.
+5. **Botão de emergência individual** (home) x página `/adequacao-it-41/` (botoeira por pavimento e módulo por carregador). Confirmar se o botão individual faz parte da entrega padrão; se não, ajustar a legenda.
+6. **Menu sem links para as páginas de produto** (pedido A-4): elas seguem no rodapé, nas seções e no mapa do site. Se a busca por alguma cair, vale recolocar um link.
+
+## Fotos
+7. **Garagem da página Sobre** tem 1280 px de largura: fica macia em telas grandes de alta densidade. Enviar o original maior.
+8. **Fotos novas** do app e da IT-41 usadas como vieram, apenas recortadas.
+
+## Textos
+9. `CLAUDE.md` continua com números antigos, preço da IT-41 e foto do CEO como material de destaque. Atualizar para uma próxima rodada não voltar atrás.

@@ -240,3 +240,92 @@ B foi descartada: o mapa é alto (900 x 1353) e em largura total passaria de uma
 - Movimento reduzido: agora inclui a faixa da home (ver pendências).
 - Ícone de WhatsApp: o glifo oficial no site todo.
 - Desempenho: foto do hero em 640 px no celular; o carrossel monta as cópias do laço depois de carregar; os logos das faixas carregam depois da página.
+
+---
+
+# Rodada 4 (28/11/2026)
+
+Branch `rodada-4`. Onde esta seção contradiz as anteriores, vale esta. 💡 marca os itens com liberdade criativa. Movimento detalhado em `MOTION-SYSTEM.md`.
+
+## A-1 Ícones e compartilhamento
+- Em 16 e 32 px o ícone original vira borrão (comparação ampliada feita antes de decidir): esses dois tamanhos usam uma versão redesenhada só com o símbolo. De 48 px para cima, o ícone do app.
+- `favicon.svg` saiu: navegadores o prefeririam ao ícone do app.
+- A imagem padrão (`og/eletrix.png`) é desenhada no navegador, com a fonte do site. Vale para home, Sobre, Contato, Suporte, Parceiros, Perguntas, Privacidade, Termos e a página 404. **Produtos, guias, cidades e imprensa mantêm a imagem própria**, com foto, porque dizem do que trata o link.
+
+## A-2 Vaga privativa 💡
+- **A (escolhida):** foto alta à esquerda (carregador com as duas placas), à direita título, três passos numerados (é sequência), preço, "Agendar visita" e dois links discretos. No celular: foto, passos, preço, botão.
+- B: faixa escura de ponta a ponta com a foto sangrando à direita e passos na horizontal. Bonita, mas viraria um segundo hero logo depois do app e esconderia o preço.
+- A observação obrigatória sobre o preço (equipamento, estoque, instalação à parte) fica em letra pequena sob o botão.
+- A página de instalação residencial não foi alterada: diz o mesmo (medidor da unidade, visita gratuita).
+
+## A-3 IT-41 💡
+- **A (escolhida):** introdução e botão em cima; quatro fotos 3:4 lado a lado com legenda; no celular, faixa que se arrasta, com a próxima aparecendo na borda.
+- B: lista de itens à esquerda e uma foto grande que troca. Esconde três das quatro fotos.
+- C: grade 2 x 2. Ocupa duas telas no celular e no notebook.
+- Sem numeração: são itens, não etapas.
+- A home mostra o **botão de emergência individual** (foto 4); a página `/adequacao-it-41/` fala em botoeira por pavimento e módulo por carregador. Não é contradição (a norma prevê a chave local), mas confira em PENDENCIAS.
+
+## A-4, A-11 Destinos
+- Fonte única em `src/data/destinations.ts`, usada pelo menu do computador, do celular e pelos cartões.
+- Só "Pedir visita técnica" virou "Quero um orçamento"; os botões dos outros dois cartões ficaram como estavam.
+- As páginas de produto continuam acessíveis pelo rodapé, pelos links "Saiba mais" das etapas, pelas seções novas e pelo mapa do site.
+
+## A-5 Gaveta
+- 85% até 639 px; em tablets, no máximo 27 rem (85% de 768 px seria quase tela cheia de gaveta).
+- Fecha pela fresta, pelo X, por Esc, por um link ou arrastando.
+
+## A-6, A-7 Parceiros
+- Nada pausa a faixa, nem em `/parceiros/`. Com "reduzir movimento" continua parada (a exceção do M-7: valem as regras que já existiam).
+- Logos 18% maiores nas duas larguras.
+
+## A-8 Balão
+- Sempre visível. Para não tomar a tela, a frase quebra em duas linhas abaixo de 1536 px. O botão verde também deixou de se esconder.
+- Compensações: espaço extra no fim do rodapé e `scroll-padding-bottom`, para o que recebe foco parar acima dele. Ele some apenas atrás do menu do celular aberto e do popup de suporte.
+
+## A-9 Cobrinha
+- Só o tempo: o ciclo passou a ser o intervalo entre o primeiro trecho e o ponto em que o próximo "cabo" começaria, usando a mesma sobreposição dos demais trechos. A cauda do prédio termina enquanto o cabo já saiu.
+
+## A-10 Hero no celular
+- Foto 26 px mais baixa e respiros menores entre título, botões, link e números. Os números sobem cerca de 55 px.
+
+## A-13 Hub
+- Linhas de apoio de uma frase, para os títulos curtos não perderem o conteúdo do contrato (36 meses, sem multa, 100% da energia, 12 horas). Ícones em contorno azul sobre o mesmo quadrado.
+
+## A-14, A-15 App 💡
+- **A (escolhida), "palco em arco":** a tela da frente reta; uma de cada lado, menor, girada em perspectiva, escurecida e fora de foco; as outras duas escondidas atrás. A cada troca a da direita avança, a da frente recua para a esquerda e a próxima surge por trás. Mola suave de 0,9 s. Mantém o iPhone "saindo" do Hub.
+- B, "baralho": a tela da frente sai para o lado e volta ao fim da pilha. Mais movimento, menos profundidade, e o gesto de descartar sugere que a tela foi rejeitada.
+- O desfoque é uma cópia de 96 px de cada tela sobreposta com opacidade: nada de `filter: blur` animado.
+- Acrescentado um botão de pausa (WCAG 2.2.2). No computador, os controles ficam sob o iPhone, e a base do aparelho alinha com a linha do "Baixe o App".
+- As cinco telas receberam a mesma barra de status limpa (9:41, sem a bateria de quem fez a captura). O conteúdo das telas não mudou.
+
+## A-16 Portfólio
+- Entre 1024 e 1099 px, "Baixe o App" perde o ícone; abaixo de 1360 px, "Suporte" perde o ícone. Os sete itens continuam visíveis.
+- Engasgo: o trilho redesenhava 45 cartões a cada passo e as fotos eram decodificadas já em movimento. Agora é um transform aplicado direto, com as fotos prontas antes.
+- Bolinhas no lugar da barra; o botão de pausa ficou ao lado do título.
+
+## A-17, A-18, A-19
+- Foto do "Por que a Eletrix" em 16:10 só abaixo de 1024 px.
+- Estadão: em vez de pintar o quadro, o nome e o título passaram para o lugar dele e o fio do cabeçalho foi refeito.
+- Sobre: abre com a garagem das cinco estações e os números apoiados na foto; três princípios com foto e três em lista; a frase da prova em faixa azul com "Ver parceiros"; dados da empresa. Não existe linha do tempo no material, então nenhuma foi criada.
+
+## A-20 Fundos 💡
+Capturas dos quatro caminhos aplicados em "Qual é o seu caso?": `qa/rodada-4/fundos-*.jpg`.
+
+1. **Branco e marinho:** seção branca, cartões brancos com borda. Limpo, mas é o "todo branco" já rejeitado.
+2. **Luz e profundidade:** cinza neutro com luz suave e cartões claros com sombra. Melhor que o azul, ainda parado.
+3. **Cartões escuros sobre claro (escolhido):** fundo neutro quase branco e cartões marinho com as fotos claras no topo. É o contraste que dá vida, e as fotos de parede branca saltam.
+4. **Foto de fundo:** garagem escurecida atrás dos cartões. Compete com as três fotos dos cartões.
+
+Sistema aplicado na home: `light` (branco), `paper` (neutro com luz de cima, sem azul), `ink` e `dark` (marinho), `brand` (azul pleno só na troca de operador). Sequência: hero escuro · parceiros branco · perfis neutro · Hub marinho · app branco · vaga neutro · síndicos marinho · IT-41 neutro · estações escuro · por quê branco · troca azul · depoimentos marinho · imprensa branco · dúvidas neutro · contato escuro. As páginas internas herdam os mesmos tons, sem azul-claro.
+
+## Parte M
+- Sem GSAP nem Motion (motivo em `MOTION-SYSTEM.md`).
+- Transições entre seções por emendas coloridas foram descartadas: o ritmo de tons já separa, e um degradê entre claro e escuro cria uma faixa cinza sem função.
+
+## M-6 Desempenho (ajustes depois de medir)
+- Primeira medição: celular 91 (antes 95), LCP 2,97 s (2,74), CLS 0,018, acessibilidade 97.
+- Corrigido: balão fora da caixa do botão (não desloca nada); título sem divisão em palavras e movido só com `translate`; efeitos fora da primeira tela preparados com o navegador livre; transições que disparavam no carregamento desligadas; profundidade do hero só de 768 px para cima; carrossel de prédios montado ao se aproximar; bolinhas dos prédios no celular viraram indicador (alvos pequenos demais).
+- A troca de página saiu do `template.tsx` para o componente de movimento.
+- `experimental.cssChunking: false`: a folha global passou do limite do agrupador do Next e as fontes saíam em um segundo arquivo que bloqueava a pintura.
+- Faixa de logos com `overflow: clip`: o navegador deixa de pedir os logos fora da tela.
+- Resultado final no relatório. Para ganhar o resto, o caminho seria dividir a home (carregar o carrossel do app e o menu do celular só quando necessários), com mais complexidade.
