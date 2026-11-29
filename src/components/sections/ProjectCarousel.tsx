@@ -52,7 +52,8 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
     const gap = parseFloat(getComputedStyle(el).columnGap || '0');
     const width = box.clientWidth;
     const edge = window.innerWidth < 768 ? 20 : 32;
-    metrics.current = { step: card.offsetWidth + gap, lead: Math.max(edge, (width - 1240) / 2 + 32) };
+    // largura com casas decimais: o arredondamento se acumularia a cada posição
+    metrics.current = { step: card.getBoundingClientRect().width + gap, lead: Math.max(edge, (width - 1240) / 2 + 32) };
   }, []);
 
   useEffect(() => setLooped(true), []);

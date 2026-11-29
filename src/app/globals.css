@@ -106,7 +106,7 @@
 
 /* Âncoras da home: o topo da seção encosta no pé do cabeçalho, sem título escondido */
 .anchor { scroll-margin-top: -16px; }
-.anchor-inner { scroll-margin-top: 12px; }
+.anchor-inner { scroll-margin-top: 0; }
 
 /* ---------- Botões: respondem ao toque com mola ---------- */
 .btn { transition: background-color var(--dur-micro) ease, color var(--dur-micro) ease, border-color var(--dur-micro) ease, box-shadow var(--dur-ui) ease, transform 420ms var(--ease-spring), translate 420ms var(--ease-spring); }
@@ -158,6 +158,8 @@ img.img-in { transition: opacity 450ms ease; }
   box-shadow: -24px 0 60px -12px rgba(0, 0, 0, 0.55), 48px 0 0 #050b14;
   transform: translate3d(100%, 0, 0); transition: transform var(--dur-ui) cubic-bezier(0.4, 0, 0.7, 0.2);
 }
+/* o gesto horizontal é da gaveta (para fechar arrastando); a rolagem vertical continua do navegador */
+.drawer-panel nav { touch-action: pan-y; }
 @media (min-width: 640px) { .drawer-panel { width: min(85%, 27rem); } }
 .drawer[data-open='true'] .drawer-panel { transform: translate3d(0, 0, 0); transition: transform 520ms var(--ease-spring); }
 @keyframes drawer-sub { from { opacity: 0; translate: 0 -6px; } }
@@ -261,11 +263,11 @@ section[tabindex='-1']:focus { outline: none; }
 @media (min-width: 1024px) {
   .app-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; align-items: end; }
   /* a base do iPhone alinha com o "Baixe o App"; só o topo avança sobre a seção do Hub */
-  .app-stage { --w: 250px; --side: 46%; grid-column: 2; grid-row: 1; margin-top: -5rem; }
+  .app-stage { --w: 268px; --side: 43%; grid-column: 2; grid-row: 1; margin-top: -5rem; }
   .app-controls { grid-column: 2; grid-row: 2; }
-  .app-text { grid-column: 1; grid-row: 1; margin-top: 0; padding-top: 4rem; }
+  .app-text { grid-column: 1; grid-row: 1; margin-top: 0; padding-top: 1.5rem; }
 }
-@media (min-width: 1280px) { .app-stage { --w: 290px; } }
+@media (min-width: 1280px) { .app-stage { --w: 290px; --side: 46%; } .app-text { padding-top: 4rem; } }
 
 /* ---------- Linha do processo do síndico ---------- */
 .journey-line { background: rgba(255, 255, 255, 0.13); border-radius: 2px; }
