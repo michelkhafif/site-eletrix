@@ -7,7 +7,7 @@ import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat';
 import { MotionProvider } from '@/components/ui/MotionProvider';
 import { Analytics } from '@/components/layout/Analytics';
 import { BackToTop } from '@/components/layout/BackToTop';
-import { CookieConsent } from '@/components/consent/CookieConsent';
+import { ConsentGate } from '@/components/consent/ConsentGate';
 import { SupportDialog } from '@/components/support/SupportDialog';
 import { SITE_URL, site, withBase } from '@/config/site';
 import { ogDefault } from '@/lib/seo';
@@ -55,7 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SupportDialog />
         <MotionProvider />
         <Analytics />
-        <CookieConsent />
+        <ConsentGate />
       </body>
     </html>
   );

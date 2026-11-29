@@ -3,7 +3,31 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
 import { site } from '@/config/site';
-import { onOpenPreferences, readConsent, saveConsent, type Choice } from '@/lib/consent';
+import { readConsent, saveConsent, type Choice } from '@/lib/consent';
+
+// as regras moram aqui: só entram na página junto com o aviso
+const style = `
+.consent-bar {
+  position: fixed; z-index: 45; left: max(0.75rem, env(safe-area-inset-left)); right: max(0.75rem, env(safe-area-inset-right)); bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  padding: 0.9rem; border-radius: 1.25rem; background: #0a1220; border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 24px 50px -18px rgba(2, 6, 12, 0.7);
+  animation: consent-in 520ms var(--ease-spring) backwards;
+}
+@keyframes consent-in { from { opacity: 0; transform: translateY(24px); } }
+@media (min-width: 640px) { .consent-bar { right: auto; max-width: 33rem; padding: 1.1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); left: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .consent-bar { animation: none; } }
+/* no celular, o botão do WhatsApp sobe para cima do aviso; o balão volta quando o aviso fechar */
+.wa-float { transition: translate 460ms var(--ease-spring); }
+@media (max-width: 767px) {
+  /* menor enquanto o aviso está aberto, para cobrir o mínimo do que está acima */
+  .wa-float[data-raised] { translate: 0 calc((var(--consent-h, 150px) - 0.5rem) * -1); scale: 0.82; transform-origin: 100% 100%; }
+  .wa-float[data-raised] .wa-bubble { visibility: hidden; }
+}
+/* chave liga/desliga do painel de preferências */
+.switch { appearance: none; position: relative; width: 3rem; height: 1.75rem; flex-shrink: 0; border-radius: 999px; background: #64748b; cursor: pointer; transition: background-color 200ms ease; }
+.switch::after { content: ''; position: absolute; left: 0.1875rem; top: 0.1875rem; width: 1.375rem; height: 1.375rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(5, 11, 20, 0.4); transition: transform 320ms var(--ease-spring); }
+.switch:checked { background: #066a9b; }
+.switch:checked::after { transform: translateX(1.25rem); }
+`;
 
 /** As três ações têm o mesmo tamanho e o mesmo estilo: recusar é tão fácil quanto aceitar. */
 const action = 'inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full border text-[0.82rem] font-semibold transition-colors duration-150 active:scale-[0.97] sm:text-sm';
@@ -18,20 +42,16 @@ const categories: { id: keyof Choice; title: string; text: string; active: boole
   { id: 'marketing', title: 'Marketing', text: 'Meta Pixel: mede o resultado dos anúncios no Instagram e no Facebook.', active: Boolean(site.analytics.metaPixelId) },
 ];
 
-/** Aviso de cookies na primeira visita e painel de preferências (também aberto pelo rodapé). */
-export function CookieConsent() {
+/** Aviso de cookies na primeira visita e painel de preferências (`open` muda quando o rodapé o pede). */
+export function CookieConsent({ open = 0 }: { open?: number }) {
   const [banner, setBanner] = useState(false);
   const [choice, setChoice] = useState<Choice>(none);
   const bar = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
-  // aparece um instante depois de a página estar desenhada, sem disputar com a primeira pintura
-  useEffect(() => {
-    if (readConsent()) return;
-    const timer = setTimeout(() => setBanner(!readConsent()), 900);
-    return () => clearTimeout(timer);
-  }, []);
+  // a porta (ConsentGate) já esperou a página: aqui só se confere se falta a resposta
+  useEffect(() => setBanner(!readConsent()), []);
 
   // enquanto o aviso está na tela: o botão do WhatsApp sobe a altura dele, o "voltar ao topo" some e o fim da
   // página ganha o mesmo espaço. Só os três elementos mudam: a página inteira não é recalculada.
@@ -66,7 +86,7 @@ export function CookieConsent() {
     document.documentElement.style.overflow = 'hidden';
     d.showModal();
   }, []);
-  useEffect(() => onOpenPreferences(openPanel), [openPanel]);
+  useEffect(() => { if (open) openPanel(); }, [open, openPanel]);
 
   const decide = (c: Choice) => {
     saveConsent(c);
@@ -81,6 +101,7 @@ export function CookieConsent() {
 
   return (
     <>
+      <style>{style}</style>
       {banner && (
         <div ref={bar} role="region" aria-label="Aviso de cookies" className="consent-bar">
           <p className="text-[0.84rem] leading-snug text-white/90 sm:text-[0.9rem]">
