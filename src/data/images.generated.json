@@ -8,7 +8,8 @@
    1280,
    1920
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#a8b8d8"
  },
  "aqwa-noite": {
   "w": 1110,
@@ -18,7 +19,8 @@
    800,
    1110
   ],
-  "fallback": 1110
+  "fallback": 1110,
+  "color": "#3868a8"
  },
  "thera-praca": {
   "w": 1920,
@@ -29,7 +31,8 @@
    1280,
    1920
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#c8c8c8"
  },
  "thera-entrada": {
   "w": 1280,
@@ -39,7 +42,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#d8d8c8"
  },
  "river-one-fim-de-tarde": {
   "w": 1920,
@@ -50,7 +54,8 @@
    1280,
    1920
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#080808"
  },
  "river-one-fachada": {
   "w": 1280,
@@ -60,7 +65,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#080808"
  },
  "pinheiros-one-aerea": {
   "w": 1622,
@@ -71,7 +77,8 @@
    1280,
    1622
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#a8c8e8"
  },
  "pinheiros-one-fachada": {
   "w": 1280,
@@ -81,7 +88,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#88a8c8"
  },
  "arquipeo-aerea": {
   "w": 1280,
@@ -91,7 +99,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#d8d8e8"
  },
  "arquipeo-jardim": {
   "w": 1280,
@@ -101,7 +110,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#585858"
  },
  "faria-lima-financial-center": {
   "w": 1280,
@@ -111,7 +121,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#98a8c8"
  },
  "totvs-seneca": {
   "w": 1280,
@@ -121,7 +132,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#080808"
  },
  "biosquare": {
   "w": 1280,
@@ -131,7 +143,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#6878a8"
  },
  "jk-360": {
   "w": 993,
@@ -141,7 +154,8 @@
    800,
    993
   ],
-  "fallback": 993
+  "fallback": 993,
+  "color": "#f8f8f8"
  },
  "botafogo-trade-center": {
   "w": 1280,
@@ -151,7 +165,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#184878"
  },
  "eco-sapucai": {
   "w": 1280,
@@ -161,7 +176,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#4878b8"
  },
  "bresco-viracopos": {
   "w": 1280,
@@ -171,7 +187,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#686828"
  },
  "maringa-park": {
   "w": 1280,
@@ -181,16 +198,8 @@
    800,
    1280
   ],
-  "fallback": 1280
- },
- "app-tela": {
-  "w": 589,
-  "h": 1280,
-  "widths": [
-   480,
-   589
-  ],
-  "fallback": 589
+  "fallback": 1280,
+  "color": "#080808"
  },
  "totem-orelhao": {
   "w": 960,
@@ -201,7 +210,8 @@
    800,
    960
   ],
-  "fallback": 960
+  "fallback": 960,
+  "color": "#383838"
  },
  "case-1": {
   "w": 1197,
@@ -211,7 +221,8 @@
    800,
    1197
   ],
-  "fallback": 1197
+  "fallback": 1197,
+  "color": "#686868"
  },
  "case-2": {
   "w": 1280,
@@ -221,7 +232,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#987868"
  },
  "case-3": {
   "w": 973,
@@ -231,7 +243,8 @@
    800,
    973
   ],
-  "fallback": 973
+  "fallback": 973,
+  "color": "#d8c8b8"
  },
  "case-4": {
   "w": 960,
@@ -241,7 +254,8 @@
    800,
    960
   ],
-  "fallback": 960
+  "fallback": 960,
+  "color": "#c8b8a8"
  },
  "case-5": {
   "w": 960,
@@ -251,7 +265,8 @@
    800,
    960
   ],
-  "fallback": 960
+  "fallback": 960,
+  "color": "#484838"
  },
  "case-6": {
   "w": 960,
@@ -261,7 +276,8 @@
    800,
    960
   ],
-  "fallback": 960
+  "fallback": 960,
+  "color": "#a8a8a8"
  },
  "case-7": {
   "w": 960,
@@ -271,7 +287,8 @@
    800,
    960
   ],
-  "fallback": 960
+  "fallback": 960,
+  "color": "#c8c8c8"
  },
  "case-8": {
   "w": 960,
@@ -281,7 +298,8 @@
    800,
    960
   ],
-  "fallback": 960
+  "fallback": 960,
+  "color": "#989888"
  },
  "hub-garagem": {
   "w": 1280,
@@ -291,7 +309,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#183828"
  },
  "hub-recarga": {
   "w": 1280,
@@ -301,7 +320,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#f8f8f8"
  },
  "estadao-orelhao": {
   "w": 1021,
@@ -311,7 +331,8 @@
    800,
    1021
   ],
-  "fallback": 1021
+  "fallback": 1021,
+  "color": "#f8f8f8"
  },
  "estadao-predios": {
   "w": 883,
@@ -321,7 +342,8 @@
    800,
    883
   ],
-  "fallback": 883
+  "fallback": 883,
+  "color": "#f8f8f8"
  },
  "predio-plaza-centenario": {
   "w": 1200,
@@ -331,7 +353,8 @@
    800,
    1200
   ],
-  "fallback": 1200
+  "fallback": 1200,
+  "color": "#5888c8"
  },
  "predio-quantum": {
   "w": 1024,
@@ -341,7 +364,8 @@
    800,
    1024
   ],
-  "fallback": 1024
+  "fallback": 1024,
+  "color": "#080808"
  },
  "predio-b500": {
   "w": 683,
@@ -350,7 +374,8 @@
    480,
    683
   ],
-  "fallback": 683
+  "fallback": 683,
+  "color": "#080808"
  },
  "predio-cea": {
   "w": 1024,
@@ -360,7 +385,8 @@
    800,
    1024
   ],
-  "fallback": 1024
+  "fallback": 1024,
+  "color": "#787878"
  },
  "predio-aqwa": {
   "w": 1280,
@@ -370,7 +396,8 @@
    800,
    1280
   ],
-  "fallback": 1280
+  "fallback": 1280,
+  "color": "#88b8e8"
  },
  "predio-cbop": {
   "w": 680,
@@ -379,7 +406,8 @@
    480,
    680
   ],
-  "fallback": 680
+  "fallback": 680,
+  "color": "#e8e8e8"
  },
  "predio-pinheiros-corporate": {
   "w": 1060,
@@ -389,7 +417,8 @@
    800,
    1060
   ],
-  "fallback": 1060
+  "fallback": 1060,
+  "color": "#e8e8e8"
  },
  "predio-jk-square": {
   "w": 924,
@@ -399,7 +428,8 @@
    800,
    924
   ],
-  "fallback": 924
+  "fallback": 924,
+  "color": "#282828"
  },
  "predio-river-one": {
   "w": 800,
@@ -408,7 +438,8 @@
    480,
    800
   ],
-  "fallback": 800
+  "fallback": 800,
+  "color": "#c8d8e8"
  },
  "predio-spazio-faria-lima": {
   "w": 820,
@@ -418,7 +449,8 @@
    800,
    820
   ],
-  "fallback": 820
+  "fallback": 820,
+  "color": "#f8f8f8"
  },
  "predio-bfl1355": {
   "w": 415,
@@ -426,16 +458,134 @@
   "widths": [
    415
   ],
-  "fallback": 415
+  "fallback": 415,
+  "color": "#4888c8"
  },
- "caso-morador": {
-  "w": 640,
-  "h": 480,
+ "predio-thera": {
+  "w": 1280,
+  "h": 1280,
   "widths": [
    480,
-   640
+   800,
+   1280
   ],
-  "fallback": 640
+  "fallback": 1280,
+  "color": "#6888c8"
+ },
+ "vaga": {
+  "w": 1099,
+  "h": 1374,
+  "widths": [
+   480,
+   800,
+   1099
+  ],
+  "fallback": 1099,
+  "color": "#e8e8e8"
+ },
+ "it41-carregador": {
+  "w": 1024,
+  "h": 1366,
+  "widths": [
+   480,
+   800,
+   1024
+  ],
+  "fallback": 1024,
+  "color": "#e8e8e8"
+ },
+ "it41-quadro": {
+  "w": 720,
+  "h": 960,
+  "widths": [
+   480,
+   720
+  ],
+  "fallback": 720,
+  "color": "#989888"
+ },
+ "it41-pavimento": {
+  "w": 960,
+  "h": 1280,
+  "widths": [
+   480,
+   800,
+   960
+  ],
+  "fallback": 960,
+  "color": "#a8a8a8"
+ },
+ "it41-individual": {
+  "w": 1086,
+  "h": 1448,
+  "widths": [
+   480,
+   800,
+   1086
+  ],
+  "fallback": 1086,
+  "color": "#d8d8d8"
+ },
+ "app-mapa": {
+  "w": 589,
+  "h": 1280,
+  "widths": [
+   480,
+   589
+  ],
+  "fallback": 589,
+  "color": "#f8f8f8"
+ },
+ "app-recarga": {
+  "w": 589,
+  "h": 1280,
+  "widths": [
+   480,
+   589
+  ],
+  "fallback": 589,
+  "color": "#0898d8"
+ },
+ "app-estacoes": {
+  "w": 589,
+  "h": 1280,
+  "widths": [
+   480,
+   589
+  ],
+  "fallback": 589,
+  "color": "#f8f8f8"
+ },
+ "app-carteira": {
+  "w": 589,
+  "h": 1280,
+  "widths": [
+   480,
+   589
+  ],
+  "fallback": 589,
+  "color": "#f8f8f8"
+ },
+ "app-perfil": {
+  "w": 589,
+  "h": 1280,
+  "widths": [
+   480,
+   589
+  ],
+  "fallback": 589,
+  "color": "#f8f8f8"
+ },
+ "caso-morador": {
+  "w": 1260,
+  "h": 945,
+  "widths": [
+   480,
+   800,
+   1260
+  ],
+  "fallback": 1260,
+  "color": "#d8d8d8"
  },
  "caso-sindico": {
   "w": 1176,
@@ -445,7 +595,8 @@
    800,
    1176
   ],
-  "fallback": 1176
+  "fallback": 1176,
+  "color": "#b8b8b8"
  },
  "caso-negocio": {
   "w": 1022,
@@ -455,6 +606,7 @@
    800,
    1022
   ],
-  "fallback": 1022
+  "fallback": 1022,
+  "color": "#284838"
  }
 }

@@ -23,6 +23,7 @@ const P = '01_Fotos_Predios/';
 const E = '02_Fotos_Eletrix/';
 const R3 = 'rodada-3/';
 const C = R3 + '01_Fotos_Predios_Carrossel/';
+const R4 = 'rodada-4/';
 const images = {
   'aqwa-por-do-sol': P + '01_Aqwa-Corporate_RJ_por-do-sol.jpg',
   'aqwa-noite': P + '02_Aqwa-Corporate_RJ_noite.jpg',
@@ -42,8 +43,6 @@ const images = {
   'eco-sapucai': P + '20_ECO-Sapucai_RJ_render.jpg',
   'bresco-viracopos': P + '21_Bresco-Viracopos_Campinas.jpg',
   'maringa-park': P + '22_Shopping-Maringa-Park_PR.jpg',
-  // captura real do app, com uma barra de status limpa (sem horário e carga do aparelho de quem tirou a foto)
-  'app-tela': { file: E + 'eletrix_app.jpg', statusBar: true },
   'totem-orelhao': E + 'eletrix_carregador_totem_orelhao.jpg',
   'case-1': E + 'eletrix_case_1.jpg',
   'case-2': E + 'eletrix_case_2.jpg',
@@ -56,7 +55,8 @@ const images = {
   'hub-garagem': E + 'eletrix_hub_garagem.jpg',
   'hub-recarga': E + 'eletrix_hub_recarga.jpg',
   'estadao-orelhao': E + 'imprensa_estadao_1.jpg',
-  'estadao-predios': E + 'imprensa_estadao_2_sem-rosto.jpg',
+  // coluna do Estadão sem o retrato: o bloco do nome e do título ocupa o lugar dele
+  'estadao-predios': { file: E + 'imprensa_estadao_2_sem-rosto.jpg', removePortrait: true },
   // carrossel "Onde a Eletrix opera" (fotos de nov/2026)
   'predio-plaza-centenario': C + '01_Plaza-Centenario_SP.jpg',
   'predio-quantum': C + '02_Quantum_SP_render-noite.jpg',
@@ -70,8 +70,21 @@ const images = {
   'predio-river-one': C + '09_River-One_SP.jpg',
   'predio-spazio-faria-lima': C + '10_Spazio-Faria-Lima_SP.jpg',
   'predio-bfl1355': C + '11_BFL1355_SP.jpg',
+  'predio-thera': { file: R4 + '13_thera-corporate_foto-nova.png', crop: { left: 66, top: 0, width: 1417, height: 1417 } },
+  // vaga privativa e adequação à IT-41 (fotos de nov/2026)
+  vaga: { file: R4 + '02_vaga-privativa_carregador-preto-com-placas.png', crop: { left: 23, top: 0, width: 1099, height: 1374 } },
+  'it41-carregador': { file: R4 + '03_it41_1-carregador-adequado.png', crop: { left: 40, top: 0, width: 1024, height: 1366 } },
+  'it41-quadro': { file: R4 + '04_it41_2-quadro-de-alimentacao-sinalizado.png', crop: { left: 0, top: 200, width: 720, height: 960 } },
+  'it41-pavimento': R4 + '05_it41_3-botao-emergencia-pavimento.png',
+  'it41-individual': R4 + '06_it41_4-botao-emergencia-individual.png',
+  // telas do app: a mesma barra de status limpa em todas; "soft" gera a versão desfocada dos celulares de trás
+  'app-mapa': { file: R4 + '08_app_1-mapa_PRINCIPAL.png', statusBar: true, soft: true },
+  'app-recarga': { file: R4 + '09_app_2-acompanhamento-da-recarga.png', statusBar: true, soft: true },
+  'app-estacoes': { file: R4 + '10_app_3-lista-de-estacoes.png', statusBar: true, soft: true },
+  'app-carteira': { file: R4 + '11_app_4-carteira.png', statusBar: true, soft: true },
+  'app-perfil': { file: R4 + '12_app_5-perfil.png', statusBar: true, soft: true },
   // "Qual é o seu caso?": três fotos reais, mesmo formato 4:3, enquadradas no carregador
-  'caso-morador': { file: R3 + '02_Fotos_Qual-o-seu-caso/morador_carregador-azul-marinho_vertical.jpg', crop: { left: 0, top: 326, width: 640, height: 480 }, tone: { brightness: 1.05, saturation: 1.04 } },
+  'caso-morador': { file: R4 + '07_qual-o-seu-caso_morador.png', crop: { left: 188, top: 60, width: 1260, height: 945 } },
   'caso-sindico': { file: R3 + '02_Fotos_Qual-o-seu-caso/sindico-gestor_carregador-azul-com-placas_horizontal.jpg', crop: { left: 40, top: 40, width: 1176, height: 882 }, tone: { brightness: 1.04, saturation: 1.04 } },
   'caso-negocio': { file: E + 'eletrix_hub_garagem.jpg', crop: { left: 55, top: 0, width: 1022, height: 767 }, tone: { brightness: 1.14, saturation: 1.02 } },
 };
@@ -82,8 +95,9 @@ const manifest = {};
 
 async function processImage(name, entry) {
   // a entrada é um caminho ou { file, crop, tone }: recorte e ajuste de luz aplicados antes de redimensionar
-  const { file: rel, crop, tone, statusBar } = typeof entry === 'string' ? { file: entry } : entry;
+  const { file: rel, crop, tone, statusBar, soft, removePortrait } = typeof entry === 'string' ? { file: entry } : entry;
   let file = path.join(SRC, rel);
+  if (removePortrait) file = await withoutPortrait(file);
   if (crop || tone || statusBar) {
     let img = sharp(file).rotate();
     if (crop) img = img.extract(crop);
@@ -91,6 +105,10 @@ async function processImage(name, entry) {
     if (statusBar) img = img.composite([{ input: await cleanStatusBar(file), top: 0, left: 0 }]);
     file = await img.png().toBuffer();
   }
+  // cor predominante: aparece no lugar da foto enquanto ela carrega
+  const { dominant } = await sharp(file).stats();
+  const color = '#' + [dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, '0')).join('');
+  if (soft) await sharp(file).resize({ width: 96 }).blur(0.7).webp({ quality: 60 }).toFile(path.join(OUT_IMG, `${name}-suave.webp`));
   const meta = await sharp(file).metadata();
   const aspect = meta.height / meta.width;
   // a foto do hero ganha uma largura intermediária para o celular
@@ -107,7 +125,7 @@ async function processImage(name, entry) {
   // JPG só como fallback, em uma largura (a maior até 1280)
   const fb = ws.filter((w) => w <= 1280).pop();
   await sharp(file).rotate().resize({ width: fb, withoutEnlargement: true }).jpeg({ quality: 74, progressive: true, mozjpeg: true }).toFile(path.join(OUT_IMG, `${name}-${fb}.jpg`));
-  manifest[name] = { w: maxW, h: Math.round(maxW * aspect), widths: ws, fallback: fb };
+  manifest[name] = { w: maxW, h: Math.round(maxW * aspect), widths: ws, fallback: fb, color };
   console.log('img', name, ws.join(','));
 }
 
@@ -265,19 +283,39 @@ async function processBrand() {
   }
 }
 
+/**
+ * Coluna do Estadão sem o retrato: o nome e o título passam para o lugar do quadro, o resto da área
+ * vira papel e o fio azul do cabeçalho é refeito com um trecho do próprio fio.
+ * Medidas na imagem original (883 x 663).
+ */
+async function withoutPortrait(file) {
+  const meta = await sharp(file).metadata();
+  if (meta.width !== 883) throw new Error('A matéria do Estadão mudou de tamanho: confira as medidas do recorte do retrato.');
+  const piece = (left, top, width, height) => sharp(file).extract({ left, top, width, height }).png().toBuffer();
+  const title = await piece(280, 70, 560, 78);
+  return sharp(file).composite([
+    { input: await sharp({ create: { width: 652, height: 112, channels: 3, background: '#ffffff' } }).png().toBuffer(), left: 196, top: 42 },
+    { input: await piece(60, 56, 120, 14), left: 194, top: 56 },
+    { input: await piece(300, 56, 534, 14), left: 314, top: 56 },
+    { input: title, left: 206, top: 70 },
+  ]).png().toBuffer();
+}
+
 /** Barra de status neutra por cima da original: 9:41, sinal, Wi-Fi e bateria sem porcentagem. */
 async function cleanStatusBar(file) {
   const { width } = await sharp(file).metadata();
   const { data } = await sharp(file).extract({ left: 4, top: 4, width: 1, height: 1 }).raw().toBuffer({ resolveWithObject: true });
   const bg = `rgb(${data[0]},${data[1]},${data[2]})`;
+  // sobre as telas azuis, os ícones ficam brancos
+  const ink = 0.2126 * data[0] + 0.7152 * data[1] + 0.0722 * data[2] > 160 ? '#000' : '#fff';
   const k = width / 590;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round(74 * k)}" viewBox="0 0 590 74">
     <rect width="590" height="74" fill="${bg}"/>
-    <text x="70" y="52" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#000">9:41</text>
-    <g fill="#000">
+    <text x="70" y="52" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="${ink}">9:41</text>
+    <g fill="${ink}">
       <rect x="418" y="43" width="5" height="9" rx="1.5"/><rect x="427" y="39" width="5" height="13" rx="1.5"/><rect x="436" y="35" width="5" height="17" rx="1.5"/><rect x="445" y="31" width="5" height="21" rx="1.5"/>
       <path d="M472 51.5l-6.5-7.2a9.6 9.6 0 0 1 13 0z"/><path d="M459 37a19 19 0 0 1 26 0l-3.4 3.6a14 14 0 0 0-19.2 0z"/>
-      <rect x="497" y="33" width="34" height="18" rx="5" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/><rect x="500" y="36" width="28" height="12" rx="3"/><path d="M533 38.5c2 .6 3 2 3 3.500s-1 2.900-3 3.500z" fill-opacity=".45"/>
+      <rect x="497" y="33" width="34" height="18" rx="5" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="2"/><rect x="500" y="36" width="28" height="12" rx="3"/><path d="M533 38.5c2 .6 3 2 3 3.500s-1 2.900-3 3.500z" fill-opacity=".45"/>
     </g>
   </svg>`);
 }
@@ -288,12 +326,49 @@ async function processAmbient() {
   console.log('img hero-ambiente');
 }
 
-// uso: node scripts/optimize-images.mjs [img|logos|ambiente] [prefixo, para refazer só algumas imagens]
+/**
+ * Favicon e ícones a partir do ícone do app. Em 16 e 32 px o desenho original vira borrão,
+ * então esses dois usam uma versão redesenhada só com o símbolo.
+ */
+async function processIcons() {
+  const original = await sharp(path.join(SRC, R4, '01_icone-app-eletrix_favicon-e-compartilhamento.png')).trim({ threshold: 10 }).toBuffer();
+  const clear = { r: 0, g: 0, b: 0, alpha: 0 };
+  const full = (n) => sharp(original).resize(n, n, { fit: 'contain', background: clear, kernel: 'lanczos3' }).png({ compressionLevel: 9 }).toBuffer();
+  const simple = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0a101c"/><path d="M44.5 17.5A18.5 18.5 0 1 0 44.5 46.5" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M3.5 32H15" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="34" cy="32" r="8.5" fill="none" stroke="#10b7ff" stroke-width="7"/><path d="M44 32h16.5" stroke="#10b7ff" stroke-width="6" stroke-linecap="round"/></svg>');
+  const small = (n) => sharp(simple, { density: 72 * (n / 64) * 4 }).resize(n, n).png({ compressionLevel: 9 }).toBuffer();
+  const pub = (f) => path.join(ROOT, 'public', f);
+
+  // favicon.ico com 16, 32 e 48 px (PNG dentro do contêiner ICO)
+  const entries = [[16, await small(16)], [32, await small(32)], [48, await full(48)]];
+  const head = Buffer.alloc(6 + 16 * entries.length);
+  head.writeUInt16LE(1, 2); head.writeUInt16LE(entries.length, 4);
+  let offset = head.length;
+  entries.forEach(([n, png], i) => {
+    const o = 6 + 16 * i;
+    head.writeUInt8(n, o); head.writeUInt8(n, o + 1); head.writeUInt16LE(1, o + 4); head.writeUInt16LE(32, o + 6);
+    head.writeUInt32LE(png.length, o + 8); head.writeUInt32LE(offset, o + 12);
+    offset += png.length;
+  });
+  fs.writeFileSync(pub('favicon.ico'), Buffer.concat([head, ...entries.map((e) => e[1])]));
+  fs.writeFileSync(pub('favicon-32.png'), entries[1][1]);
+  // o iOS aplica a própria máscara: o ícone vai sobre o mesmo tom escuro, sem transparência
+  await sharp({ create: { width: 180, height: 180, channels: 4, background: '#05070d' } }).composite([{ input: await full(180) }]).flatten({ background: '#05070d' }).png({ compressionLevel: 9 }).toFile(pub('apple-touch-icon.png'));
+  fs.writeFileSync(pub('icon-192.png'), await full(192));
+  fs.writeFileSync(pub('icon-512.png'), await full(512));
+  fs.writeFileSync(pub('brand/icone-app.png'), await full(360));
+  const icons = [192, 512].map((n) => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' }));
+  fs.writeFileSync(pub('site.webmanifest'), JSON.stringify({ name: 'Eletrix', short_name: 'Eletrix', lang: 'pt-BR', start_url: './', display: 'browser', background_color: '#050b14', theme_color: '#050b14', icons }, null, 2) + '\n');
+  fs.rmSync(pub('favicon.svg'), { force: true });
+  console.log('ícones');
+}
+
+// uso: node scripts/optimize-images.mjs [img|logos|ambiente|icones] [prefixo, para refazer só algumas imagens]
 const only = process.argv[2];
 const prefix = process.argv[3];
 if (prefix) Object.assign(manifest, JSON.parse(fs.readFileSync(path.join(DATA, 'images.generated.json'), 'utf8')));
 if (!only || only === 'img') for (const [n, f] of Object.entries(images)) if (!prefix || n.startsWith(prefix)) await processImage(n, f);
 if (!only || only === 'img' || only === 'ambiente') await processAmbient();
+if (!only || only === 'img' || only === 'icones') await processIcons();
 if (!only || only === 'logos') {
   for (const s of Object.keys(partnerLogos)) await processLogo(s);
   // apaga logos que saíram da lista
