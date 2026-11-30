@@ -174,6 +174,7 @@ await block('B-6 cenas ligadas à rolagem', async () => {
     const { ctx, page } = await open('/', { w, h });
     await page.mouse.move(3, 400); await sleep(page, 2600);
     for (const name of Object.keys(states)) {
+      if (!await page.$(sceneSelector(name))) continue; // os depoimentos não existem no site de produção
       const top = await topOf(page, sceneSelector(name));
       // antes: a cena fora da tela, logo abaixo; no começo: topo a 97%; depois: já bem acima
       await glide(page, Math.max(0, top - h * 1.3), 400); await sleep(page, 900);

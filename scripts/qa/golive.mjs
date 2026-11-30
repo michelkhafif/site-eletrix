@@ -48,7 +48,7 @@ const home = read('index.html');
 ok(/<meta name="google-site-verification" content="xzsxRKJ15S_7bBLOL5Z8_YSHq9EfEIyYwn9V8M2lQOE"/.test(home), 'verificação do Search Console mantida');
 ok(/"@type":"WebSite","name":"Eletrix","alternateName":\["Eletrix Hub","eletrix\.mobi"\]/.test(home), 'nome do site nos dados estruturados');
 ok(!/id="depoimentos"|Gerente predial/.test(home), 'depoimentos provisórios fora do site oficial');
-const unfinished = Object.keys(pages).filter((p) => /a ser indicad|lorem ipsum|\bTODO\b/i.test(read(path.join(p, 'index.html')).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '')));
+const unfinished = Object.keys(pages).filter((p) => { const text = read(path.join(p, 'index.html')).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, ''); return /a ser indicad|lorem ipsum/i.test(text) || /\bTODO\b|\bTBD\b/.test(text.replace(/<[^>]+>/g, ' ')) ; });
 ok(!unfinished.length, `nenhum texto por preencher ${unfinished.join(' ')}`);
 const total = all.length && Object.keys(pages).length;
 console.log(fails ? `${fails} falha(s)` : `produção ok (${total} páginas indexáveis)`);
