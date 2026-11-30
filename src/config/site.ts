@@ -73,9 +73,9 @@ export const site = {
 
   form: {
     // Serviço sem backend. Na primeira submissão o FormSubmit envia um e-mail de confirmação
-    // para admin@eletrix5.com.br; o dono precisa clicar para ativar (ver docs/PENDENCIAS.md).
-    endpoint: 'https://formsubmit.co/ajax/admin@eletrix5.com.br',
-    recipient: 'admin@eletrix5.com.br',
+    // para adm@eletrix5.com.br; o dono precisa clicar para ativar (ver docs/PENDENCIAS.md).
+    endpoint: 'https://formsubmit.co/ajax/adm@eletrix5.com.br',
+    recipient: 'adm@eletrix5.com.br',
   },
 
   /** Google: marca que prova ao Search Console que o domínio é da Eletrix. É a mesma que estava no site anterior:

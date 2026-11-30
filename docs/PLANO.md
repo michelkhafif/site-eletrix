@@ -112,7 +112,7 @@ Estados: hover, `focus-visible` (anel 2 px azul + offset), disabled, loading.
 - Imagens: `scripts/optimize-images.mjs` (sharp) → `public/images/` com AVIF/WebP/JPG em larguras múltiplas e `src/data/images.generated.json` com dimensões.
 - Estações: `scripts/build-stations.mjs` converte o CSV para `src/data/stations.json` (só "Sim", só campos públicos, flag para "Depois").
 - Mapa: MapLibre GL + OpenFreeMap, carregado sob demanda.
-- Formulários: FormSubmit (AJAX) → admin@eletrix5.com.br, endpoint em config.
+- Formulários: FormSubmit (AJAX) → adm@eletrix5.com.br, endpoint em config.
 - Deploy: `.github/workflows/deploy.yml` (Pages via Actions).
 - Analytics: GA4/Meta Pixel preparados em config, desligados por padrão; aviso de cookies só aparece quando houver IDs.
 

@@ -4,7 +4,7 @@ O site novo substituiu o anterior em **30/11/2026**. Hospedagem: GitHub Pages (r
 
 ## O que falta (para você)
 
-1. **Ativar o formulário (2 minutos, faça primeiro).** O serviço FormSubmit mandou um e-mail para **admin@eletrix5.com.br** com o link **Activate Form** (olhe também o spam). Clique nele. Depois, envie um teste em https://eletrix.mobi/contato/ e confira a chegada. Não há chave nem senha. Até a ativação, quem enviar vê um aviso com dois botões que levam os dados preenchidos ao WhatsApp comercial ou ao e-mail.
+1. **Ativar o formulário (2 minutos, faça primeiro).** O serviço FormSubmit mandou um e-mail para **adm@eletrix5.com.br** com o link **Activate Form** (olhe também o spam). Clique nele. Depois, envie um teste em https://eletrix.mobi/contato/ e confira a chegada. Não há chave nem senha. Até a ativação, quem enviar vê um aviso com dois botões que levam os dados preenchidos ao WhatsApp comercial ou ao e-mail.
 2. **Google Search Console:** em https://search.google.com/search-console, abra a propriedade `eletrix.mobi` (a marca de verificação do site anterior foi mantida; se a propriedade não existir, crie-a com o prefixo de URL `https://eletrix.mobi/`). Menu **Sitemaps** → envie `https://eletrix.mobi/sitemap.xml`. Em **Inspeção de URL**, peça a indexação de `/`, `/eletrix-hub/`, `/condominios/`, `/instalacao-carregador-residencial/` e `/adequacao-it-41/`.
 3. **Desligar o domínio no Lovable:** dentro do projeto antigo, remova `eletrix.mobi` e `www.eletrix.mobi` dos domínios.
 4. **Verificar o domínio no GitHub (recomendado):** seu perfil → Settings → Pages → *Add a domain* → `eletrix.mobi`; crie na Hostinger o TXT indicado (`_github-pages-challenge-michelkhafif`). Impede que outra conta use o domínio.

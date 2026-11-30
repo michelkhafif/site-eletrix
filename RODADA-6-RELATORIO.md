@@ -1,6 +1,6 @@
 # Rodada 6 (final): relatório
 
-**No ar em https://eletrix.mobi** (30/11/2026). Falta você clicar no link de ativação do formulário em admin@eletrix5.com.br.
+**No ar em https://eletrix.mobi** (30/11/2026). Falta você clicar no link de ativação do formulário em adm@eletrix5.com.br.
 
 ## Itens
 
@@ -65,7 +65,7 @@ iPhone e Android reais, Safari real (o WebKit do Playwright não é o Safari), l
 - Home, contato, serviços, artigo, Sobre, Parceiros, privacidade e 404, no celular e no computador: 21 verificações, 0 problemas.
 - Bateria da rodada 6 contra o site real: **232 verificações, 0 falhas**, sem erros de console ou rede (as comparações com o "antes" do C-8 só rodam localmente).
 - `robots.txt` liberado, `sitemap.xml` com 31 endereços, canônico no domínio, verificação do Search Console presente, endereços antigos redirecionando, nenhum script de medição.
-- **Formulário:** envio real feito uma vez, com dados marcados como teste. O FormSubmit respondeu que o formulário **precisa de ativação** e enviou o link para admin@eletrix5.com.br. O site mostrou as saídas por WhatsApp e e-mail com os dados preenchidos.
+- **Formulário:** envio real feito uma vez, com dados marcados como teste. O FormSubmit respondeu que o formulário **precisa de ativação**. Esse primeiro envio saiu com o endereço de destino errado; o destino correto é adm@eletrix5.com.br (corrigido em 30/11/2026, após o lançamento). O site mostrou as saídas por WhatsApp e e-mail com os dados preenchidos.
 
 ### Lighthouse no endereço real (neste computador)
 | | Desempenho | LCP | TBT | CLS | Acessibilidade / Boas práticas / SEO |
@@ -77,4 +77,4 @@ iPhone e Android reais, Safari real (o WebKit do Playwright não é o Safari), l
 **Celular ficou 2 pontos abaixo da meta de 88** (as dez medições foram de 83 a 89). O LCP está no nível da rodada 5; a nota depende do bloqueio de processamento, que neste computador oscila muito. A consulta ao PageSpeed Insights do Google foi recusada por limite de uso. Vale medir em https://pagespeed.web.dev.
 
 ## O que falta
-Ver `GO-LIVE.md` ("O que falta") e `REDESIGN-PENDENCIAS.md`. O primeiro: **clicar no link de ativação do formulário** na caixa admin@eletrix5.com.br.
+Ver `GO-LIVE.md` ("O que falta") e `REDESIGN-PENDENCIAS.md`. O primeiro: **clicar no link de ativação do formulário** na caixa adm@eletrix5.com.br.

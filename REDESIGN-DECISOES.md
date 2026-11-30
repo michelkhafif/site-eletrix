@@ -466,7 +466,7 @@ Com o processador 4× mais lento, a primeira versão gastava o dobro por quadro 
 
 ## Lançamento
 - **Depoimentos provisórios fora do eletrix.mobi.** São textos criados para desenhar a seção; no site oficial pareceriam depoimentos reais. Continuam no ambiente local de teste.
-- **Formulário:** mantido o FormSubmit (não depende de chave). Se o envio falhar, por exemplo antes da ativação, a pessoa envia os dados já preenchidos pelo WhatsApp comercial ou por e-mail para admin@eletrix5.com.br. O Resend foi descartado: exige uma chave e um servidor, que o site estático não tem.
+- **Formulário:** mantido o FormSubmit (não depende de chave). Se o envio falhar, por exemplo antes da ativação, a pessoa envia os dados já preenchidos pelo WhatsApp comercial ou por e-mail para adm@eletrix5.com.br. O Resend foi descartado: exige uma chave e um servidor, que o site estático não tem.
 - **Endereços do site antigo:** além dos quatro do mapa do site, o código do Lovable tinha `/carregadores-tarifados`, `/portfolio`, `/solucoes`, `/cases` e `/eletrix5`. Todos ganharam redirecionamento.
 - **Política de privacidade:** a frase "encarregado a ser indicado" deu lugar ao canal de atendimento, sem inventar um nome.
 - **Sem Google Analytics e sem Pixel,** como pedido; o aviso de cookies funciona e o fluxo de deploy já lê as variáveis `NEXT_PUBLIC_GA4_ID` e `NEXT_PUBLIC_META_PIXEL_ID`.

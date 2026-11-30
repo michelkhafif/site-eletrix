@@ -10,7 +10,7 @@
 8. **Estrutura de Guias em grupos.** A Parte 1 do prompt descreve "Home → /guias (5 grupos) → grupo → artigo". Hoje `/guias/` lista direto os 5 artigos. Confirmar se querem a camada de grupos (exige novas URLs).
 9. **LinkedIn.** URL oficial ainda em branco em `src/config/site.ts` (o ícone só aparece quando preenchido).
 10. **Redirecionamentos 301.** No domínio definitivo, as rotas antigas (`/empreendimentos/`, `/estacoes/`, `/estacao-de-recarga-veiculos-eletricos/`, `/carregador-veicular-predios-corporativos/`, `/eletroposto-tarifado/`) devem virar 301. No GitHub Pages só é possível o meta refresh.
-11. **Ativar o FormSubmit** (primeiro envio do formulário gera um e-mail de confirmação para admin@eletrix5.com.br).
+11. **Ativar o FormSubmit** (primeiro envio do formulário gera um e-mail de confirmação para adm@eletrix5.com.br).
 12. **Cidades.** A página de Campinas ainda descreve o caso de galpão logístico (Bresco Viracopos). Confirmar se mantém.
 13. **Domínio do teste.** `site.ts` aponta o ambiente de teste para `michelkhafif.github.io/site-eletrix`. O README já foi atualizado na rodada anterior; conferir se o repositório publicado é esse.
 
@@ -21,7 +21,7 @@
 ## Bloqueiam o lançamento
 1. **Depoimentos provisórios** (`placeholder: true` em `src/data/content.ts`). Trocar por reais ou desligar `showPlaceholderTestimonials`. As fotos ao lado são da operação e não identificam o local de nenhum depoimento: se os reais vierem com o nome do prédio, usar a foto dele.
 2. **Link do card "O orelhão que virou ponto de recarga".** Foi usado o endereço enviado (instrução de reserva do prompt), mas ele fala de **Fórmula E / recuperação de energia nas frenagens** e quase certamente não é a matéria do orelhão. O WebFetch não abre o domínio `mobilidade.estadao.com.br` e a busca na web não encontrou a matéria. Enviar o link certo. O link do card "prédios" também não pôde ser aberto para conferência (o endereço corresponde ao título).
-3. **FormSubmit** ainda precisa ser ativado (primeiro envio real para admin@eletrix5.com.br). Ver `GO-LIVE.md`.
+3. **FormSubmit** ainda precisa ser ativado (primeiro envio real para adm@eletrix5.com.br). Ver `GO-LIVE.md`.
 
 ## Números e mapa
 4. **Estados: o site diz +11, os dados têm 10** (SP, PR, RJ, SC, RS, BA, MS, MG, PA, GO). Falta o 11º (PE ou outro). Números do site mantidos como pedido.
@@ -95,7 +95,7 @@ As pendências das rodadas anteriores continuam (depoimentos provisórios, link 
 # Rodada 6 e lançamento (30/11/2026)
 
 ## Precisa de você
-1. **Ativar o formulário (2 minutos).** O envio usa o FormSubmit para **admin@eletrix5.com.br**. Abra essa caixa (olhe o spam), procure o e-mail do FormSubmit e clique no link de ativação. Não há chave nem senha a fornecer. Até a ativação, quem enviar recebe uma mensagem de erro com dois botões que levam **os dados já preenchidos** ao WhatsApp comercial ou ao e-mail.
+1. **Ativar o formulário (2 minutos).** O envio usa o FormSubmit para **adm@eletrix5.com.br**. Abra essa caixa (olhe o spam), procure o e-mail do FormSubmit e clique no link de ativação. Não há chave nem senha a fornecer. Até a ativação, quem enviar recebe uma mensagem de erro com dois botões que levam **os dados já preenchidos** ao WhatsApp comercial ou ao e-mail.
 2. **Depoimentos.** Os três textos são provisórios e **não aparecem no eletrix.mobi** (publicá-los como reais enganaria quem visita). Quando houver depoimentos reais: troque em `src/data/content.ts` e mude `showPlaceholderTestimonials` para `true` em `src/config/site.ts`.
 3. **Foto do Pinheiros Corporate em alta resolução.** A recebida tem só 300 × 240 px e fica macia no cartão central. Enviar com 1200 px ou mais.
 4. **C-9.** O arquivo `PROMPT-RODADA-6-FINAL.md` termina no C-8 e o texto do C-9 ("do Google") não chegou. Foi feito o que está em `REDESIGN-DECISOES.md` (C-9). Se era outra coisa, envie o texto.
