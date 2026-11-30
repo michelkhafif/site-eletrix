@@ -235,7 +235,7 @@ export function Header() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex xl:gap-2.5">
-            <a href={site.app.download} target="_blank" rel="noopener" data-magnetic
+            <a href={site.app.downloadDesktop} target="_blank" rel="noopener" data-magnetic
               className="flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-brand-400/60 bg-brand-500/15 px-3 text-[0.86rem] font-semibold text-white transition-colors duration-150 hover:border-brand-400 hover:bg-brand-500/30 xl:px-4 xl:text-sm">
               <Icon name="phoneApp" size={16} strokeWidth={1.9} className="text-brand-400" /> Baixe o App
             </a>

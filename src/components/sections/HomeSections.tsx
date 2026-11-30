@@ -178,7 +178,10 @@ export function AppSection() {
               ))}
             </ol>
             <div className="app-actions mt-8 flex flex-col items-start gap-4 lg:mt-6 lg:flex-row lg:flex-wrap lg:items-center lg:gap-3 xl:mt-8 xl:gap-5">
-              <Button href={site.app.download} size="lg" variant="dark" className="w-full sm:w-auto">
+              <Button href={site.app.download} size="lg" variant="dark" className="w-full sm:w-auto lg:!hidden">
+                <span className="inline-flex items-center gap-2"><Icon name="download" size={19} className="text-brand-400" /> Baixe o App</span>
+              </Button>
+              <Button href={site.app.downloadDesktop} size="lg" variant="dark" className="!hidden lg:!inline-flex">
                 <span className="inline-flex items-center gap-2"><Icon name="download" size={19} className="text-brand-400" /> Baixe o App</span>
               </Button>
               <StoreBadges />

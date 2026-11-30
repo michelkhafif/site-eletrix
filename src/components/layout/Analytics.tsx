@@ -98,7 +98,7 @@ export function Analytics() {
       const pagina = location.pathname;
       if (href.startsWith('https://wa.me/')) send({ name: 'clique_whatsapp', params: { canal: href.includes(site.contact.whatsappSupport) ? 'suporte' : 'comercial', pagina } });
       else if (href.startsWith('tel:')) send({ name: 'clique_telefone', params: { canal: href.includes(site.contact.support0800Tel) ? 'suporte' : 'comercial', pagina } });
-      else if (href === site.app.download || href === site.app.appStore || href === site.app.playStore) send({ name: 'clique_baixar_app', params: { loja: href === site.app.appStore ? 'app_store' : href === site.app.playStore ? 'google_play' : 'redirecionador', pagina } });
+      else if (href === site.app.download || href === site.app.downloadDesktop || href === site.app.appStore || href === site.app.playStore) send({ name: 'clique_baixar_app', params: { loja: href === site.app.appStore || href === site.app.downloadDesktop ? 'app_store' : href === site.app.playStore ? 'google_play' : 'redirecionador', pagina } });
     };
     document.addEventListener('click', click, true);
     window.addEventListener(eventName, custom);
