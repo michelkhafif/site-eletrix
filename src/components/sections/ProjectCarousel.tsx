@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { Icon } from '@/components/ui/Icon';
 import { CarouselControls, carouselButton } from './CarouselControls';
 import { useCarouselClock } from './useCarouselClock';
-import { depthAt, FLICK, mod, projectedStop, RADIUS, spring, STIFFNESS, transformOf } from './depth';
+import { depthAt, FLICK, mod, projectedStop, radiusFor, spring, STIFFNESS, transformOf } from './depth';
 
 type Slide = { name: string; place: string; photo: ReactNode };
 
@@ -17,7 +17,8 @@ const HOLD = 2500;
  *
  * - arraste (dedo ou mouse) e trackpad movem a posição junto com o gesto; ao soltar, uma mola criticamente
  *   amortecida continua com a velocidade do gesto e assenta no cartão mais próximo;
- * - só existem no HTML os cartões à vista e a folga (9), pintados direto no estilo, só com transform e opacity;
+ * - só existem no HTML os cartões à vista e a folga (7 no celular, 9 no computador; 5 até o carrossel chegar
+ *   perto), pintados direto no estilo, só com transform e opacity;
  * - avança sozinho a cada 3 segundos; pausa durante o gesto e alguns segundos depois, fora da tela, com a aba
  *   escondida, com o foco do teclado ou pelo botão;
  * - com movimento reduzido: não anda sozinho, não tem inércia e a troca é direta.
@@ -30,6 +31,8 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
   const [held, setHeld] = useState(false);
   const [announce, setAnnounce] = useState('');
   const [near, setNear] = useState(false);
+  /** cartões de cada lado do central: o mínimo até o carrossel se aproximar, depois o que a tela mostra */
+  const [radius, setRadius] = useState(radiusFor(0));
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -114,16 +117,16 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
     go(from + delta);
   };
 
-  // mede o cartão (e de novo quando a janela muda); os cartões novos são pintados antes de aparecer
-  useLayoutEffect(() => {
+  // os cartões novos são pintados antes de aparecer (no carregamento não há o que fazer: o HTML já sai no lugar)
+  useLayoutEffect(() => { if (size.current) paint(); }, [base, radius, paint]);
+  // mede o cartão só quando o carrossel se aproxima (e de novo quando a janela muda): nada disso pesa na abertura
+  useEffect(() => {
     const el = track.current;
-    if (!el) return;
-    const measure = () => { size.current = el.offsetHeight; paint(); };
-    const ro = new ResizeObserver(measure);
+    if (!near || !el) return;
+    const ro = new ResizeObserver(() => { size.current = el.offsetHeight; setRadius(radiusFor(window.innerWidth)); paint(); });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [paint]);
-  useLayoutEffect(() => { paint(); }, [base, paint]);
+  }, [near, paint]);
   useEffect(() => () => { stop(); clearTimeout(holdTimer.current); }, [stop]);
 
   // as fotos só são pedidas quando o carrossel se aproxima, e decodificadas antes de chegarem ao centro
@@ -141,7 +144,7 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
       img.loading = 'eager';
       img.decode().catch(() => {});
     });
-  }, [near, base]);
+  }, [near, base, radius]);
 
   // trackpad (e roda inclinada): o gesto horizontal move o carrossel; o vertical continua rolando a página
   useEffect(() => {
@@ -235,7 +238,7 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
   };
 
   const current = mod(base, n);
-  const cards = Array.from({ length: RADIUS * 2 + 1 }, (_, i) => base - RADIUS + i);
+  const cards = Array.from({ length: radius * 2 + 1 }, (_, i) => base - radius + i);
 
   return (
     <div ref={root} role="region" aria-roledescription="carrossel" aria-label={label} {...clock.focusProps}>

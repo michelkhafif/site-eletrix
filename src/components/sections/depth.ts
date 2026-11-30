@@ -1,7 +1,7 @@
 /** Geometria e física do carrossel em profundidade (ProjectCarousel). Sem DOM: só contas. */
 
-/** Cartões de cada lado do central que existem no HTML (os mais distantes já invisíveis). */
-export const RADIUS = 4;
+/** Cartões de cada lado do central que existem no HTML: o que a largura mostra, mais um de folga. 0 = ainda longe. */
+export const radiusFor = (width: number) => (width === 0 ? 2 : width < 768 ? 3 : 4);
 
 /** Rigidez da mola (1/s): maior assenta mais depressa. Automática macia, arraste com inércia, botões diretos. */
 export const STIFFNESS = { auto: 6.2, fling: 6.8, manual: 9 } as const;

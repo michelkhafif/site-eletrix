@@ -211,7 +211,8 @@ await block('C-5', async () => {
     await wake(page); await arrive(page); await pause(page); await sleep(page, 900);
     const a = await read(page);
     const sides = a.cards.filter((c) => Math.abs(c.p - a.center.p) === 1);
-    ok(a.cards.length === 9, `C-5 ${w}: nove cartões no HTML`, `${a.cards.length}`);
+    const few = w < 768 ? 7 : 9;
+    ok(a.cards.length === few, `C-5 ${w}: ${few} cartões no HTML`, `${a.cards.length}`);
     ok(Math.abs(a.center.off) < 1.5 && Math.abs(a.center.scale - 1) < 0.005 && sides.every((c) => c.scale < 0.82 && c.z < a.center.z), `C-5 ${w}: cartão central maior e à frente`, JSON.stringify([a.center.off, a.center.scale, sides.map((s) => s.scale)]));
     if (w < 768) {
       const share = a.center.w / a.view;
@@ -224,7 +225,7 @@ await block('C-5', async () => {
     for (let n = 0; n < 17; n++) await page.getByRole('button', { name: 'Próximo prédio' }).dispatchEvent('click');
     await sleep(page, 1800);
     const b = await read(page);
-    ok(b.center.i === (a.center.i + 17) % 15 && b.cards.length === 9 && Math.abs(b.center.off) < 1.5, `C-5 ${w}: 17 avanços dão a volta sem emenda`, JSON.stringify([a.center.i, b.center.i, b.center.off]));
+    ok(b.center.i === (a.center.i + 17) % 15 && b.cards.length === few && Math.abs(b.center.off) < 1.5, `C-5 ${w}: 17 avanços dão a volta sem emenda`, JSON.stringify([a.center.i, b.center.i, b.center.off]));
     await page.locator('.carousel').focus(); await page.keyboard.press('ArrowLeft'); await sleep(page, 1100);
     ok((await read(page)).center.i === (b.center.i + 14) % 15, `C-5 ${w}: seta do teclado volta um`);
     await page.evaluate(() => document.activeElement.blur());
@@ -266,7 +267,7 @@ await block('C-5', async () => {
     const auto0 = await read(page); await sleep(page, 3800);
     const auto1 = await read(page);
     ok(auto1.center.p > auto0.center.p, `C-5 ${w}: passagem automática`, `${auto0.center.p} -> ${auto1.center.p}`);
-    ok(auto1.imgs >= 7, `C-5 ${w}: fotos prontas antes de chegar ao centro`, `${auto1.imgs}`);
+    ok(auto1.imgs >= few - 2, `C-5 ${w}: fotos prontas antes de chegar ao centro`, `${auto1.imgs}`);
     if (w === 390 || w === 1440) {
       // fora da tela não anda
       await glide(page, 0); await sleep(page, 800);
@@ -290,11 +291,15 @@ await block('C-5', async () => {
     const cdp = await ctx.newCDPSession(page);
     const box = await page.locator('.carousel').boundingBox();
     const y = box.y + box.height / 2;
+    // cada toque leva o seu horário: a velocidade do gesto não depende de a máquina estar ocupada
     const swipe = async (x0, y0, x1, y1, steps, stepMs, hold = 0) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
-      for (let k = 1; k <= steps; k++) { await sleep(page, stepMs); await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * k / steps, y: y0 + (y1 - y0) * k / steps }] }); }
-      if (hold) await sleep(page, hold);
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      let t = Date.now() / 1000;
+      const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints, timestamp: t });
+      await send('touchStart', [{ x: x0, y: y0 }]);
+      for (let k = 1; k <= steps; k++) { await sleep(page, stepMs); t += stepMs / 1000; await send('touchMove', [{ x: x0 + (x1 - x0) * k / steps, y: y0 + (y1 - y0) * k / steps }]); }
+      if (hold) { await sleep(page, hold); t += hold / 1000; }
+      t += 0.004;
+      await send('touchEnd', []);
     };
     const a = await read(page);
     await swipe(300, y, 190, y + 8, 8, 30, 200); await sleep(page, 1300);
