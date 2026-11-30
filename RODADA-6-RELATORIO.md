@@ -1,5 +1,7 @@
 # Rodada 6 (final): relatório
 
+**No ar em https://eletrix.mobi** (30/11/2026). Falta você clicar no link de ativação do formulário em admin@eletrix5.com.br.
+
 ## Itens
 
 | Item | Estado | O que foi feito e onde |
@@ -19,9 +21,12 @@
 - Cinco endereços do site antigo sem destino ganharam redirecionamento.
 - Formulário: se o envio falhar, os dados seguem preenchidos pelo WhatsApp ou por e-mail.
 - Depoimentos provisórios fora do site oficial; frase "encarregado a ser indicado" substituída pelo canal de contato.
+- Fluidez do carrossel novo corrigida antes de publicar (a primeira versão gastava o dobro por quadro com o processador 4× mais lento).
+- Já no ar: `/#portfolio` e `/portfolio` paravam no mapa; na primeira visita pelo celular, o botão do WhatsApp cobria o link da IT-41. Os dois foram corrigidos e publicados.
 
-## Testes (no código final, build de produção servido na raiz)
+## Testes (build de produção servido na raiz, antes da publicação)
 - Rodada 6: **246 verificações, 0 falhas**. Rodada 5: **246 verificações, 0 falhas**. Sem erros de console ou rede.
+- Depois das duas correções feitas com o site no ar, foram repetidos só os blocos afetados: C-8 (34, 0 falhas) e cookies, hero e acabamentos da rodada 5 (105, 0 falhas).
 - Menu abre no primeiro toque nas 31 páginas e na 404 (WebKit com iPhone 13 e Chromium com Pixel 7).
 - Consentimento com IDs falsos: 16 verificações, 0 falhas. Topo do iPhone no WebKit: sem falhas.
 - Produção: canônicas, robots, sitemap, CNAME, Open Graph, dados estruturados e redirecionamentos conferidos.
@@ -49,4 +54,27 @@ O computador estava ocupado e a nota de um mesmo código variou de 75 a 91. Por 
 iPhone e Android reais, Safari real (o WebKit do Playwright não é o Safari), leitor de tela, GA4 e Pixel de verdade, teste de resultados avançados do Google.
 
 ## Publicação
-(preenchido abaixo)
+
+**No ar em https://eletrix.mobi** (30/11/2026).
+
+1. Teste: `rodada-6` na `main`, deploy com sucesso. **No ar em https://michelkhafif.github.io/site-eletrix/** conferido no celular e no computador (21 verificações, 0 problemas). Esse endereço agora redireciona para o domínio.
+2. Lançamento: branch `go-live` na `main`, domínio personalizado no GitHub Pages, certificado emitido e **Enforce HTTPS** ligado. DNS conferido no 8.8.8.8 e no 1.1.1.1 (IPs do GitHub, `www` no CNAME, e-mail intacto); nada no DNS foi alterado.
+
+### Conferido no ar
+- `https://eletrix.mobi` com certificado válido; `www`, `http://` e o endereço antigo do GitHub redirecionam.
+- Home, contato, serviços, artigo, Sobre, Parceiros, privacidade e 404, no celular e no computador: 21 verificações, 0 problemas.
+- Bateria da rodada 6 contra o site real: **232 verificações, 0 falhas**, sem erros de console ou rede (as comparações com o "antes" do C-8 só rodam localmente).
+- `robots.txt` liberado, `sitemap.xml` com 31 endereços, canônico no domínio, verificação do Search Console presente, endereços antigos redirecionando, nenhum script de medição.
+- **Formulário:** envio real feito uma vez, com dados marcados como teste. O FormSubmit respondeu que o formulário **precisa de ativação** e enviou o link para admin@eletrix5.com.br. O site mostrou as saídas por WhatsApp e e-mail com os dados preenchidos.
+
+### Lighthouse no endereço real (neste computador)
+| | Desempenho | LCP | TBT | CLS | Acessibilidade / Boas práticas / SEO |
+|---|---|---|---|---|---|
+| Computador (mediana de 5) | **100** | 0,63 s | 9 ms | 0 | 100 / 100 / 100 |
+| Celular (mediana de 5, 1ª série) | **85** | 2,90 s | 401 ms | 0 | 100 / 100 / 100 |
+| Celular (mediana de 5, 2ª série) | **86** | 2,93 s | 363 ms | 0 | 100 / 100 / 100 |
+
+**Celular ficou 2 pontos abaixo da meta de 88** (as dez medições foram de 83 a 89). O LCP está no nível da rodada 5; a nota depende do bloqueio de processamento, que neste computador oscila muito. A consulta ao PageSpeed Insights do Google foi recusada por limite de uso. Vale medir em https://pagespeed.web.dev.
+
+## O que falta
+Ver `GO-LIVE.md` ("O que falta") e `REDESIGN-PENDENCIAS.md`. O primeiro: **clicar no link de ativação do formulário** na caixa admin@eletrix5.com.br.

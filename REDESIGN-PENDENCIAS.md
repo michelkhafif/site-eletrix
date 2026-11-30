@@ -106,3 +106,5 @@ As pendências das rodadas anteriores continuam (depoimentos provisórios, link 
 9. **Conferir em iPhone e Android de verdade:** o menu na página de contato (inclusive depois de digitar no formulário), o carrossel de prédios com o dedo, a foto do Eletrix Hub ao rolar e a primeira tela.
 
 Continuam abertas as pendências anteriores sobre o 11º estado, os prints do app com "(Privado)" e Pix, as fotos em baixa resolução, a revisão jurídica e o botão de pausa da faixa de parceiros.
+10. **Desempenho no celular:** mediana de 85 a 86 no Lighthouse deste computador (meta: 88; computador: 100). Medir em https://pagespeed.web.dev; se confirmar abaixo de 88, o próximo passo é reduzir o trabalho de montagem da home no carregamento.
+
