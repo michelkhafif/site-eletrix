@@ -1,4 +1,4 @@
-// Fluidez do carrossel de prédios (B-5) com o processador 4x mais lento. Mede, durante cinco trocas:
+// Fluidez do carrossel de prédios, com o processador 4x mais lento (ou a lentidão do 3º argumento). Mede, em cinco trocas:
 // quadros apresentados e perdidos (trace do compositor), intervalo entre quadros na thread principal,
 // tarefas longas, tempo de rasterização e de decodificação, cartões no DOM, largura da camada e peso das fotos.
 // Uso: node scripts/qa/carrossel5.mjs [base-url] [repetições]
@@ -22,7 +22,7 @@ for (const [w, h, dpr, touch] of [[390, 844, 3, true], [1440, 900, 1, false]]) {
     await page.goto(base + '/', { waitUntil: 'networkidle' });
     await page.waitForTimeout(1500);
     const cdp = await ctx.newCDPSession(page);
-    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.argv[4] || 4) });
     await page.evaluate(() => document.querySelector('.carousel').scrollIntoView({ block: 'center', behavior: 'instant' }));
     await page.waitForTimeout(2500);
     // pausa a passagem automática: só as trocas pedidas entram na conta
@@ -64,7 +64,7 @@ for (const [w, h, dpr, touch] of [[390, 844, 3, true], [1440, 900, 1, false]]) {
     await ctx.close();
   }
   const m = (k) => Math.round(median(runs.map((x) => x[k])) * 10) / 10;
-  console.log(`\n== ${w} x ${h} @${dpr}x, processador 4x mais lento (mediana de ${reps})`);
+  console.log(`\n== ${w} x ${h} @${dpr}x, processador ${process.argv[4] || 4}x (mediana de ${reps})`);
   console.log(`quadros na thread principal: mediano ${m('p50')} ms | 95% até ${m('p95')} ms | pior ${m('worst')} ms | acima de 20 ms ${m('slow')}%`);
   console.log(`compositor: ${m('frames')} quadros, perdidos ${m('dropped')}% | tarefas longas ${m('long')} (${m('longMs')} ms)`);
   console.log(`nas 5 trocas: rasterização ${m('raster')} ms | decodificação ${m('decode')} ms | script ${m('script')} ms | estilo e layout ${m('layout')} ms`);

@@ -251,11 +251,15 @@ section[tabindex='-1']:focus { outline: none; }
 /* Só existem no HTML os cartões à vista e a folga. Todos ficam empilhados no centro; o lugar, o tamanho e a luz de
    cada um vêm da distância até a posição atual (depth.ts) e são escritos direto no estilo, só com transform e
    opacity. A folga em cima e embaixo é do brilho e da sombra do cartão central. */
-.carousel { container-type: inline-size; contain: layout paint; padding-block: 1.25rem 1.75rem; -webkit-tap-highlight-color: transparent; }
+/* Sem "contain: paint" nem recorte próprio: com as camadas dos cartões, eles dobravam o tempo de cada quadro.
+   Quem corta o que passa das bordas é a seção. */
+.carousel { container-type: inline-size; isolation: isolate; padding-block: 1.25rem 1.75rem; -webkit-tap-highlight-color: transparent; }
 .carousel:focus-visible { outline-offset: -2px; }
 .carousel-track { --card: min(76cqw, 22rem); position: relative; height: var(--card); }
 .carousel-slide { position: absolute; top: 0; left: calc(50% - var(--card) / 2); width: var(--card); height: var(--card); }
+/* em movimento, cartão, véu, legenda e brilho ganham camada própria: o navegador recompõe em vez de redesenhar */
 .carousel-track[data-moving] .carousel-slide { will-change: transform, opacity; }
+.carousel-track[data-moving] :is(.depth-shade, h4, .depth-glow) { will-change: opacity; }
 .depth-shade { position: absolute; inset: 0; background: #050b14; pointer-events: none; }
 /* o cartão central ganha o contorno azul e uma sombra funda; as duas aparecem e somem junto com a posição */
 .depth-glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.5px rgba(16, 183, 255, 0.75), inset 0 0 28px -8px rgba(16, 183, 255, 0.55); }

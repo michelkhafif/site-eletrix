@@ -211,7 +211,8 @@ await block('C-5', async () => {
     await wake(page); await arrive(page); await pause(page); await sleep(page, 900);
     const a = await read(page);
     const sides = a.cards.filter((c) => Math.abs(c.p - a.center.p) === 1);
-    const few = w < 768 ? 7 : 9;
+    // até o primeiro cartão fora da tela, de cada lado
+    const few = w <= 768 ? 5 : w < 1700 ? 7 : 9;
     ok(a.cards.length === few, `C-5 ${w}: ${few} cartões no HTML`, `${a.cards.length}`);
     ok(Math.abs(a.center.off) < 1.5 && Math.abs(a.center.scale - 1) < 0.005 && sides.every((c) => c.scale < 0.82 && c.z < a.center.z), `C-5 ${w}: cartão central maior e à frente`, JSON.stringify([a.center.off, a.center.scale, sides.map((s) => s.scale)]));
     if (w < 768) {

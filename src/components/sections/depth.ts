@@ -1,8 +1,5 @@
 /** Geometria e física do carrossel em profundidade (ProjectCarousel). Sem DOM: só contas. */
 
-/** Cartões de cada lado do central que existem no HTML: o que a largura mostra, mais um de folga. 0 = ainda longe. */
-export const radiusFor = (width: number) => (width === 0 ? 2 : width < 768 ? 3 : 4);
-
 /** Rigidez da mola (1/s): maior assenta mais depressa. Automática macia, arraste com inércia, botões diretos. */
 export const STIFFNESS = { auto: 6.2, fling: 6.8, manual: 9 } as const;
 
@@ -14,6 +11,8 @@ const GLIDE = 0.2;
 
 const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 const round = (v: number) => Math.round(v * 1000) / 1000;
+/** Luz em passos de 1/100: imperceptível, e o estilo deixa de ser reescrito em quadros quase iguais. */
+const light = (v: number) => Math.round(v * 100) / 100;
 
 export const mod = (a: number, n: number) => ((a % n) + n) % n;
 
@@ -28,11 +27,11 @@ export function depthAt(d: number) {
   return {
     x: round(Math.sign(d) * x),
     scale: round(scale),
-    shade: round(clamp(a <= 1 ? 0.42 * a : 0.42 + 0.16 * (a - 1), 0, 0.72)),
-    caption: round(clamp(1 - 0.72 * a)),
-    glow: round(clamp(1 - 1.5 * a)),
+    shade: light(clamp(a <= 1 ? 0.42 * a : 0.42 + 0.16 * (a - 1), 0, 0.72)),
+    caption: light(clamp(1 - 0.72 * a)),
+    glow: light(clamp(1 - 1.5 * a)),
     layer: 100 - Math.round(a * 10),
-    opacity: round(clamp((3.9 - a) / 0.9)),
+    opacity: light(clamp((3.9 - a) / 0.9)),
   };
 }
 
@@ -71,4 +70,16 @@ export function spring(from: number, to: number, velocity: number, stiffness: nu
     const done = t > 0.1 && Math.abs(offset) < 0.0015 && Math.abs(v) < 0.02;
     return { x: done ? to : to + offset, v: done ? 0 : v, done };
   };
+}
+
+/**
+ * Cartões de cada lado do central que precisam existir: até o primeiro que já fica fora da tela (a folga), entre
+ * 2 e 4. `half` é meia largura da área do carrossel medida em cartões.
+ */
+export function radiusFor(half: number) {
+  for (let r = 2; r < 4; r++) {
+    const { x, scale } = depthAt(r);
+    if (x - scale / 2 > half) return r;
+  }
+  return 4;
 }

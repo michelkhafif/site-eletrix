@@ -7,6 +7,12 @@ import { depthAt, FLICK, mod, projectedStop, radiusFor, spring, STIFFNESS, trans
 
 type Slide = { name: string; place: string; photo: ReactNode };
 
+/** Escreve um estilo só quando o valor muda: a maioria dos cartões repete o anterior de um quadro para o outro. */
+function write(el: HTMLElement, property: 'opacity' | 'zIndex', value: number) {
+  const text = String(value);
+  if (el.style[property] !== text) el.style[property] = text;
+}
+
 /** Depois de mexer no carrossel, a passagem automática espera este tempo para voltar. */
 const HOLD = 2500;
 
@@ -17,8 +23,8 @@ const HOLD = 2500;
  *
  * - arraste (dedo ou mouse) e trackpad movem a posição junto com o gesto; ao soltar, uma mola criticamente
  *   amortecida continua com a velocidade do gesto e assenta no cartão mais próximo;
- * - só existem no HTML os cartões à vista e a folga (7 no celular, 9 no computador; 5 até o carrossel chegar
- *   perto), pintados direto no estilo, só com transform e opacity;
+ * - só existem no HTML os cartões à vista e um de folga de cada lado (de 5 a 9, conforme a largura), pintados
+ *   direto no estilo, só com transform e opacity;
  * - avança sozinho a cada 3 segundos; pausa durante o gesto e alguns segundos depois, fora da tela, com a aba
  *   escondida, com o foco do teclado ou pelo botão;
  * - com movimento reduzido: não anda sozinho, não tem inércia e a troca é direta.
@@ -32,7 +38,7 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
   const [announce, setAnnounce] = useState('');
   const [near, setNear] = useState(false);
   /** cartões de cada lado do central: o mínimo até o carrossel se aproximar, depois o que a tela mostra */
-  const [radius, setRadius] = useState(radiusFor(0));
+  const [radius, setRadius] = useState(2);
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -48,26 +54,26 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
   const gesture = useRef<{ id: number; x: number; y: number; from: number; on: boolean; trail: [number, number][] } | null>(null);
   const dragged = useRef(false);
 
-  /** Escreve no estilo de cada cartão o lugar, o tamanho e a luz da posição atual. */
+  /** Escreve no estilo de cada cartão o lugar, o tamanho e a luz da posição atual: só o que mudou. */
   const paint = useCallback(() => {
     const cards = track.current?.children;
     if (!cards) return;
+    const middle = Math.round(pos.current);
     for (let i = 0; i < cards.length; i++) {
       const card = cards[i] as HTMLElement;
       const p = Number(card.dataset.p);
       const d = depthAt(p - pos.current);
-      card.style.transform = transformOf(d, size.current);
-      card.style.opacity = String(d.opacity);
-      card.style.zIndex = String(d.layer);
       const [, shade, caption, glow] = card.firstElementChild!.children as unknown as HTMLElement[];
-      shade.style.opacity = String(d.shade);
-      caption.style.opacity = String(d.caption);
-      glow.style.opacity = String(d.glow);
-      card.toggleAttribute('data-current', p === Math.round(pos.current));
+      card.style.transform = transformOf(d, size.current);
+      write(card, 'opacity', d.opacity);
+      write(card, 'zIndex', d.layer);
+      write(shade, 'opacity', d.shade);
+      write(caption, 'opacity', d.caption);
+      write(glow, 'opacity', d.glow);
+      if ((p === middle) !== card.hasAttribute('data-current')) card.toggleAttribute('data-current', p === middle);
     }
     // cruzou a metade do caminho: o React troca os cartões das pontas
-    const now = Math.round(pos.current);
-    if (now !== shown.current) { shown.current = now; setBase(now); }
+    if (middle !== shown.current) { shown.current = middle; setBase(middle); }
   }, []);
 
   const moving = useCallback((on: boolean) => { track.current?.toggleAttribute('data-moving', on); }, []);
@@ -123,7 +129,7 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
   useEffect(() => {
     const el = track.current;
     if (!near || !el) return;
-    const ro = new ResizeObserver(() => { size.current = el.offsetHeight; setRadius(radiusFor(window.innerWidth)); paint(); });
+    const ro = new ResizeObserver(() => { size.current = el.offsetHeight; setRadius(radiusFor(el.offsetWidth / 2 / el.offsetHeight)); paint(); });
     ro.observe(el);
     return () => ro.disconnect();
   }, [near, paint]);
