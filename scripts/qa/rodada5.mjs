@@ -47,7 +47,9 @@ await block('B-1 hero no celular', async () => {
       const frame = document.querySelector('.hero-photo .cover-frame').getBoundingClientRect(), media = document.querySelector('.hero-media').getBoundingClientRect();
       const numbers = [...document.querySelectorAll('.hero dd')].every((d) => d.getBoundingClientRect().bottom < innerHeight);
       const strip = [...document.querySelectorAll('p')].find((p) => p.textContent.startsWith('Quem já')).closest('section').getBoundingClientRect().top;
-      const copy = getComputedStyle(document.querySelector('.hero-copy')).marginTop;
+      // desde a rodada 6 o texto desce ainda a altura da linha da IT-41 (--line) nas telas estreitas
+      const line = innerWidth < 640 ? 1.30625 * 16 : 0;
+      const copy = String(parseFloat(getComputedStyle(document.querySelector('.hero-copy')).marginTop) - line);
       return { cli: cli.bottom, numbers, strip, copy, media: media.height, ratio: frame.width / frame.height, wa: document.querySelector('.wa-button').getBoundingClientRect().top };
     });
     const got = Math.round(parseFloat(m.copy) + 88);
@@ -149,41 +151,7 @@ await block('B-4 suporte e contato', async () => {
   await m.ctx.close();
 });
 
-await block('B-5 carrossel de prédios', async () => {
-  for (const [w, h] of [[390, 844], [1440, 900], [1920, 1080]]) {
-    const { ctx, page } = await open('/', { w, h });
-    await glide(page, await topOf(page, '#portfolio') - 80); await sleep(page, 1800);
-    const read = () => page.evaluate(() => {
-      const slides = [...document.querySelectorAll('.carousel-slide')].map((s) => ({ i: +s.dataset.index, r: s.getBoundingClientRect() }));
-      const visible = slides.filter((s) => s.r.right > 0 && s.r.left < innerWidth).sort((a, b) => a.r.left - b.r.left);
-      const gaps = visible.slice(1).map((s, n) => s.r.left - visible[n].r.right);
-      return { count: slides.length, first: visible[0].r.left, last: visible.at(-1).r.right, gaps, current: +document.querySelector('.carousel-slide[data-current]').dataset.index };
-    });
-    const a = await read();
-    ok(a.count <= 9, `B-5 ${w}: poucos cartões no HTML`, `${a.count}`);
-    ok(a.first <= 0 && a.last >= w - 1 && a.gaps.every((g) => g > 8 && g < 24), `B-5 ${w}: a fileira cobre a tela, sem buracos`, JSON.stringify(a.gaps.map(Math.round)));
-    const pause = page.getByRole('button', { name: 'Pausar a passagem automática' });
-    await pause.click();
-    for (let n = 0; n < 17; n++) await page.getByRole('button', { name: 'Próximo prédio' }).click();
-    await sleep(page, 1200);
-    const b = await read();
-    ok(b.current === (a.current + 17) % 15 && b.first <= 0 && b.last >= w - 1 && b.count <= 9, `B-5 ${w}: 17 avanços seguidos dão a volta sem buracos`, JSON.stringify([a.current, b.current, b.count]));
-    await page.locator('.carousel').focus(); await page.keyboard.press('ArrowLeft'); await sleep(page, 900);
-    ok((await read()).current === (b.current + 14) % 15, `B-5 ${w}: seta do teclado volta um`);
-    const box = await page.locator('.carousel').boundingBox();
-    const before = (await read()).current;
-    await page.mouse.move(box.x + box.width * 0.75, box.y + 100); await page.mouse.down(); await page.mouse.move(box.x + box.width * 0.2, box.y + 100, { steps: 10 }); await page.mouse.up(); await sleep(page, 1100);
-    const c = await read();
-    ok(c.current !== before && c.first <= 0 && c.last >= w - 1, `B-5 ${w}: arraste troca de prédio`, `${before} -> ${c.current}`);
-    if (w > 800) { await page.getByRole('button', { name: /Mostrar Arquipeo/ }).click(); await sleep(page, 1100); ok((await read()).current === 13, `B-5 ${w}: bolinha leva ao prédio`); }
-    await page.getByRole('button', { name: 'Retomar a passagem automática' }).click();
-    await page.mouse.move(5, 5); await page.evaluate(() => document.activeElement.blur());
-    const auto = (await read()).current; await sleep(page, 4400);
-    ok((await read()).current !== auto, `B-5 ${w}: a passagem automática continua`);
-    ok(await page.locator('#portfolio ul.sr-only li').count() === 15, `B-5 ${w}: os 15 prédios disponíveis para leitores de tela e buscadores`);
-    await ctx.close();
-  }
-});
+// B-5 (carrossel de prédios): o carrossel foi refeito na rodada 6; os testes dele estão em rodada6.mjs (C-5).
 
 /** estado de cada cena, lido na própria página */
 const states = {
