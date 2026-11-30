@@ -89,3 +89,20 @@ As pendências das rodadas anteriores continuam (depoimentos provisórios, link 
 6. **Aviso de cookies sobre o hero no celular:** na primeira visita ele cobre os números até a pessoa responder.
 7. **Fluidez em aparelhos fracos:** com o processador 4× mais lento, a thread principal perde mais quadros que na versão anterior (a rolagem em si não). Em velocidade normal não houve diferença para pior. Se travar em um aparelho real, a primeira cena a simplificar é a do mapa.
 8. **Faixa de parceiros** agora acelera com a rolagem; segue sem botão de pausa (ver rodada 4, item 3).
+
+---
+
+# Rodada 6 e lançamento (30/11/2026)
+
+## Precisa de você
+1. **Ativar o formulário (2 minutos).** O envio usa o FormSubmit para **admin@eletrix5.com.br**. Abra essa caixa (olhe o spam), procure o e-mail do FormSubmit e clique no link de ativação. Não há chave nem senha a fornecer. Até a ativação, quem enviar recebe uma mensagem de erro com dois botões que levam **os dados já preenchidos** ao WhatsApp comercial ou ao e-mail.
+2. **Depoimentos.** Os três textos são provisórios e **não aparecem no eletrix.mobi** (publicá-los como reais enganaria quem visita). Quando houver depoimentos reais: troque em `src/data/content.ts` e mude `showPlaceholderTestimonials` para `true` em `src/config/site.ts`.
+3. **Foto do Pinheiros Corporate em alta resolução.** A recebida tem só 300 × 240 px e fica macia no cartão central. Enviar com 1200 px ou mais.
+4. **C-9.** O arquivo `PROMPT-RODADA-6-FINAL.md` termina no C-8 e o texto do C-9 ("do Google") não chegou. Foi feito o que está em `REDESIGN-DECISOES.md` (C-9). Se era outra coisa, envie o texto.
+5. **Tela de bloqueio do app:** o print mostra **"12 kW"** (a rede anunciada é de 7,4 kW em corrente alternada), a data "Sex. 30 de out." e um valor de teste. Publicado como veio; se preferir, envie outro print.
+6. **LinkedIn:** o site anterior citava dois endereços diferentes, `linkedin.com/company/eletrix-mobility-solutions` (na página) e `linkedin.com/company/eletrixhub` (nos dados para o Google). Diga qual é o oficial para preencher em `src/config/site.ts`.
+7. **Matéria do "orelhão":** o link publicado é o mesmo do site anterior, mas o endereço fala de Fórmula E e não pôde ser aberto para conferência. Confirmar.
+8. **Encarregado pelo tratamento de dados (LGPD):** a política indica o e-mail de contato; informar o nome para publicar.
+9. **Conferir em iPhone e Android de verdade:** o menu na página de contato (inclusive depois de digitar no formulário), o carrossel de prédios com o dedo, a foto do Eletrix Hub ao rolar e a primeira tela.
+
+Continuam abertas as pendências anteriores sobre o 11º estado, os prints do app com "(Privado)" e Pix, as fotos em baixa resolução, a revisão jurídica e o botão de pausa da faixa de parceiros.

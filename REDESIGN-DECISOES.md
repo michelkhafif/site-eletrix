@@ -456,3 +456,17 @@ Fora, com motivo: teste de resultados avançados do Google (precisa do site publ
   - ícone de 192 px declarado (o Google usa múltiplos de 48);
   - as páginas de redirecionamento dos endereços antigos deixaram de levar `noindex` em produção, para a relevância passar às novas;
   - `sitemap.xml`, `robots.txt` e canônicos em `https://eletrix.mobi`.
+
+## C-5 Fluidez (medida depois da primeira versão)
+Com o processador 4× mais lento, a primeira versão gastava o dobro por quadro no computador. Causas: `contain: layout paint` no carrossel (com as camadas dos cartões, dobrava o trabalho de cada quadro), véu e legenda redesenhados a cada quadro e cartões a mais. Correções: sem `contain: paint` (quem corta é a seção), camada própria só durante o movimento, estilo escrito só quando muda, 5 a 9 cartões conforme a largura e nenhum trabalho antes de o carrossel se aproximar.
+
+## Revisão final
+- Campinas e Curitiba diziam "estações em a região"; o Rio dizia "em Rio de Janeiro" e "sobre Rio de Janeiro".
+- Foto do morador no celular: com a moldura mais baixa, o topo da caixa Eletrix era cortado. O celular usa um enquadramento próprio (a foto inteira, sem a ampliação do deslizamento); o computador não mudou.
+
+## Lançamento
+- **Depoimentos provisórios fora do eletrix.mobi.** São textos criados para desenhar a seção; no site oficial pareceriam depoimentos reais. Continuam no ambiente local de teste.
+- **Formulário:** mantido o FormSubmit (não depende de chave). Se o envio falhar, por exemplo antes da ativação, a pessoa envia os dados já preenchidos pelo WhatsApp comercial ou por e-mail para admin@eletrix5.com.br. O Resend foi descartado: exige uma chave e um servidor, que o site estático não tem.
+- **Endereços do site antigo:** além dos quatro do mapa do site, o código do Lovable tinha `/carregadores-tarifados`, `/portfolio`, `/solucoes`, `/cases` e `/eletrix5`. Todos ganharam redirecionamento.
+- **Política de privacidade:** a frase "encarregado a ser indicado" deu lugar ao canal de atendimento, sem inventar um nome.
+- **Sem Google Analytics e sem Pixel,** como pedido; o aviso de cookies funciona e o fluxo de deploy já lê as variáveis `NEXT_PUBLIC_GA4_ID` e `NEXT_PUBLIC_META_PIXEL_ID`.
