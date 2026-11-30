@@ -586,6 +586,17 @@
   "fallback": 589,
   "color": "#f8f8f8"
  },
+ "app-bloqueio": {
+  "w": 852,
+  "h": 1846,
+  "widths": [
+   480,
+   800,
+   852
+  ],
+  "fallback": 852,
+  "color": "#081858"
+ },
  "caso-morador": {
   "w": 1260,
   "h": 945,
@@ -609,6 +620,18 @@
   ],
   "fallback": 1280,
   "color": "#e8e8e8"
+ },
+ "caso-morador-estreito": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   480,
+   680,
+   800,
+   1280
+  ],
+  "fallback": 1280,
+  "color": "#d8d8d8"
  },
  "caso-negocio": {
   "w": 1022,
@@ -791,28 +814,5 @@
   ],
   "fallback": 960,
   "color": "#98a8c8"
- },
- "app-bloqueio": {
-  "w": 852,
-  "h": 1846,
-  "widths": [
-   480,
-   800,
-   852
-  ],
-  "fallback": 852,
-  "color": "#081858"
- },
- "caso-morador-estreito": {
-  "w": 1280,
-  "h": 960,
-  "widths": [
-   480,
-   680,
-   800,
-   1280
-  ],
-  "fallback": 1280,
-  "color": "#d8d8d8"
  }
 }
