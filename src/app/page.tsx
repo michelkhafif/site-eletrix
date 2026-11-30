@@ -13,7 +13,7 @@ export const metadata = pageMeta('/');
 
 /** Âncoras do site anterior que ainda circulam em links: cada uma leva ao lugar novo. */
 const oldAnchors: Record<string, string> = {
-  '#solutions': '#solucoes', '#portfolio': '#estacoes', '#cases': site.flags.showPlaceholderTestimonials ? '#depoimentos' : '#estacoes', '#faq': '#duvidas',
+  '#solutions': '#solucoes', '#cases': site.flags.showPlaceholderTestimonials ? '#depoimentos' : '#estacoes', '#faq': '#duvidas',
   '#media': '/imprensa/', '#partners': '/parceiros/', '#sobre': '/sobre/',
 };
 const legacyHashes = `(function(){var t=${JSON.stringify(oldAnchors)}[location.hash];if(t)location.replace(t.charAt(0)==='#'?t:${JSON.stringify(BASE_PATH)}+t)})()`;
