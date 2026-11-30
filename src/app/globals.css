@@ -490,7 +490,15 @@ details[open] > summary .chev { transform: rotate(180deg); }
    números continuarem à vista. A foto não muda: só o texto e o véu que o protege. */
 @media (max-width: 767px) {
   .hero { --drop: clamp(0px, calc(100svh - 580px), 62px); }
-  .hero-copy { margin-top: calc(var(--drop) - 88px); padding-bottom: calc(1.5rem - var(--drop) * 0.16); }
+  .hero-copy { margin-top: calc(var(--drop) + var(--line) - 88px); padding-bottom: calc(1.5rem - var(--drop) * 0.16); }
+}
+/* A pergunta da IT-41 cabe em uma linha: o título e os botões (e o véu que os protege) descem a altura da linha
+   economizada, os números ficam onde estavam e aparece mais da foto. */
+.hero { --line: 0px; }
+@media (max-width: 639px) {
+  .hero { --line: 1.30625rem; }
+  /* em telas estreitas, só esta linha encolhe um pouco para não quebrar */
+  .hero-ask { white-space: nowrap; line-height: 1.30625rem; letter-spacing: -0.008em; font-size: min(0.95rem, calc((100vw - 2.5rem) / 22.8)); }
 }
 .hero-media { position: relative; height: clamp(276px, calc(100svh - 386px), 560px); container-type: size; overflow: hidden; --hx: 0.5; --hy: 0.3; }
 .hero-photo, .hero-led { position: absolute; inset: 0; }
@@ -519,10 +527,10 @@ details[open] > summary .chev { transform: rotate(180deg); }
 .hero-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(5,11,20,.78) 0, rgba(5,11,20,.4) 20%, rgba(5,11,20,.4) 55%, rgba(5,11,20,.86) 80%, #050b14 100%); }
 /* com o texto mais baixo, o escurecimento do pé da foto desce junto */
 @media (max-width: 767px) {
-  .hero-shade { background: linear-gradient(to bottom, rgba(5,11,20,.78) 0, rgba(5,11,20,.4) 20%, rgba(5,11,20,.38) calc(55% + var(--drop) * 0.2), rgba(5,11,20,.86) calc(80% + var(--drop) * 0.24), #050b14 100%); }
+  .hero-shade { background: linear-gradient(to bottom, rgba(5,11,20,.78) 0, rgba(5,11,20,.4) 20%, rgba(5,11,20,.38) calc(55% + (var(--drop) + var(--line)) * 0.2), rgba(5,11,20,.86) calc(80% + (var(--drop) + var(--line)) * 0.24), #050b14 100%); }
 }
 /* a luz some antes de chegar ao título (um véu por cima, mais leve que uma máscara) */
-.hero-media::after { content: ''; position: absolute; inset: auto 0 0; height: calc(112px - var(--drop, 0px) * 0.65); background: linear-gradient(to bottom, transparent, rgba(5,11,20,.7) 34%, #050b14 72%); pointer-events: none; }
+.hero-media::after { content: ''; position: absolute; inset: auto 0 0; height: calc(112px - (var(--drop, 0px) + var(--line, 0px)) * 0.65); background: linear-gradient(to bottom, transparent, rgba(5,11,20,.7) 34%, #050b14 72%); pointer-events: none; }
 .hero-ambient { display: none; }
 @media (min-width: 768px) {
   .hero { min-height: min(calc(100vh - 56px), 880px); min-height: min(calc(100svh - 56px), 880px); }

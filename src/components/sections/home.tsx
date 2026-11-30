@@ -33,8 +33,8 @@ export function Hero() {
               <span className="mt-0.5 hidden text-sm text-white/75 lg:block">Visita técnica gratuita</span>
             </Link>
           </div>
-          <p className="hero-step mt-3 text-[0.95rem] leading-snug text-white/80 md:mt-4" style={{ ['--step' as string]: 2 }}>
-            Precisa se adequar à norma? <span className="sm:hidden"><br /></span><SiteLink href={dest.it41} className="inline-block py-0.5 font-semibold text-brand-400 underline underline-offset-4 hover:text-brand-300">Adequação à norma IT-41</SiteLink>
+          <p className="hero-ask hero-step mt-3 text-[0.95rem] leading-snug text-white/80 md:mt-4" style={{ ['--step' as string]: 2 }}>
+            Precisa se adequar à norma? <SiteLink href={dest.it41} className="inline-block py-0.5 font-semibold text-brand-400 underline underline-offset-4 hover:text-brand-300">Adequação à IT-41</SiteLink>
           </p>
           <dl className="hero-step mt-4 grid max-w-2xl grid-cols-4 gap-3 border-t border-white/15 pt-4 sm:gap-6 md:mt-11 md:pt-6" style={{ ['--step' as string]: 3 }}>
             {site.stats.map((s, i) => (
