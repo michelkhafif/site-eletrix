@@ -506,6 +506,9 @@ details[open] > summary .chev { transform: rotate(180deg); }
    A máscara é o contêiner (overflow) e só o translate se move: nada redesenha a cada quadro, e o texto não é
    dividido, para a chegada da fonte não deslocar nada. */
 .hero-mask { overflow: hidden; overflow: clip; overflow-clip-margin: 0.35rem; }
+/* as pernas do "g" e do "p" passam da caixa da última linha (entrelinha justa) e a máscara as cortava: o título ganha
+   uma folga embaixo, devolvida pela margem negativa, sem sair do lugar */
+.hero-title { padding-bottom: 0.2em; margin-bottom: -0.2em; }
 .hero-title { animation: hero-title 900ms var(--ease-out) 60ms backwards; }
 @keyframes hero-title { from { translate: 0 105%; } }
 .hero-step { animation: hero-step 620ms var(--ease-out) backwards; animation-delay: calc(300ms + var(--step) * 90ms); }
