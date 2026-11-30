@@ -378,6 +378,22 @@ await block('C-7', async () => {
 });
 
 await block('C-8', async () => {
+  // primeira visita, com o aviso de cookies: nada cobre o link
+  for (const [w, h] of [[360, 780], [390, 844], [430, 932]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+    const page = await ctx.newPage();
+    await page.goto(base + '/', { waitUntil: 'networkidle' }); await sleep(page, 2600);
+    const read = () => page.evaluate(() => {
+      const a = document.querySelector('.hero-ask a').getBoundingClientRect(), f = document.querySelector('.wa-float'), b = document.querySelector('.wa-button').getBoundingClientRect(), bar = document.querySelector('.consent-bar').getBoundingClientRect();
+      const shown = getComputedStyle(f).visibility !== 'hidden';
+      return { shown, covers: shown && !(b.right <= a.left || b.left >= a.right || b.bottom <= a.top || b.top >= a.bottom), under: bar.top < a.bottom };
+    });
+    const top = await read();
+    ok(!top.covers, `C-8 ${w}: na primeira visita, o WhatsApp não cobre o link`, JSON.stringify(top));
+    await glide(page, 1600); await sleep(page, 900);
+    ok((await read()).shown, `C-8 ${w}: rolando, o botão do WhatsApp volta`);
+    await ctx.close();
+  }
   const measure = (page) => page.evaluate(() => {
     const top = (e) => e.getBoundingClientRect().top, lift = document.querySelector('.hero-lift'), p = lift.querySelector('p'), a = p.querySelector('a');
     const f = document.querySelector('.hero-photo .cover-frame').getBoundingClientRect();

@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Icon } from '@/components/ui/Icon';
 import { site } from '@/config/site';
 import { readConsent, saveConsent, type Choice } from '@/lib/consent';
@@ -21,6 +22,8 @@ const style = `
   /* menor enquanto o aviso está aberto, para cobrir o mínimo do que está acima */
   .wa-float[data-raised] { translate: 0 calc((var(--consent-h, 150px) - 0.5rem) * -1); scale: 0.82; transform-origin: 100% 100%; }
   .wa-float[data-raised] .wa-bubble { visibility: hidden; }
+  /* na primeira tela da home, o botão erguido cairia sobre o link da IT-41: ele espera o link sair de vista */
+  .wa-float[data-raised][data-aside] { visibility: hidden; }
 }
 /* chave liga/desliga do painel de preferências */
 .switch { appearance: none; position: relative; width: 3rem; height: 1.75rem; flex-shrink: 0; border-radius: 999px; background: #64748b; cursor: pointer; transition: background-color 200ms ease; }
@@ -49,6 +52,7 @@ export function CookieConsent({ open = 0 }: { open?: number }) {
   const bar = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
+  const pathname = usePathname();
 
   // a porta (ConsentGate) já esperou a página: aqui só se confere se falta a resposta
   useEffect(() => setBanner(!readConsent()), []);
@@ -68,14 +72,19 @@ export function CookieConsent({ open = 0 }: { open?: number }) {
       if (foot) foot.style.marginBottom = `${height}px`;
     });
     ro.observe(el);
+    const ask = document.querySelector('.hero-ask');
+    const io = ask ? new IntersectionObserver(([e]) => float?.toggleAttribute('data-aside', e.isIntersecting), { rootMargin: '-72px 0px 0px' }) : null;
+    if (ask) io!.observe(ask);
     return () => {
       ro.disconnect();
+      io?.disconnect();
+      float?.removeAttribute('data-aside');
       float?.removeAttribute('data-raised');
       float?.style.removeProperty('--consent-h');
       up?.removeAttribute('data-hidden');
       if (foot) foot.style.marginBottom = '';
     };
-  }, [banner]);
+  }, [banner, pathname]);
 
   const openPanel = useCallback(() => {
     const d = panel.current;
