@@ -18,7 +18,11 @@ export const dest = {
   troca: contactHref({ interesse: 'troca-operador' }),
 } as const;
 
-export type MenuItem = { id: string; name: string; tagline: string; icon: IconName; href: string; step?: string; caseLabel?: string };
+export type MenuItem = {
+  id: string; name: string; tagline: string; icon: IconName; href: string; step?: string; caseLabel?: string;
+  /** Linha curta sob o nome na gaveta do celular: para quem é o produto */
+  note?: string;
+};
 
 /** Grupo "Operações": onde a Eletrix está, no mapa e nos prédios. */
 export const operations: MenuItem[] = [
@@ -38,8 +42,8 @@ export const menu: Record<Profile, MenuItem[]> = {
     { id: 'it41-sindico', name: 'Adequação à IT-41', tagline: 'Recarga regularizada e pronta para o AVCB.', icon: 'shield', href: dest.it41, step: 'Regularizar' },
   ],
   negocio: [
-    { id: 'eletrix-hub', name: 'Eletrix Hub', tagline: 'Recarga tarifada para prédios e shoppings.', icon: 'building', href: dest.hub },
-    { id: 'eletrix-rent', name: 'Eletrix Rent', tagline: 'Recarga sem comprar o carregador.', icon: 'key', href: dest.rent },
+    { id: 'eletrix-hub', name: 'Eletrix Hub', tagline: 'Recarga tarifada para corporativos e shoppings.', note: 'Recarga tarifada · corporativos e shoppings', icon: 'building', href: dest.hub },
+    { id: 'eletrix-rent', name: 'Eletrix Rent', tagline: 'Recarga coletiva para residenciais e hotéis.', note: 'Recarga coletiva · residenciais e hotéis', icon: 'key', href: dest.rent },
     { id: 'troca-operador', name: 'Troca de operador', tagline: 'Já tem carregadores? Assumimos a operação.', icon: 'refresh', href: dest.troca },
     { id: 'it41-negocio', name: 'Adequação à IT-41', tagline: 'Segurança e regularização da recarga.', icon: 'shield', href: dest.it41 },
   ],

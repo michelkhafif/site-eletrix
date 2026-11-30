@@ -119,7 +119,13 @@ export function MobileMenu({ open, onDismiss, onNavigate, items, current, contac
                             {menu[p].map((s) => (
                               <li key={s.id}>
                                 <Link href={s.href} onClick={onNavigate(s.href)} className={sub}>
-                                  {s.name}{s.step && <span className="shrink-0 text-xs text-muted-dark">{s.step}</span>}
+                                  {s.note ? (
+                                    <span className="py-0.5">
+                                      <span className="block font-semibold text-white">{s.name}</span>
+                                      <span className="mt-0.5 block text-[0.8rem] leading-snug text-muted-dark">{s.note}</span>
+                                    </span>
+                                  ) : s.name}
+                                  {s.step && <span className="shrink-0 text-xs text-muted-dark">{s.step}</span>}
                                 </Link>
                               </li>
                             ))}
