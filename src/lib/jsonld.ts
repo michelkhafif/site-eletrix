@@ -43,7 +43,7 @@ export function organizationLd() {
 }
 
 export function websiteLd() {
-  return { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, url: absoluteUrl('/'), inLanguage: 'pt-BR', publisher: { '@id': orgId } };
+  return { '@context': 'https://schema.org', '@type': 'WebSite', name: site.name, alternateName: [...site.google.alternateNames], url: absoluteUrl('/'), inLanguage: 'pt-BR', publisher: { '@id': orgId } };
 }
 
 export function breadcrumbLd(items: { name: string; href: string }[]) {

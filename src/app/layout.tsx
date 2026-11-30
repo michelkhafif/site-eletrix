@@ -21,8 +21,10 @@ export const metadata: Metadata = {
   applicationName: site.name,
   title: { default: 'Eletrix | Carregando seu futuro', template: '%s' },
   robots: site.indexable ? { index: true, follow: true } : { index: false, follow: false, nocache: true },
+  ...(site.isProduction ? { verification: { google: site.google.siteVerification } } : {}),
   icons: {
-    icon: [{ url: withBase('/favicon.ico'), sizes: '16x16 32x32 48x48' }, { url: withBase('/favicon-32.png'), type: 'image/png', sizes: '32x32' }],
+    // o Google usa nos resultados um ícone quadrado de 48 px ou múltiplo disso: vão o .ico (com 48) e o de 192
+    icon: [{ url: withBase('/favicon.ico'), sizes: '16x16 32x32 48x48' }, { url: withBase('/favicon-32.png'), type: 'image/png', sizes: '32x32' }, { url: withBase('/icon-192.png'), type: 'image/png', sizes: '192x192' }],
     apple: withBase('/apple-touch-icon.png'),
   },
   manifest: withBase('/site.webmanifest'),

@@ -4,7 +4,6 @@ import { absoluteUrl } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Página movida | Eletrix',
-  robots: { index: false, follow: true },
   alternates: { canonical: absoluteUrl('/empresas/') },
 };
 

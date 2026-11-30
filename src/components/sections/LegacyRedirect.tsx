@@ -3,8 +3,9 @@ import { Container, Section } from '@/components/ui/Section';
 import { withBase } from '@/config/site';
 
 /**
- * Rota antiga do site anterior (ainda indexada no Google). Em hospedagem estática, o redirecionamento
- * é feito por meta refresh. No domínio definitivo, devem virar redirecionamentos 301 (docs/PENDENCIAS.md).
+ * Rota antiga do site anterior (ainda indexada no Google). Em hospedagem estática, o redirecionamento é feito por
+ * meta refresh imediato com o endereço novo como canônico, que o Google trata como mudança permanente. Por isso a
+ * página não leva "noindex" em produção (ele faria o endereço antigo sumir sem passar a relevância adiante).
  */
 export function LegacyRedirect({ to, label }: { to: string; label: string }) {
   return (

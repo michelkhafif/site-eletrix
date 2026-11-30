@@ -78,6 +78,14 @@ export const site = {
     recipient: 'admin@eletrix5.com.br',
   },
 
+  /** Google: marca que prova ao Search Console que o domínio é da Eletrix. É a mesma que estava no site anterior:
+      sem ela, a propriedade já verificada deixaria de valer. Só sai no site de produção. */
+  google: {
+    siteVerification: 'xzsxRKJ15S_7bBLOL5Z8_YSHq9EfEIyYwn9V8M2lQOE',
+    /** Outros nomes pelos quais o Google pode reconhecer o site (o anterior se apresentava como "Eletrix Hub") */
+    alternateNames: ['Eletrix Hub', 'eletrix.mobi'],
+  },
+
   analytics: {
     // Deixe vazio para desativar. Só carregam em produção e depois do aceite de cookies.
     // (as variáveis de ambiente servem para testar o consentimento sem editar este arquivo)
