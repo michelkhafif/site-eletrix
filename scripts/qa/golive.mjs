@@ -37,11 +37,19 @@ for (const p of Object.keys(pages)) {
 }
 ok(!problems.length, `canonical, robots, Open Graph, H1 e schema das ${Object.keys(pages).length} páginas ${problems.slice(0, 5).join(' | ')}`);
 
-for (const [from, to] of [['estacao-de-recarga-veiculos-eletricos', '/empresas/'], ['carregador-veicular-predios-corporativos', '/eletrix-hub/'], ['eletroposto-tarifado', '/eletrix-hub/'], ['empreendimentos', '/#estacoes'], ['estacoes', '/#estacoes'], ['app', '/#app']]) {
+for (const [from, to] of [['estacao-de-recarga-veiculos-eletricos', '/empresas/'], ['carregador-veicular-predios-corporativos', '/eletrix-hub/'], ['eletroposto-tarifado', '/eletrix-hub/'], ['empreendimentos', '/#estacoes'], ['estacoes', '/#estacoes'], ['app', '/#app'],
+  ['carregadores-tarifados', '/eletrix-hub/'], ['portfolio', '/#portfolio'], ['solucoes', '/#solucoes'], ['cases', '/#estacoes'], ['eletrix5', '/']]) {
   const html = read(`${from}/index.html`);
-  ok(html.includes(`content="0;url=${to}"`) && /noindex/.test(html), `/${from}/ redireciona para ${to}`);
+  // sem noindex: o Google trata o redirecionamento imediato como mudança permanente
+  ok(html.includes(`content="0;url=${to}"`) && !/noindex/.test(html), `/${from}/ redireciona para ${to}`);
 }
 for (const f of ['404.html', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'site.webmanifest', 'og/eletrix.png', '_redirects']) ok(fs.existsSync(path.join(OUT, f)), `${f} presente`);
+const home = read('index.html');
+ok(/<meta name="google-site-verification" content="xzsxRKJ15S_7bBLOL5Z8_YSHq9EfEIyYwn9V8M2lQOE"/.test(home), 'verificação do Search Console mantida');
+ok(/"@type":"WebSite","name":"Eletrix","alternateName":\["Eletrix Hub","eletrix\.mobi"\]/.test(home), 'nome do site nos dados estruturados');
+ok(!/id="depoimentos"|Gerente predial/.test(home), 'depoimentos provisórios fora do site oficial');
+const unfinished = Object.keys(pages).filter((p) => /a ser indicad|lorem ipsum|\bTODO\b/i.test(read(path.join(p, 'index.html')).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '')));
+ok(!unfinished.length, `nenhum texto por preencher ${unfinished.join(' ')}`);
 const total = all.length && Object.keys(pages).length;
 console.log(fails ? `${fails} falha(s)` : `produção ok (${total} páginas indexáveis)`);
 process.exit(fails ? 1 : 0);
