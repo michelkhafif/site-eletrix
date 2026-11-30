@@ -12,13 +12,14 @@ import { whenIdle } from '@/lib/motion';
 const screens = [
   { image: 'app-mapa', name: 'Mapa de estações', alt: 'Tela do mapa de estações do app Eletrix' },
   { image: 'app-recarga', name: 'Acompanhamento da recarga', alt: 'Tela de acompanhamento da recarga no app Eletrix, com potência, tempo, energia e valor' },
+  { image: 'app-bloqueio', name: 'Recarga na tela de bloqueio', alt: 'Tela de bloqueio do iPhone com a recarga Eletrix em andamento' },
   { image: 'app-estacoes', name: 'Lista de estações', alt: 'Tela da lista de estações do app Eletrix, com a disponibilidade de cada uma' },
   { image: 'app-carteira', name: 'Carteira', alt: 'Tela da carteira do app Eletrix, com saldo e movimentações' },
   { image: 'app-perfil', name: 'Perfil', alt: 'Tela de perfil do app Eletrix' },
 ];
 const N = screens.length;
-/** Posição de cada tela em relação à da frente: frente, direita, atrás (duas) e esquerda. */
-const places = ['front', 'right', 'back-right', 'back-left', 'left'];
+/** Posição de cada tela em relação à da frente: frente, direita, atrás (três) e esquerda. */
+const places = ['front', 'right', 'back-right', 'back', 'back-left', 'left'];
 
 /**
  * "Palco em arco": uma tela na frente, dentro do iPhone, e uma de cada lado, mais atrás e fora de foco.

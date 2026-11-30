@@ -290,6 +290,7 @@ section[tabindex='-1']:focus { outline: none; }
 .app-slide[data-place='right']::after, .app-slide[data-place='left']::after { opacity: 0.34; }
 .app-slide[data-place='back-right'] { z-index: 1; opacity: 0; transform: translate3d(calc(var(--side) * 0.35), 0, 0) scale(0.62); }
 .app-slide[data-place='back-left'] { z-index: 1; opacity: 0; transform: translate3d(calc(var(--side) * -0.35), 0, 0) scale(0.62); }
+.app-slide[data-place='back'] { z-index: 0; opacity: 0; transform: translate3d(0, 0, 0) scale(0.56); }
 /* durante o arraste, a tela segue o dedo sem atraso */
 .app-stage[style*='--drag'] .app-slide { transition-duration: 90ms; }
 /* antes de entrar em cena, as telas ficam recolhidas atrás da primeira */
