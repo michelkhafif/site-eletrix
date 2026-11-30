@@ -465,6 +465,9 @@ main { overflow-x: clip; }
   .case-card:hover .case-photo { scale: 1.05; }
 }
 
+/* foto que usa o quadro inteiro no celular: sem a ampliação do deslizamento, nada é cortado */
+@media (max-width: 639px) { .case-still .case-parallax { transform: none !important; animation: none !important; } .case-still img { object-position: 50% 46%; } }
+
 /* ---------- Depoimentos: o trecho que resume o resultado ---------- */
 .quote mark { background: transparent; color: #fff; box-decoration-break: clone; -webkit-box-decoration-break: clone; background-image: linear-gradient(transparent 68%, rgba(16,183,255,.5) 68%); }
 .quote-light mark { color: #0a1220; font-weight: 600; background-image: linear-gradient(transparent 62%, rgba(16,183,255,.32) 62%); }

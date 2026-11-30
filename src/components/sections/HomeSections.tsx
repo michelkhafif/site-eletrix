@@ -30,9 +30,9 @@ const caseCtas: Record<Profile, { href: string; label: string }> = {
   sindico: { href: contactHref({ perfil: 'sindico' }), label: 'Falar com um especialista' },
   negocio: { href: contactHref({ perfil: 'empreendimento' }), label: 'Quero oferecer recarga' },
 };
-const casePhoto: Record<Profile, { name: string; alt: string }> = {
-  morador: { name: 'caso-morador', alt: 'Carregador Eletrix azul-marinho S4 PRO na parede, com caixa de proteção, botão de emergência e placas S.A.V.E.' },
-  sindico: { name: 'caso-sindico', alt: 'Carregador azul Eletrix em garagem de condomínio, com quadro identificado, botoeira e placas S.A.V.E.' },
+const casePhoto: Record<Profile, { name: string; alt: string; position?: string; narrow?: string }> = {
+  morador: { name: 'caso-morador', narrow: 'caso-morador-estreito', alt: 'Carregador Eletrix azul-marinho S4 PRO na parede, com caixa de proteção, botão de emergência e placas S.A.V.E.' },
+  sindico: { name: 'caso-sindico', alt: 'Carregador azul Eletrix na parede de uma garagem, com a caixa de proteção Eletrix, o quadro de distribuição sinalizado e as placas S.A.V.E.', position: '50% 30%' },
   negocio: { name: 'caso-negocio', alt: 'Garagem com cinco estações de recarga Eletrix lado a lado' },
 };
 
@@ -49,8 +49,9 @@ export function WhichCase() {
               <div key={p} className="case-cell flex">
               <div data-card className="flex w-full">
               <article data-tone="ink" data-spot className="case-card flex w-full flex-col overflow-hidden rounded-3xl shadow-lift">
-                <div className="relative aspect-[4/3] overflow-hidden bg-ink-800">
-                  <div className="case-photo absolute inset-0"><div className="case-parallax absolute inset-0"><Picture name={photo.name} alt={photo.alt} fill sizes="(min-width:1024px) 400px, (min-width:640px) 90vw, calc(100vw - 40px)" /></div></div>
+                {/* no celular a foto é mais baixa, para a pessoa rolar menos */}
+                <div className="relative aspect-[8/5] overflow-hidden bg-ink-800 sm:aspect-[4/3]">
+                  <div className={`case-photo absolute inset-0 ${photo.narrow ? 'case-still' : ''}`}><div className="case-parallax absolute inset-0"><Picture name={photo.name} alt={photo.alt} fill sizes="(min-width:1024px) 400px, (min-width:640px) 90vw, calc(100vw - 40px)" position={photo.position} narrow={photo.narrow} /></div></div>
                 </div>
                 <div className="relative flex flex-1 flex-col p-6 md:p-7">
                   <span aria-hidden="true" className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-brand-500 via-brand-500/40 to-transparent md:inset-x-7" />
