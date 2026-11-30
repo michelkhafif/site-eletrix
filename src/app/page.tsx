@@ -1,7 +1,7 @@
 import { pageMeta } from '@/lib/seo';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { organizationLd, websiteLd } from '@/lib/jsonld';
-import { BASE_PATH } from '@/config/site';
+import { BASE_PATH, site } from '@/config/site';
 import { Hero, LogoStrip } from '@/components/sections/home';
 import { WhichCase, HubFeature, Journey, Stations, Why, SwitchOperator, AppSection, Testimonials, PressSection, HomeDuvidas } from '@/components/sections/HomeSections';
 import { FinalContact } from '@/components/sections/FinalContact';
@@ -13,7 +13,7 @@ export const metadata = pageMeta('/');
 
 /** Âncoras do site anterior que ainda circulam em links: cada uma leva ao lugar novo. */
 const oldAnchors: Record<string, string> = {
-  '#solutions': '#solucoes', '#portfolio': '#estacoes', '#cases': '#depoimentos', '#faq': '#duvidas',
+  '#solutions': '#solucoes', '#portfolio': '#estacoes', '#cases': site.flags.showPlaceholderTestimonials ? '#depoimentos' : '#estacoes', '#faq': '#duvidas',
   '#media': '/imprensa/', '#partners': '/parceiros/', '#sobre': '/sobre/',
 };
 const legacyHashes = `(function(){var t=${JSON.stringify(oldAnchors)}[location.hash];if(t)location.replace(t.charAt(0)==='#'?t:${JSON.stringify(BASE_PATH)}+t)})()`;

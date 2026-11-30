@@ -45,6 +45,8 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
   const [status, setStatus] = useState<Status>('idle');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [hurried, setHurried] = useState(false);
+  /** o que a pessoa preencheu, em texto, para seguir por outro caminho se o envio falhar */
+  const [filled, setFilled] = useState('');
   const since = useRef(0);
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { since.current = Date.now(); }, []);
@@ -130,7 +132,9 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
       'Página de origem': origin ?? (typeof location !== 'undefined' ? location.pathname : ''),
       'Aviso de privacidade': 'Exibido junto ao botão de envio',
     };
-    // sem resposta em 15 segundos, mostra o erro com a saída pelo WhatsApp
+    setFilled(['Nome', 'Telefone ou WhatsApp', 'E-mail', 'Perfil', 'Interesse', 'Empreendimento ou condomínio', 'Endereço', 'Mensagem']
+      .map((k) => `${k}: ${payload[k]}`).join('\n'));
+    // sem resposta em 15 segundos, mostra o erro com a saída pelo WhatsApp ou por e-mail
     const control = new AbortController();
     const timeout = setTimeout(() => control.abort(), 15000);
     try {
@@ -229,10 +233,17 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
         </p>
         {hurried && <p role="alert" className="mt-3 rounded-xl border border-amber-500/50 bg-amber-50 p-3 text-sm text-ink-900">Foi rápido demais. Confira os dados e clique em enviar mais uma vez.</p>}
         {status === 'error' && (
-          <p role="alert" className="mt-3 rounded-xl border border-red-600/40 bg-red-50 p-3 text-sm text-red-800">
-            Não foi possível enviar agora. Seus dados continuam preenchidos: tente de novo ou{' '}
-            <a className="font-semibold underline" href={whatsappLink(message)} target="_blank" rel="noopener noreferrer">fale com a gente no WhatsApp</a>.
-          </p>
+          <div role="alert" className="mt-3 rounded-xl border border-red-600/40 bg-red-50 p-3 text-sm text-red-800">
+            <p>Não foi possível enviar agora. Seus dados continuam preenchidos: envie por um destes caminhos, já com tudo escrito, ou tente de novo.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <a className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-ink-900 px-4 font-semibold text-white hover:bg-ink-800" href={whatsappLink(`${message}\n\n${filled}`)} target="_blank" rel="noopener noreferrer">
+                <WhatsAppGlyph size={17} /> Enviar pelo WhatsApp
+              </a>
+              <a className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink-900/30 bg-white px-4 font-semibold text-ink-900 hover:border-ink-900" href={`mailto:${site.form.recipient}?subject=${encodeURIComponent('Contato pelo site')}&body=${encodeURIComponent(filled)}`}>
+                <Icon name="mail" size={17} /> Enviar por e-mail
+              </a>
+            </div>
+          </div>
         )}
       </div>
     </form>

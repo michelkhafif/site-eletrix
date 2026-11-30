@@ -76,8 +76,8 @@ export default function PrivacyPage() {
       <h2>8. Seus direitos</h2>
       <p>Nos termos do art. 18 da LGPD, você pode, a qualquer momento: confirmar se tratamos seus dados; acessá-los; corrigir dados incompletos ou desatualizados; pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários; pedir a portabilidade; saber com quem compartilhamos; e revogar o consentimento.</p>
       <p>Para exercer qualquer desses direitos, escreva para <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>. Responderemos dentro do prazo legal. Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
-      {/* TODO: nomear o encarregado (DPO) antes do lançamento (REDESIGN-PENDENCIAS.md) */}
-      <p data-pendente="dpo"><strong>Encarregado pelo tratamento de dados pessoais:</strong> a ser indicado pela Eletrix. Até lá, os pedidos são recebidos pelo e-mail acima.</p>
+      {/* nomear o encarregado (DPO) e publicar o nome aqui: ver REDESIGN-PENDENCIAS.md */}
+      <p data-pendente="dpo"><strong>Encarregado pelo tratamento de dados pessoais:</strong> pedidos e dúvidas sobre os seus dados são recebidos pelo e-mail acima.</p>
 
       <h2>9. Segurança</h2>
       <p>Adotamos medidas técnicas e administrativas razoáveis para proteger os dados contra acesso não autorizado, perda e alteração. Nenhum sistema é totalmente imune a riscos, e, em caso de incidente relevante, seguiremos o que determina a LGPD.</p>

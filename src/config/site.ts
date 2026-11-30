@@ -96,8 +96,9 @@ export const site = {
   flags: {
     /** Ativar quando as estações marcadas "Depois" no CSV entrarem no ar */
     showStationsComingLater: false,
-    /** Depoimentos provisórios: trocar por reais antes do lançamento oficial */
-    showPlaceholderTestimonials: true,
+    /** Depoimentos provisórios (inventados para o desenho da seção): nunca aparecem no site de produção.
+        Quando houver depoimentos reais em src/data/content.ts, troque por `true`. */
+    showPlaceholderTestimonials: env !== 'production',
   },
 } as const;
 

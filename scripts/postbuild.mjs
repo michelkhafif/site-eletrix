@@ -26,7 +26,7 @@ if (production) {
   if (pathname === '/' && !hostname.endsWith('github.io')) fs.writeFileSync(path.join(OUT, 'CNAME'), `${hostname}\n`);
   console.log('postbuild: produção, robots.txt liberado e sitemap.xml com', Object.keys(pages).length, 'URLs');
   const config = fs.readFileSync(path.join(ROOT, 'src/config/site.ts'), 'utf8');
-  if (/showPlaceholderTestimonials:\s*true/.test(config)) {
+  if (/showPlaceholderTestimonials:\s*true,/.test(config)) {
     console.warn('\n  ATENÇÃO: os depoimentos PROVISÓRIOS estão visíveis nesta versão de produção.\n  Troque-os por depoimentos reais ou use showPlaceholderTestimonials: false (ver GO-LIVE.md).\n');
   }
 } else {
