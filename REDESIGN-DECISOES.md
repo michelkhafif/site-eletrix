@@ -408,3 +408,51 @@ Tabela de cookies, bases legais atualizadas, ANPD, data de 29/11/2026. O encarre
 Aplicado: 404 com desenho, busca dos destinos, início e WhatsApp; o atalho "Pular para o conteúdo" agora leva o foco; "voltar ao topo" (só ao subir, à esquerda); `Organization` + `LocalBusiness` com endereço, telefones e horários do suporte, logo em PNG; rodapé com quatro garantias já ditas no site e "Preferências de cookies"; impressão limpa; limite de tempo no formulário; eventos de conversão; política de referência. Conferido e mantido: migalhas com `BreadcrumbList` nas páginas internas, ícones e manifest, `noopener`, nada em `http`.
 
 Fora, com motivo: teste de resultados avançados do Google (precisa do site publicado: fazer no lançamento); horário do escritório (não informado); página offline e instalação como aplicativo (sem ganho para este site); chat ao vivo e newsletter (não há operação para sustentar); outros idiomas.
+
+---
+
+# Rodada 6 (final, 29 e 30/11/2026)
+
+## C-1 Foto do Eletrix Hub
+- **Causa:** o GSAP arredonda para número inteiro o `stroke-dashoffset`, que aqui vai de 1 a 0. O traço ficava parado e saltava de uma vez no meio do caminho. O mesmo defeito atingia o símbolo do fechamento. Correção: `autoRound: false`.
+- **Segunda causa:** a cena só terminava com o centro da foto a 42% da tela; na posição em que a pessoa para para olhar, a ponta de luz ficava estacionada no canto (o ponto do print). Agora termina com o topo da foto a 24% (28% no celular).
+- **Camadas:** moldura parada (mede a rolagem), camada que chega com a rolagem (sobe e cresce de leve, para a entrada ser visível) e camada que se inclina com o mouse. A ponta e o halo passaram para a mesma linha do tempo do traço.
+
+## C-2 Tela de bloqueio no app
+- Ordem final: mapa, recarga, **tela de bloqueio**, estações, carteira, perfil.
+- Barra de status: saíram a operadora, o silencioso e a bateria fraca; entraram os mesmos ícones das outras telas. Sem "9:41", porque o relógio grande da própria tela marca 10:42. O papel de parede foi refeito só nas caixas dos ícones. O conteúdo da tela não mudou.
+
+## C-3 Menu do celular
+- **Causa reproduzida:** um toque no menu antes de o JavaScript carregar era descartado, em qualquer página. Em `/contato/` a foto de fundo ainda pedia prioridade alta e disputava a conexão com os scripts. Agora o toque fica anotado (o botão pulsa) e a gaveta abre assim que a página assume; a foto de fundo perdeu a prioridade.
+- **Proteção para o iPhone (não reproduzida em emulação):** o menu abre quando o dedo sai da tela, sem depender do clique sintetizado; abrir o menu tira o foco do campo (fecha o teclado); ao sair do formulário, a página se reacomoda, porque o Safari pode deixar o cabeçalho deslocado da área de toque depois do teclado.
+
+## C-4 "Qual é o seu caso?"
+- Abaixo de 640 px as fotos passaram de 4:3 para 8:5 (17% mais baixas).
+- Foto nova do síndico sem corte; 56 px da parede foram espelhados à esquerda para a primeira placa não encostar na borda.
+
+## C-5 Carrossel de prédios 💡
+- **Alternativa A, Embla Carousel (sob demanda):** pronta, com inércia e laço; cerca de 7 KB, mas o laço exige os 15 cartões no HTML e a profundidade seria um complemento por cima.
+- **Alternativa B, código próprio (escolhida):** um número só (a posição) define lugar, escala, escurecimento, legenda e brilho de cada cartão; mola criticamente amortecida que parte com a velocidade do gesto (inércia e encaixe no mesmo movimento); 9 cartões no HTML; sem dependência nova.
+- Cartões quadrados mantidos (a foto do Pinheiros Corporate tem só 300 × 240 px; um formato em pé a cortaria ainda mais). Ela foi ampliada uma única vez, ao dobro, com filtro melhor que o do navegador.
+- Central com 76% da largura no celular; no computador, até 480 px. Vizinhos a 78% do tamanho, mais escuros e atrás.
+- A passagem automática volta 2,5 s depois do gesto (mais os 3 s do intervalo). **A pausa com o mouse parado em cima saiu:** não estava na lista de pausas pedida e fazia o carrossel parecer travado. Continuam o botão de pausa, o foco do teclado, a aba escondida e fora da tela.
+- No celular as setas ficam só para teclado e leitor de tela; quem troca é o arraste (as bolinhas informam).
+
+## C-6 Descrições na gaveta
+- Nome em destaque e a descrição embaixo, menor (13 px) e em cinza azulado. No mega menu: "Recarga tarifada para corporativos e shoppings." e "Recarga coletiva para residenciais e hotéis."
+
+## C-7 "g" de "vaga"
+- O título ganhou 0,2 em de folga embaixo, devolvida por margem negativa. Tamanho, quebras e posição iguais. Funciona também no Safari, que não conhece `overflow-clip-margin`.
+
+## C-8 Hero no celular
+- Abaixo de 640 px o título e os botões descem a altura da linha economizada (20,9 px); o véu escuro desce junto, para aparecer mais da foto. Números e foto não se moveram.
+- Para caber em uma linha, só essa frase encolhe em telas estreitas: 14,0 px em 360, 14,7 px em 375, 15,2 px (original) a partir de 390.
+- Entre 640 e 1023 px a frase também quebrava; com o texto novo cabe em uma linha.
+
+## C-9 Google
+- **O arquivo do prompt vai só até o C-8: o texto do C-9 não chegou.** Fiz o que protege e melhora o site no Google, sem mudar nada visível:
+  - a marca de verificação do Search Console que estava no site antigo foi mantida (sem ela a propriedade deixaria de ser verificada);
+  - nome do site e nomes alternativos ("Eletrix Hub", "eletrix.mobi") nos dados estruturados;
+  - ícone de 192 px declarado (o Google usa múltiplos de 48);
+  - as páginas de redirecionamento dos endereços antigos deixaram de levar `noindex` em produção, para a relevância passar às novas;
+  - `sitemap.xml`, `robots.txt` e canônicos em `https://eletrix.mobi`.
