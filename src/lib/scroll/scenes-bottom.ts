@@ -73,8 +73,8 @@ export const closing: Scene = (el) => {
   gsap.fromTo(card, { y: 64, scale: 0.94, transformOrigin: '50% 0%' }, { y: 0, scale: 1, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 46%', scrub: 0.6 } });
   scrubbed({ trigger: el, start: 'top 82%', end: 'top 18%', scrub: 0.8, onUpdate: (s) => seal.toggleAttribute('data-full', s.progress > 0.985) }, (tl) => tl
     .fromTo(seal.querySelector('.seal-in'), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, 0)
-    .fromTo(q(seal, '.seal-arc'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7 }, 0.7)
-    .fromTo(q(seal, '.seal-ring'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55 }, 1.15)
+    .fromTo(q(seal, '.seal-arc'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, autoRound: false, duration: 0.7 }, 0.7)
+    .fromTo(q(seal, '.seal-ring'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, autoRound: false, duration: 0.55 }, 1.15)
     .fromTo(seal.querySelector('.seal-out'), { scaleX: 0 }, { scaleX: 1, duration: 0.8 }, 1.6), { ease: 'none' });
   return () => seal.removeAttribute('data-full');
 };

@@ -4,7 +4,7 @@
  */
 export const sceneStyles = `
 /* O que se move ganha camada própria enquanto a sua cena está na tela: o navegador recompõe em vez de redesenhar */
-[data-near] :is([data-card], .case-parallax, .hub-parallax, .hero-zoom, .hero-dim, .hero-lift, .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .why-zoom, .why-body, .why-bar, .why-curtain, .why-inset, .switch-card, .switch-card li, .vaga-photo, .vaga-dim, .map-base, .journey-fill, .journey-tip, .cable-fill, .cable-tip, .bar-fill, .ring-half i, .ring-head, .seal-in, .seal-out) { will-change: transform, opacity; }
+[data-near] :is([data-card], .case-parallax, .hub-parallax, .hub-arrive, .hub-halo, .hero-zoom, .hero-dim, .hero-lift, .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .why-zoom, .why-body, .why-bar, .why-curtain, .why-inset, .switch-card, .switch-card li, .vaga-photo, .vaga-dim, .map-base, .journey-fill, .journey-tip, .cable-fill, .cable-tip, .bar-fill, .ring-half i, .ring-head, .seal-in, .seal-out) { will-change: transform, opacity; }
 [data-near] :is(.map-lines svg, .hub-trace) { will-change: transform; }
 .closing[data-near] > section { will-change: transform; }
 
@@ -33,7 +33,7 @@ export const sceneStyles = `
 @keyframes hub-drift { from { transform: translate3d(0, -30px, 0) scale(1.14); } to { transform: translate3d(0, 30px, 0) scale(1.14); } }
 
 /* Foco do teclado dentro de uma cena: o conteúdo fica no estado final, legível e no lugar */
-[data-focus] :is([data-card], .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .switch-card, .switch-card li, .why-body, .why-inset, .hero-lift), .closing[data-focus] > section { opacity: 1 !important; transform: none !important; animation: none !important; }
+[data-focus] :is([data-card], .hub-arrive, .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .switch-card, .switch-card li, .why-body, .why-inset, .hero-lift), .closing[data-focus] > section { opacity: 1 !important; transform: none !important; animation: none !important; }
 
 .journey[data-live] .journey-node, .journey[data-live] .journey-on, .journey[data-live] .journey-icon { transition: opacity 340ms ease, transform 560ms var(--ease-spring), scale 560ms var(--ease-spring); }
 
@@ -53,10 +53,6 @@ export const sceneStyles = `
   .case-card { transition: transform 420ms var(--ease-spring); }
   .case-card:active { transform: scale(0.975); transition-duration: 120ms; }
 }
-
-[data-scene='hub'][data-scene-ready] .hub-head { opacity: 1; transition: opacity 400ms ease; }
-
-[data-scene='hub'][data-scene-ready] .hub-photo[data-full] .hub-head { opacity: 0; }
 
 .app-grid[data-armed] .ring-head { opacity: 1; }
 

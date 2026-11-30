@@ -124,16 +124,22 @@ export function HubFeature() {
             <p className="mt-5 text-[0.97rem] text-fg-muted">Quer os detalhes do modelo? <Link href="/eletrix-hub/" className="font-semibold text-brand-400 underline underline-offset-4 hover:no-underline">Ver como funciona o Hub</Link></p>
           </div>
           <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-            <div className="hub-photo relative aspect-[4/5]" data-tilt="4">
-              <span aria-hidden="true" className="hub-halo" />
-              <div className="absolute inset-0 overflow-hidden rounded-3xl shadow-lift ring-1 ring-white/10">
-                <div className="hub-parallax absolute inset-0"><Picture name="totem-orelhao" alt="Dois totens orelhão Eletrix com carregadores, ao lado de um carro elétrico carregando" fill sizes="(min-width:1024px) 480px, 90vw" position="42% 16%" /></div>
-                <div className="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" />
+            {/* três camadas, para um efeito não brigar com o outro: a moldura fica parada (é ela que mede a rolagem),
+                a de dentro chega com a rolagem e a última se inclina com o mouse */}
+            <div className="hub-photo relative aspect-[4/5]" data-tilt-area>
+              <div className="hub-arrive absolute inset-0">
+                <div className="hub-tilt absolute inset-0" data-tilt="4">
+                  <span aria-hidden="true" className="hub-halo" />
+                  <div className="absolute inset-0 overflow-hidden rounded-3xl shadow-lift ring-1 ring-white/10">
+                    <div className="hub-parallax absolute inset-0"><Picture name="totem-orelhao" alt="Dois totens orelhão Eletrix com carregadores, ao lado de um carro elétrico carregando" fill sizes="(min-width:1024px) 480px, 90vw" position="42% 16%" /></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-ink-950/45 via-transparent to-transparent" />
+                  </div>
+                  {/* a luz que contorna a foto, parente da cobrinha do hero */}
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 400 500" preserveAspectRatio="none" className="hub-trace">
+                    {['hub-line', 'hub-head hub-head-glow', 'hub-head hub-head-core'].map((c) => <path key={c} className={c} pathLength={1} d="M20 1.5H380A18.5 18.5 0 0 1 398.5 20V480A18.5 18.5 0 0 1 380 498.5H20A18.5 18.5 0 0 1 1.5 480V20A18.5 18.5 0 0 1 20 1.5Z" />)}
+                  </svg>
+                </div>
               </div>
-              {/* a luz que contorna a foto, parente da cobrinha do hero */}
-              <svg aria-hidden="true" focusable="false" viewBox="0 0 400 500" preserveAspectRatio="none" className="hub-trace">
-                {['hub-line', 'hub-head hub-head-glow', 'hub-head hub-head-core'].map((c) => <path key={c} className={c} pathLength={1} d="M20 1.5H380A18.5 18.5 0 0 1 398.5 20V480A18.5 18.5 0 0 1 380 498.5H20A18.5 18.5 0 0 1 1.5 480V20A18.5 18.5 0 0 1 20 1.5Z" />)}
-              </svg>
             </div>
           </div>
         </div>

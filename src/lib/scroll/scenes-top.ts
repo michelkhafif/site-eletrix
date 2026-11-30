@@ -40,11 +40,18 @@ export const cases: Scene = (el, { wide }) => {
  */
 export const hub: Scene = (el, { wide }) => {
   const box = el.querySelector<HTMLElement>('.hub-photo')!;
-  const trace = { trigger: box, start: 'top 84%', end: wide ? 'center 42%' : 'center 46%', scrub: 0.8 };
-  const full = (on: boolean) => box.toggleAttribute('data-full', on);
-  scrubbed({ ...trace, onUpdate: (s) => full(s.progress > 0.985) }, (tl) => tl
-    .fromTo(q(box, '.hub-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0 }, 0)
-    .fromTo(q(box, '.hub-head'), { strokeDashoffset: 0.07 }, { strokeDashoffset: -0.93 }, 0), { ease: 'none', duration: 1 });
+  // termina com a foto já bem à vista: é nessa posição que quem chega pelo menu "Eletrix Hub" a encontra
+  const trace = { trigger: box, start: 'top 90%', end: wide ? 'top 24%' : 'top 28%', scrub: 0.6 };
+  const heads = q(box, '.hub-head');
+  // autoRound: false — sem isso o GSAP arredonda o deslocamento (que vai de 1 a 0) para inteiros e o traço salta
+  scrubbed(trace, (tl) => tl
+    .fromTo(box.querySelector('.hub-arrive'), { y: wide ? 84 : 48, scale: 0.93 }, { y: 0, scale: 1, ease: 'power2.out', duration: 0.7 }, 0)
+    .fromTo(q(box, '.hub-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, autoRound: false, duration: 1 }, 0)
+    .fromTo(heads, { strokeDashoffset: 0.07 }, { strokeDashoffset: -0.93, autoRound: false, duration: 1 }, 0)
+    .fromTo(heads, { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0)
+    // a volta se completa: a ponta apaga e o contorno inteiro acende
+    .to(heads, { opacity: 0, duration: 0.1 }, 0.9)
+    .fromTo(box.querySelector('.hub-halo'), { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.8), { ease: 'none' });
   if (!cssScroll()) gsap.fromTo(box.querySelector('.hub-parallax'), { yPercent: -6, scale: 1.14 },
     { yPercent: 6, scale: 1.14, ease: 'none', scrollTrigger: { trigger: box, start: 'top bottom', end: 'bottom top', scrub: 0.3 } });
 
