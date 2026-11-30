@@ -16,13 +16,16 @@ type Props = {
   nextLabel: string;
   className?: string;
   children?: React.ReactNode;
+  /** No celular, só as bolinhas (quem troca é o arraste); as setas ficam para o teclado e o leitor de tela */
+  swipeOnly?: boolean;
 };
 
 /** Voltar e avançar, com as bolinhas entre eles: cinzas, e a da posição atual em azul. */
-export function CarouselControls({ count, current, onPrev, onNext, onSelect, names, previousLabel, nextLabel, className = '', children }: Props) {
+export function CarouselControls({ count, current, onPrev, onNext, onSelect, names, previousLabel, nextLabel, className = '', children, swipeOnly = false }: Props) {
+  const arrow = swipeOnly ? `${carouselButton} max-md:sr-only max-md:focus-visible:not-sr-only max-md:focus-visible:!grid max-md:focus-visible:!h-11 max-md:focus-visible:!w-11` : carouselButton;
   return (
     <div className={`flex items-center justify-center gap-2 sm:gap-4 ${className}`}>
-      <button type="button" className={carouselButton} onClick={onPrev} aria-label={previousLabel}><Icon name="arrowRight" size={19} className="rotate-180" /></button>
+      <button type="button" className={arrow} onClick={onPrev} aria-label={previousLabel}><Icon name="arrowRight" size={19} className="rotate-180" /></button>
       <ul className={`dots items-center ${count > 8 ? 'hidden md:flex' : 'flex'}`}>
         {Array.from({ length: count }, (_, i) => (
           <li key={i}>
@@ -36,7 +39,7 @@ export function CarouselControls({ count, current, onPrev, onNext, onSelect, nam
           {Array.from({ length: count }, (_, i) => <i key={i} data-current={i === current || undefined} />)}
         </span>
       )}
-      <button type="button" className={carouselButton} onClick={onNext} aria-label={nextLabel}><Icon name="arrowRight" size={19} /></button>
+      <button type="button" className={arrow} onClick={onNext} aria-label={nextLabel}><Icon name="arrowRight" size={19} /></button>
       {children}
     </div>
   );

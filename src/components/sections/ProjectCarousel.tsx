@@ -3,88 +3,130 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNo
 import { Icon } from '@/components/ui/Icon';
 import { CarouselControls, carouselButton } from './CarouselControls';
 import { useCarouselClock } from './useCarouselClock';
+import { depthAt, FLICK, mod, projectedStop, RADIUS, spring, STIFFNESS, transformOf } from './depth';
 
-type Slide = { name: string; label: string; node: ReactNode };
-type View = { pos: number; from: number; to: number };
+type Slide = { name: string; place: string; photo: ReactNode };
 
-/** Duração de cada passagem (as mesmas do CSS), com uma folga para retirar os cartões que saíram. */
-const SETTLE = { auto: 960, manual: 700 };
-const mod = (a: number, n: number) => ((a % n) + n) % n;
+/** Depois de mexer no carrossel, a passagem automática espera este tempo para voltar. */
+const HOLD = 2500;
 
 /**
- * Carrossel de ponta a ponta, em laço infinito, com poucos cartões no HTML: só os que cabem na tela, mais um
- * de folga de cada lado. A cada passo, os cartões que vão aparecer entram antes (com a foto já decodificada),
- * todos andam juntos em uma única transição de transform e os que saíram são retirados no fim.
- * Avança a cada 3 segundos; pausa com o mouse, o foco, a aba escondida, fora da tela ou pelo botão.
- * Também por setas, bolinhas, teclado e arraste.
+ * Carrossel em profundidade, em laço infinito: o prédio do centro fica maior e à frente; os vizinhos encolhem,
+ * escurecem e vão para trás conforme se afastam. Tudo sai de um único número, a posição (em cartões, com casas
+ * decimais), por isso tamanho e profundidade acompanham o gesto sem saltos.
+ *
+ * - arraste (dedo ou mouse) e trackpad movem a posição junto com o gesto; ao soltar, uma mola criticamente
+ *   amortecida continua com a velocidade do gesto e assenta no cartão mais próximo;
+ * - só existem no HTML os cartões à vista e a folga (9), pintados direto no estilo, só com transform e opacity;
+ * - avança sozinho a cada 3 segundos; pausa durante o gesto e alguns segundos depois, fora da tela, com a aba
+ *   escondida, com o foco do teclado ou pelo botão;
+ * - com movimento reduzido: não anda sozinho, não tem inércia e a troca é direta.
  */
 export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; title: string; label: string }) {
   const n = slides.length;
-  // antes de medir a tela, uma janela que serve até 1920 px
-  const [view, setView] = useState<View>({ pos: 0, from: -2, to: 5 });
-  const [hover, setHover] = useState(false);
+  /** o cartão mais próximo do centro: só ele passa pelo React; o movimento não */
+  const [base, setBase] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [held, setHeld] = useState(false);
   const [announce, setAnnounce] = useState('');
   const [near, setNear] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  /** cartões que precisam existir à esquerda e à direita do atual, e a largura de um passo */
-  const reach = useRef({ left: 2, right: 5, step: 320 });
-  const target = useRef<number | null>(null);
-  const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const start = useRef<{ x: number; y: number; id: number; moved: boolean } | null>(null);
-  const viewRef = useRef(view);
-  viewRef.current = view;
 
-  const resting = useCallback((pos: number): View => ({ pos, from: pos - reach.current.left, to: pos + reach.current.right }), []);
+  const pos = useRef(0);
+  const goal = useRef(0);
+  const speed = useRef(0);
+  const frame = useRef(0);
+  const shown = useRef(0);
+  /** largura do cartão em px (0 até a primeira medida: aí as posições saem do CSS) */
+  const size = useRef(0);
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const gesture = useRef<{ id: number; x: number; y: number; from: number; on: boolean; trail: [number, number][] } | null>(null);
+  const dragged = useRef(false);
 
-  /** Anda até a posição pedida: primeiro garante os cartões do caminho, depois move. */
-  const moveTo = useCallback((pos: number, mode: 'auto' | 'manual') => {
+  /** Escreve no estilo de cada cartão o lugar, o tamanho e a luz da posição atual. */
+  const paint = useCallback(() => {
+    const cards = track.current?.children;
+    if (!cards) return;
+    for (let i = 0; i < cards.length; i++) {
+      const card = cards[i] as HTMLElement;
+      const p = Number(card.dataset.p);
+      const d = depthAt(p - pos.current);
+      card.style.transform = transformOf(d, size.current);
+      card.style.opacity = String(d.opacity);
+      card.style.zIndex = String(d.layer);
+      const [, shade, caption, glow] = card.firstElementChild!.children as unknown as HTMLElement[];
+      shade.style.opacity = String(d.shade);
+      caption.style.opacity = String(d.caption);
+      glow.style.opacity = String(d.glow);
+      card.toggleAttribute('data-current', p === Math.round(pos.current));
+    }
+    // cruzou a metade do caminho: o React troca os cartões das pontas
+    const now = Math.round(pos.current);
+    if (now !== shown.current) { shown.current = now; setBase(now); }
+  }, []);
+
+  const moving = useCallback((on: boolean) => { track.current?.toggleAttribute('data-moving', on); }, []);
+
+  const stop = useCallback(() => { cancelAnimationFrame(frame.current); frame.current = 0; }, []);
+
+  /** Vai até um cartão, partindo da posição e da velocidade atuais. */
+  const glide = useCallback((to: number, stiffness: number, velocity = 0) => {
+    stop();
+    goal.current = to;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      pos.current = to; speed.current = 0; moving(false); paint();
+      return;
+    }
+    const move = spring(pos.current, to, velocity, stiffness);
+    let start = 0;
+    moving(true);
+    const step = (time: number) => {
+      start ||= time;
+      const { x, v, done } = move((time - start) / 1000);
+      pos.current = x;
+      speed.current = v;
+      paint();
+      if (done) { frame.current = 0; moving(false); }
+      else frame.current = requestAnimationFrame(step);
+    };
+    frame.current = requestAnimationFrame(step);
+  }, [moving, paint, stop]);
+
+  const hold = useCallback(() => {
+    setHeld(true);
+    clearTimeout(holdTimer.current);
+    holdTimer.current = setTimeout(() => setHeld(false), HOLD);
+  }, []);
+
+  const say = useCallback((p: number) => { const i = mod(p, n); setAnnounce(`${slides[i].name}, ${i + 1} de ${n}`); }, [n, slides]);
+
+  /** Pedido da pessoa (setas, bolinhas, teclado, clique em um vizinho). */
+  const go = useCallback((to: number) => { hold(); say(to); glide(to, STIFFNESS.manual, speed.current); }, [glide, hold, say]);
+  const stepBy = (delta: number) => go(Math.round(frame.current ? goal.current : pos.current) + delta);
+  /** Vai até um prédio pelo caminho mais curto. */
+  const select = (i: number) => {
+    const from = Math.round(pos.current);
+    let delta = i - mod(from, n);
+    if (delta > n / 2) delta -= n;
+    if (delta < -n / 2) delta += n;
+    go(from + delta);
+  };
+
+  // mede o cartão (e de novo quando a janela muda); os cartões novos são pintados antes de aparecer
+  useLayoutEffect(() => {
     const el = track.current;
     if (!el) return;
-    clearTimeout(settle.current);
-    el.dataset.mode = mode;
-    el.dataset.moving = '';
-    const now = viewRef.current;
-    const { left, right } = reach.current;
-    const next = { pos: now.pos, from: Math.min(now.from, Math.min(now.pos, pos) - left), to: Math.max(now.to, Math.max(now.pos, pos) + right) };
-    target.current = pos;
-    viewRef.current = next;
-    setView(next);
-    settle.current = setTimeout(() => {
-      delete el.dataset.moving;
-      setView((v) => resting(v.pos));
-    }, SETTLE[mode]);
-  }, [resting]);
-
-  // os cartões novos já estão na página, na posição antiga: agora todos partem juntos
-  useLayoutEffect(() => {
-    if (target.current === null) return;
-    const pos = target.current;
-    target.current = null;
-    void track.current?.offsetWidth;
-    setView((v) => ({ ...v, pos }));
-  }, [view]);
-  useEffect(() => () => clearTimeout(settle.current), []);
-
-  useEffect(() => {
-    const box = viewport.current;
-    if (!box) return;
-    const measure = () => {
-      const card = track.current?.firstElementChild as HTMLElement | null;
-      if (!card || !card.offsetWidth) return;
-      const step = card.offsetWidth + (window.innerWidth >= 1280 ? 20 : window.innerWidth >= 768 ? 16 : 12);
-      const lead = Math.max(window.innerWidth < 768 ? 20 : 32, (box.clientWidth - 1240) / 2 + 32);
-      reach.current = { step, left: Math.ceil(lead / step) + 1, right: Math.ceil((box.clientWidth - lead) / step) + 1 };
-      setView((v) => resting(v.pos));
-    };
+    const measure = () => { size.current = el.offsetHeight; paint(); };
     const ro = new ResizeObserver(measure);
-    ro.observe(box);
+    ro.observe(el);
     return () => ro.disconnect();
-  }, [resting]);
+  }, [paint]);
+  useLayoutEffect(() => { paint(); }, [base, paint]);
+  useEffect(() => () => { stop(); clearTimeout(holdTimer.current); }, [stop]);
 
-  // as fotos só são pedidas quando o carrossel se aproxima, e decodificadas antes de entrarem em cena
+  // as fotos só são pedidas quando o carrossel se aproxima, e decodificadas antes de chegarem ao centro
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -99,66 +141,104 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
       img.loading = 'eager';
       img.decode().catch(() => {});
     });
-  }, [near, view.from, view.to]);
+  }, [near, base]);
 
-  const current = mod(view.pos, n);
-  const say = (pos: number) => { const i = mod(pos, n); setAnnounce(`${slides[i].name}, ${i + 1} de ${n}`); };
+  // trackpad (e roda inclinada): o gesto horizontal move o carrossel; o vertical continua rolando a página
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let from: number | null = null;
+    const wheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); // também impede o "voltar página" do navegador
+      if (!size.current) return;
+      if (from === null) { stop(); from = pos.current; }
+      pos.current += (e.deltaX * (e.deltaMode === 1 ? 16 : 1)) / (size.current * depthAt(1).x);
+      speed.current = 0;
+      hold();
+      moving(true);
+      paint();
+      clearTimeout(timer);
+      // o gesto parou: assenta no cartão mais próximo, com um empurrão no sentido do movimento
+      timer = setTimeout(() => {
+        const travelled = pos.current - from!;
+        let to = Math.round(pos.current);
+        if (to === Math.round(from!) && Math.abs(travelled) > 0.12) to += Math.sign(travelled);
+        from = null;
+        say(to);
+        glide(to, STIFFNESS.manual);
+      }, 110);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => { clearTimeout(timer); el.removeEventListener('wheel', wheel); };
+  }, [glide, hold, moving, paint, say, stop]);
 
-  const go = (delta: number, manual = false) => {
-    const pos = (target.current ?? viewRef.current.pos) + delta;
-    moveTo(pos, manual ? 'manual' : 'auto');
-    if (manual) say(pos);
-  };
-  /** Vai até um prédio pelo caminho mais curto. */
-  const select = (i: number) => {
-    let delta = i - current;
-    if (delta > n / 2) delta -= n;
-    if (delta < -n / 2) delta += n;
-    if (delta) go(delta, true);
-  };
-
-  const clock = useCarouselClock(root, () => go(1), [view.pos], dragging, hover);
+  const clock = useCarouselClock(root, () => glide(Math.round(pos.current) + 1, STIFFNESS.auto), [base], dragging || held);
 
   const down = (e: React.PointerEvent) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    start.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    dragged.current = false;
+    // segurar para o carrossel onde ele está
+    if (frame.current) { stop(); hold(); }
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, from: pos.current, on: false, trail: [[e.timeStamp, e.clientX]] };
   };
   const move = (e: React.PointerEvent) => {
-    const s = start.current, el = track.current;
-    if (!s || !el || s.id !== e.pointerId) return;
-    const dx = e.clientX - s.x;
-    if (!s.moved) {
-      if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - s.y)) return;
-      s.moved = true;
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId || !size.current) return;
+    const dx = e.clientX - g.x;
+    if (!g.on) {
+      // só vira arraste se o gesto for claramente horizontal; o vertical é da página
+      if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return;
+      g.on = true;
+      dragged.current = true;
+      stop();
+      g.x += Math.sign(dx) * 6; // desconta só a folga que separa o toque do arraste, sem salto
+      g.from = pos.current;
       e.currentTarget.setPointerCapture(e.pointerId);
       setDragging(true);
-      clearTimeout(settle.current);
-      el.dataset.mode = 'drag';
-      // cartões de sobra dos dois lados enquanto o dedo manda
-      setView((v) => ({ ...v, from: v.pos - reach.current.left - reach.current.right, to: v.pos + 2 * reach.current.right }));
+      moving(true);
+      clearTimeout(holdTimer.current);
     }
-    el.style.setProperty('--drag', `${dx}px`);
+    g.trail.push([e.timeStamp, e.clientX]);
+    while (g.trail.length > 2 && e.timeStamp - g.trail[0][0] > 100) g.trail.shift();
+    pos.current = g.from - (e.clientX - g.x) / (size.current * depthAt(1).x);
+    // a pintura segue o ritmo da tela, não o dos eventos
+    if (!frame.current) frame.current = requestAnimationFrame(() => { frame.current = 0; paint(); });
   };
   const end = (e: React.PointerEvent) => {
-    const s = start.current, el = track.current;
-    start.current = null;
-    if (!s?.moved || !el) return;
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    if (!g.on) {
+      // parou um movimento no meio (toque sem arraste, ou o gesto era da página): assenta
+      if (!frame.current && Math.abs(pos.current - Math.round(pos.current)) > 0.001) glide(Math.round(pos.current), STIFFNESS.manual);
+      return;
+    }
+    stop();
     setDragging(false);
-    const dx = e.clientX - s.x;
-    const cards = Math.abs(dx) < 36 ? 0 : Math.min(reach.current.right, Math.max(1, Math.round(Math.abs(dx) / reach.current.step)));
-    const pos = viewRef.current.pos + (dx < 0 ? cards : -cards);
-    el.dataset.mode = 'manual';
-    void el.offsetWidth;
-    el.style.removeProperty('--drag');
-    moveTo(pos, 'manual');
-    if (cards) say(pos);
+    const [t0, x0] = g.trail[0];
+    const [t1, x1] = g.trail[g.trail.length - 1];
+    // velocidade nos últimos 100 ms, em cartões por segundo; dedo parado antes de soltar não dá impulso
+    const raw = e.timeStamp - t1 > 90 || t1 === t0 ? 0 : -((x1 - x0) / (t1 - t0)) * 1000 / (size.current * depthAt(1).x);
+    const velocity = Math.max(-FLICK, Math.min(FLICK, raw));
+    const to = projectedStop(pos.current, g.from, velocity);
+    hold();
+    say(to);
+    glide(to, STIFFNESS.fling, velocity);
+  };
+  /** Clique (sem arraste) em um vizinho: ele vem para o centro. */
+  const click = (e: React.MouseEvent) => {
+    if (dragged.current) return;
+    const card = (e.target as Element).closest<HTMLElement>('[data-p]');
+    if (card && Number(card.dataset.p) !== Math.round(pos.current)) go(Number(card.dataset.p));
   };
 
-  const window_ = Array.from({ length: view.to - view.from + 1 }, (_, i) => view.from + i);
+  const current = mod(base, n);
+  const cards = Array.from({ length: RADIUS * 2 + 1 }, (_, i) => base - RADIUS + i);
 
   return (
-    <div ref={root} role="region" aria-roledescription="carrossel" aria-label={label} {...clock.focusProps}
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHover(true)} onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(false)}>
+    <div ref={root} role="region" aria-roledescription="carrossel" aria-label={label} {...clock.focusProps}>
       <div className="container-x flex items-center justify-between gap-4">
         <h3 className="font-display text-[1.35rem] font-bold text-white md:text-2xl">{title}</h3>
         {!clock.reduced && (
@@ -168,24 +248,37 @@ export function ProjectCarousel({ slides, title, label }: { slides: Slide[]; tit
         )}
       </div>
       {/* a lista completa, para leitores de tela e buscadores: o trilho abaixo mostra só alguns de cada vez */}
-      <ul className="sr-only">{slides.map((s) => <li key={s.name}>{s.label}</li>)}</ul>
+      <ul className="sr-only">{slides.map((s) => <li key={s.name}>{s.name}, {s.place}</li>)}</ul>
 
-      <div className="carousel-stage mt-5">
-        <div ref={viewport} className="carousel cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing" tabIndex={0} role="group" aria-label="Use as setas do teclado para ver outros prédios"
-          onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(1, true); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1, true); } }}
-          onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onDragStart={(e) => e.preventDefault()}>
+      <div className="carousel-stage mt-3 md:mt-4">
+        <div ref={viewport} className="carousel cursor-grab touch-pan-y select-none active:cursor-grabbing" tabIndex={0} role="group" aria-label="Use as setas do teclado para ver outros prédios"
+          onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); } }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onClick={click} onDragStart={(e) => e.preventDefault()}>
           <div ref={track} className="carousel-track" aria-hidden="true">
-            {window_.map((p) => (
-              <div key={p} className="carousel-slide" data-index={mod(p, n)} data-current={p === view.pos || undefined} style={{ ['--p' as string]: p - view.pos }}>
-                {slides[mod(p, n)].node}
-              </div>
-            ))}
+            {cards.map((p) => {
+              const s = slides[mod(p, n)];
+              // no HTML pronto (e antes da primeira medida) o lugar já sai certo, calculado em CSS
+              const d = depthAt(p - base);
+              return (
+                <div key={p} className="carousel-slide" data-p={p} data-index={mod(p, n)} data-current={p === base || undefined}
+                  style={{ transform: transformOf(d, 0), opacity: d.opacity, zIndex: d.layer }}>
+                  <article className="relative h-full w-full overflow-hidden rounded-3xl bg-ink-800 ring-1 ring-white/10">
+                    <div className="depth-photo absolute inset-0">{s.photo}<div className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent" /></div>
+                    <span className="depth-shade" style={{ opacity: d.shade }} />
+                    <h4 className="absolute inset-x-0 bottom-0 p-4 font-display text-[1.15rem] font-bold leading-tight text-white md:p-6 md:text-[1.35rem]" style={{ opacity: d.caption }}>
+                      {s.name}<span className="mt-1 block font-sans text-sm font-normal text-white/85">{s.place}</span>
+                    </h4>
+                    <span className="depth-glow" style={{ opacity: d.glow }} />
+                  </article>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
 
-      <CarouselControls className="container-x mt-6" count={n} current={current} names={slides.map((s) => s.name)}
-        onPrev={() => go(-1, true)} onNext={() => go(1, true)} onSelect={select} previousLabel="Prédio anterior" nextLabel="Próximo prédio" />
+      <CarouselControls swipeOnly className="container-x mt-2 min-h-11 md:mt-5" count={n} current={current} names={slides.map((s) => s.name)}
+        onPrev={() => stepBy(-1)} onNext={() => stepBy(1)} onSelect={select} previousLabel="Prédio anterior" nextLabel="Próximo prédio" />
       <p aria-live="polite" className="sr-only">{announce}</p>
     </div>
   );

@@ -287,16 +287,9 @@ export function Stations() {
           label="Prédios com recarga Eletrix"
           slides={carouselProjects.map((p) => ({
             name: p.name,
-            label: `${p.name}, ${p.city}, ${p.uf}`,
-            node: (
-              <article className="relative aspect-square overflow-hidden rounded-2xl bg-ink-800 ring-1 ring-white/10">
-                <Picture name={`q-${p.image}`} alt={p.alt} fill sizes="(min-width:1280px) 384px, (min-width:768px) 336px, (min-width:445px) 320px, 72vw" />
-                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-ink-950/10 to-transparent" />
-                <h4 className="absolute inset-x-0 bottom-0 p-4 font-display text-[1.05rem] font-bold leading-tight text-white md:p-5 md:text-lg">
-                  {p.name}<span className="mt-0.5 block font-sans text-sm font-normal text-white/80">{p.city}, {p.uf}</span>
-                </h4>
-              </article>
-            ),
+            place: `${p.city}, ${p.uf}`,
+            // no celular o cartão do centro ocupa três quartos da tela; 60vw pede a versão de 720 px em telas densas
+            photo: <Picture name={`q-${p.image}`} alt={p.alt} fill sizes="(min-width:1280px) 480px, (min-width:768px) 400px, 60vw" />,
           }))}
         />
       </div>
