@@ -19,6 +19,8 @@ export function CityPage({ city }: { city: City }) {
   const byCity = city.stationCities.map((c) => ({ c, list: places.filter((p) => p.city === c) })).filter((x) => x.list.length);
   const focus = city.focus.map((s) => bySlug(s));
   const others = cities.filter((c) => c.slug !== city.slug);
+  // "o Rio de Janeiro" pede artigo; as demais cidades, não
+  const rio = city.slug === 'rio-de-janeiro';
   return (
     <>
       <JsonLd data={serviceLd({ name: `Recarga de veículos elétricos em ${city.name}`, description: city.lead, path: city.path, areaServed: city.name })} />
@@ -43,7 +45,7 @@ export function CityPage({ city }: { city: City }) {
         </Band>
       ))}
 
-      <Band tone="dark" id="locais" eyebrow="Onde a Eletrix opera" title={`Alguns locais com estações em ${city.stationCities.length > 1 ? 'a região' : city.name}.`} lead="Nomes dos locais com estações em operação, sem endereço. Confira a disponibilidade no app.">
+      <Band tone="dark" id="locais" eyebrow="Onde a Eletrix opera" title={`Alguns locais com estações ${city.stationCities.length > 1 ? 'na região' : `${rio ? 'no' : 'em'} ${city.name}`}.`} lead="Nomes dos locais com estações em operação, sem endereço. Confira a disponibilidade no app.">
         <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
           {byCity.map(({ c, list }) => (
             <div key={c}>
@@ -73,7 +75,7 @@ export function CityPage({ city }: { city: City }) {
           </ul>
         </Container>
       </Section>
-      <CTABand title={`Quer falar com o time sobre ${city.name}?`} text="Conte o seu caso. A Eletrix indica o melhor caminho e agenda a visita técnica." whatsappMessage={city.ctaMessage || wa.default} bg={city.heroImage} />
+      <CTABand title={`Quer falar com o time sobre ${rio ? 'o ' : ''}${city.name}?`} text="Conte o seu caso. A Eletrix indica o melhor caminho e agenda a visita técnica." whatsappMessage={city.ctaMessage || wa.default} bg={city.heroImage} />
     </>
   );
 }
