@@ -24,6 +24,7 @@ const E = '02_Fotos_Eletrix/';
 const R3 = 'rodada-3/';
 const C = R3 + '01_Fotos_Predios_Carrossel/';
 const R4 = 'rodada-4/';
+const R6 = 'rodada-6/';
 const images = {
   'aqwa-por-do-sol': P + '01_Aqwa-Corporate_RJ_por-do-sol.jpg',
   'aqwa-noite': P + '02_Aqwa-Corporate_RJ_noite.jpg',
@@ -64,11 +65,12 @@ const images = {
   'predio-cea': C + '04_Centro-Empresarial-do-Aco_SP_aerea-NOVA.jpg',
   'predio-aqwa': C + '05_AQWA-Corporate_RJ.jpg',
   'predio-cbop': C + '06_CBOP_Castelo-Branco-Office-Park_Barueri_render.jpg',
-  // só a fachada espelhada: o letreiro não cabe inteiro no cartão quadrado
-  'predio-pinheiros-corporate': { file: C + '07_Pinheiros-Corporate_SP.jpg', crop: { left: 430, top: 0, width: 1060, height: 1060 } },
+  // foto nova (rodada 6), com só 300 x 240 px: ampliada uma única vez, no máximo ao dobro, com um filtro melhor que
+  // o do navegador e um leve realce de nitidez. Trocar por um original grande (ver REDESIGN-PENDENCIAS.md)
+  'predio-pinheiros-corporate': { file: R6 + '04_predio_pinheiros-corporate_NOVA.png', enlarge: 2 },
   'predio-jk-square': C + '08_JK-Square_SP_aerea.jpg',
   'predio-river-one': C + '09_River-One_SP.jpg',
-  'predio-spazio-faria-lima': C + '10_Spazio-Faria-Lima_SP.jpg',
+  'predio-spazio-faria-lima': R6 + '05_predio_spazio-faria-lima_NOVA.png',
   'predio-bfl1355': C + '11_BFL1355_SP.jpg',
   'predio-thera': { file: R4 + '13_thera-corporate_foto-nova.png', crop: { left: 66, top: 0, width: 1417, height: 1417 } },
   // abertura da página Sobre: a garagem com as cinco estações, um pouco mais clara
@@ -85,9 +87,15 @@ const images = {
   'app-estacoes': { file: R4 + '10_app_3-lista-de-estacoes.png', statusBar: true, soft: true },
   'app-carteira': { file: R4 + '11_app_4-carteira.png', statusBar: true, soft: true },
   'app-perfil': { file: R4 + '12_app_5-perfil.png', statusBar: true, soft: true },
+  // tela de bloqueio com a recarga em andamento (rodada 6): a barra de status é limpa sem tocar no papel de parede
+  'app-bloqueio': { file: R6 + '02_app_6-tela-bloqueio-carregando.png', lockBar: true, soft: true },
   // "Qual é o seu caso?": três fotos reais, mesmo formato 4:3, enquadradas no carregador
   'caso-morador': { file: R4 + '07_qual-o-seu-caso_morador.png', crop: { left: 188, top: 60, width: 1260, height: 945 } },
-  'caso-sindico': { file: R3 + '02_Fotos_Qual-o-seu-caso/sindico-gestor_carregador-azul-com-placas_horizontal.jpg', crop: { left: 40, top: 40, width: 1176, height: 882 }, tone: { brightness: 1.04, saturation: 1.04 } },
+  // a parede é espelhada alguns pixels à esquerda, para a primeira placa não encostar na borda do cartão
+  'caso-sindico': { file: R6 + '03_qual-o-seu-caso_sindico-gestor_NOVA.png', padLeft: 56, crop: { left: 0, top: 0, width: 1448, height: 1086 } },
+  // celular (foto mais baixa): a foto inteira, para a caixa e o carregador não serem cortados; o objeto escuro da
+  // borda esquerda é coberto com um espelho da própria parede
+  'caso-morador-estreito': { file: R4 + '07_qual-o-seu-caso_morador.png', mirrorLeft: 76 },
   'caso-negocio': { file: E + 'eletrix_hub_garagem.jpg', crop: { left: 55, top: 0, width: 1022, height: 767 }, tone: { brightness: 1.14, saturation: 1.02 } },
 };
 
@@ -97,8 +105,8 @@ const images = {
  */
 const squares = {
   'predio-plaza-centenario': [0.38, 0.2], 'predio-quantum': [0.55, 0.5], 'predio-b500': [0.5, 0.25], 'predio-cea': [0.5, 0.55], 'predio-aqwa': [0.45, 0.5],
-  'predio-cbop': [0.5, 0.4], 'predio-pinheiros-corporate': [0.5, 0.5], 'predio-jk-square': [0.5, 0.4], 'predio-river-one': [0.45, 0.45],
-  'predio-spazio-faria-lima': [0.6, 0.4], 'predio-bfl1355': [0.5, 0.2], 'predio-thera': [0.5, 0.5], 'pinheiros-one-aerea': [0.5, 0.3], 'arquipeo-aerea': [0.5, 0.5],
+  'predio-cbop': [0.5, 0.4], 'predio-pinheiros-corporate': [0.15, 0.5], 'predio-jk-square': [0.5, 0.4], 'predio-river-one': [0.45, 0.45],
+  'predio-spazio-faria-lima': [0.5, 0.1], 'predio-bfl1355': [0.5, 0.2], 'predio-thera': [0.5, 0.5], 'pinheiros-one-aerea': [0.5, 0.3], 'arquipeo-aerea': [0.5, 0.5],
   'faria-lima-financial-center': [0.5, 0.3],
 };
 for (const [name, square] of Object.entries(squares)) {
@@ -112,9 +120,11 @@ const manifest = {};
 
 async function processImage(name, entry) {
   // a entrada é um caminho ou { file, crop, tone }: recorte e ajuste de luz aplicados antes de redimensionar
-  const { file: rel, crop, tone, statusBar, soft, removePortrait, square } = typeof entry === 'string' ? { file: entry } : entry;
+  const { file: rel, crop, tone, statusBar, lockBar, padLeft, mirrorLeft, soft, removePortrait, square, enlarge } = typeof entry === 'string' ? { file: entry } : entry;
   let file = path.join(SRC, rel);
   if (removePortrait) file = await withoutPortrait(file);
+  if (lockBar) file = await cleanLockBar(file);
+  if (padLeft) file = await sharp(file).extend({ left: padLeft, extendWith: 'mirror' }).png().toBuffer();
   if (crop || tone || statusBar) {
     let img = sharp(file).rotate();
     if (crop) img = img.extract(crop);
@@ -128,6 +138,15 @@ async function processImage(name, entry) {
     const side = Math.min(width, height);
     file = await sharp(buffer).extract({ left: Math.round((width - side) * square[0]), top: Math.round((height - side) * square[1]), width: side, height: side }).png().toBuffer();
   }
+  if (enlarge) {
+    const { width } = await sharp(file).metadata();
+    file = await sharp(file).resize({ width: width * enlarge, kernel: 'lanczos3' }).sharpen({ sigma: 0.9, m1: 0.5, m2: 1.6 }).png().toBuffer();
+  }
+  if (mirrorLeft) {
+    const { height } = await sharp(file).metadata();
+    const strip = await sharp(file).extract({ left: mirrorLeft, top: 0, width: mirrorLeft, height }).flop().png().toBuffer();
+    file = await sharp(file).composite([{ input: strip, left: 0, top: 0 }]).png().toBuffer();
+  }
   // cor predominante: aparece no lugar da foto enquanto ela carrega
   const { dominant } = await sharp(file).stats();
   const color = '#' + [dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, '0')).join('');
@@ -137,16 +156,16 @@ async function processImage(name, entry) {
   // a foto do hero ganha uma largura intermediária para o celular
   // as três fotos dos perfis são pedidas cedo no celular: ganham a largura justa (680) e um pouco mais de compressão
   const caso = name.startsWith('caso-');
-  // cartões do carrossel: 400 (tela comum), 560 e 720 (telas densas); nada maior que o cartão pede
-  const wl = square ? [400, 560, 720] : name === 'totem-orelhao' ? [480, 640, 800, 1280] : caso ? [480, 680, 800, 1280] : HERO.includes(name) ? [...WIDTHS, 1920] : WIDTHS;
+  // cartões do carrossel: 400 e 560 (telas comuns), 720 e 960 (telas densas); nada maior que o cartão pede
+  const wl = square ? [400, 560, 720, 960] : name === 'totem-orelhao' ? [480, 640, 800, 1280] : caso ? [480, 680, 800, 1280] : HERO.includes(name) ? [...WIDTHS, 1920] : WIDTHS;
   const ws = wl.filter((w) => w < meta.width);
   const maxW = Math.min(meta.width, wl[wl.length - 1]);
   if (!ws.includes(maxW)) ws.push(maxW);
   ws.sort((a, b) => a - b);
   for (const w of ws) {
     const base = sharp(file).rotate().resize({ width: w, withoutEnlargement: true });
-    await base.clone().avif({ quality: caso || square ? 44 : 52, effort: 4 }).toFile(path.join(OUT_IMG, `${name}-${w}.avif`));
-    await base.clone().webp({ quality: square ? 70 : 74 }).toFile(path.join(OUT_IMG, `${name}-${w}.webp`));
+    await base.clone().avif({ quality: enlarge ? 62 : caso || square ? 44 : 52, effort: 4 }).toFile(path.join(OUT_IMG, `${name}-${w}.avif`));
+    await base.clone().webp({ quality: enlarge ? 82 : square ? 70 : 74 }).toFile(path.join(OUT_IMG, `${name}-${w}.webp`));
   }
   // JPG só como fallback, em uma largura (a maior até 1280)
   const fb = ws.filter((w) => w <= 1280).pop();
@@ -338,12 +357,55 @@ async function cleanStatusBar(file) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round(74 * k)}" viewBox="0 0 590 74">
     <rect width="590" height="74" fill="${bg}"/>
     <text x="70" y="52" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="${ink}">9:41</text>
-    <g fill="${ink}">
+    ${statusIcons(ink)}
+  </svg>`);
+}
+
+/** Sinal, Wi-Fi e bateria, nas medidas de uma tela de 590 px de largura. */
+function statusIcons(ink) {
+  return `<g fill="${ink}">
       <rect x="418" y="43" width="5" height="9" rx="1.5"/><rect x="427" y="39" width="5" height="13" rx="1.5"/><rect x="436" y="35" width="5" height="17" rx="1.5"/><rect x="445" y="31" width="5" height="21" rx="1.5"/>
       <path d="M472 51.5l-6.5-7.2a9.6 9.6 0 0 1 13 0z"/><path d="M459 37a19 19 0 0 1 26 0l-3.4 3.6a14 14 0 0 0-19.2 0z"/>
       <rect x="497" y="33" width="34" height="18" rx="5" fill="none" stroke="${ink}" stroke-opacity=".4" stroke-width="2"/><rect x="500" y="36" width="28" height="12" rx="3"/><path d="M533 38.5c2 .6 3 2 3 3.500s-1 2.900-3 3.500z" fill-opacity=".45"/>
-    </g>
-  </svg>`);
+    </g>`;
+}
+
+/**
+ * Tela de bloqueio: a operadora, o silencioso e a bateria fraca saem; entram os mesmos ícones neutros das outras
+ * telas. O papel de parede é refeito só nas duas caixas dos ícones, interpolando entre a linha de cima e a de baixo
+ * na direção da borda diagonal do desenho (assim a borda continua inteira). Medidas na imagem original (852 x 1846).
+ */
+async function cleanLockBar(file) {
+  const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width, height, channels } = info;
+  if (width !== 852) throw new Error('A tela de bloqueio mudou de tamanho: confira as medidas da barra de status.');
+  const source = Buffer.from(data);
+  const at = (x, y, c) => {
+    const i = Math.min(width - 2, Math.max(0, Math.floor(x))), t = Math.min(1, Math.max(0, x - i));
+    return source[(y * width + i) * channels + c] * (1 - t) + source[(y * width + i + 1) * channels + c] * t;
+  };
+  // caixa: [esquerda, topo, direita, base, quanto a borda anda para a direita a cada linha]
+  for (const [x0, y0, x1, y1, slope] of [[78, 30, 204, 86, 0], [608, 30, 806, 98, 0.5]]) {
+    for (let y = y0; y <= y1; y++) {
+      const k = (y - y0 + 1) / (y1 - y0 + 2);
+      for (let x = x0; x <= x1; x++) {
+        // nas laterais da caixa o remendo se mistura ao original, sem emenda visível
+        const mix = Math.min(1, Math.min(x - x0 + 1, x1 - x + 1) / 6);
+        for (let c = 0; c < channels; c++) {
+          let top = 0, bottom = 0;
+          for (let r = 1; r <= 3; r++) {
+            top += at(x - slope * (y - (y0 - r)), y0 - r, c) / 3;
+            bottom += at(x + slope * (y1 + r - y), y1 + r, c) / 3;
+          }
+          const i = (y * width + x) * channels + c;
+          data[i] = Math.round(source[i] * (1 - mix) + (top * (1 - k) + bottom * k) * mix);
+        }
+      }
+    }
+  }
+  const k = width / 590;
+  const icons = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${Math.round(74 * k)}" viewBox="0 0 590 74"><g transform="translate(0 -2)">${statusIcons('#fff')}</g></svg>`);
+  return sharp(data, { raw: { width, height, channels } }).composite([{ input: icons, top: 0, left: 0 }]).png().toBuffer();
 }
 
 /** Foto do hero bem pequena e desfocada: preenche o fundo do hero no desktop (cerca de 1 KB). */
@@ -402,6 +464,16 @@ if (!only || only === 'logos') {
   for (const f of fs.readdirSync(OUT_LOGO)) if (!Object.values(logoManifest).some((l) => l.file.endsWith(`/${f}`))) fs.rmSync(path.join(OUT_LOGO, f));
   await processBrand();
 }
-if (!only || only === 'img') fs.writeFileSync(path.join(DATA, 'images.generated.json'), JSON.stringify(manifest, null, 1));
+if (!only || only === 'img') {
+  fs.writeFileSync(path.join(DATA, 'images.generated.json'), JSON.stringify(manifest, null, 1));
+  // apaga versões que sobraram de fotos trocadas: só fica no repositório o que o site pode pedir
+  for (const f of fs.readdirSync(OUT_IMG)) {
+    const m = f.match(/^(.+)-(\d+)\.(avif|webp|jpg)$/);
+    if (!m) continue;
+    const info = manifest[m[1]];
+    const wanted = info && (m[3] === 'jpg' ? Number(m[2]) === info.fallback : info.widths.includes(Number(m[2])));
+    if (!wanted) fs.rmSync(path.join(OUT_IMG, f));
+  }
+}
 if (!only || only === 'logos') fs.writeFileSync(path.join(DATA, 'logos.generated.json'), JSON.stringify(logoManifest, null, 1));
 console.log('ok');

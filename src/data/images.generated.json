@@ -410,15 +410,14 @@
   "color": "#e8e8e8"
  },
  "predio-pinheiros-corporate": {
-  "w": 1060,
-  "h": 1060,
+  "w": 600,
+  "h": 480,
   "widths": [
    480,
-   800,
-   1060
+   600
   ],
-  "fallback": 1060,
-  "color": "#e8e8e8"
+  "fallback": 600,
+  "color": "#b8c8d8"
  },
  "predio-jk-square": {
   "w": 924,
@@ -442,15 +441,15 @@
   "color": "#c8d8e8"
  },
  "predio-spazio-faria-lima": {
-  "w": 820,
-  "h": 584,
+  "w": 1024,
+  "h": 1536,
   "widths": [
    480,
    800,
-   820
+   1024
   ],
-  "fallback": 820,
-  "color": "#f8f8f8"
+  "fallback": 1024,
+  "color": "#080808"
  },
  "predio-bfl1355": {
   "w": 415,
@@ -600,16 +599,16 @@
   "color": "#d8d8d8"
  },
  "caso-sindico": {
-  "w": 1176,
-  "h": 882,
+  "w": 1280,
+  "h": 960,
   "widths": [
    480,
    680,
    800,
-   1176
+   1280
   ],
-  "fallback": 1176,
-  "color": "#b8b8b8"
+  "fallback": 1280,
+  "color": "#e8e8e8"
  },
  "caso-negocio": {
   "w": 1022,
@@ -624,14 +623,15 @@
   "color": "#284838"
  },
  "q-predio-plaza-centenario": {
-  "w": 720,
-  "h": 720,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   720
+   720,
+   960
   ],
-  "fallback": 720,
+  "fallback": 960,
   "color": "#5888c8"
  },
  "q-predio-quantum": {
@@ -657,25 +657,27 @@
   "color": "#283858"
  },
  "q-predio-cea": {
-  "w": 720,
-  "h": 720,
+  "w": 767,
+  "h": 767,
   "widths": [
    400,
    560,
-   720
+   720,
+   767
   ],
-  "fallback": 720,
+  "fallback": 767,
   "color": "#a8b8c8"
  },
  "q-predio-aqwa": {
-  "w": 720,
-  "h": 720,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   720
+   720,
+   960
   ],
-  "fallback": 720,
+  "fallback": 960,
   "color": "#88b8e8"
  },
  "q-predio-cbop": {
@@ -689,15 +691,14 @@
   "color": "#e8e8e8"
  },
  "q-predio-pinheiros-corporate": {
-  "w": 720,
-  "h": 720,
+  "w": 480,
+  "h": 480,
   "widths": [
    400,
-   560,
-   720
+   480
   ],
-  "fallback": 720,
-  "color": "#e8e8e8"
+  "fallback": 480,
+  "color": "#b8c8d8"
  },
  "q-predio-jk-square": {
   "w": 579,
@@ -722,15 +723,16 @@
   "color": "#c8d8e8"
  },
  "q-predio-spazio-faria-lima": {
-  "w": 584,
-  "h": 584,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   584
+   720,
+   960
   ],
-  "fallback": 584,
-  "color": "#f8f8f8"
+  "fallback": 960,
+  "color": "#a8c8e8"
  },
  "q-predio-bfl1355": {
   "w": 415,
@@ -743,47 +745,74 @@
   "color": "#4888c8"
  },
  "q-predio-thera": {
-  "w": 720,
-  "h": 720,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   720
+   720,
+   960
   ],
-  "fallback": 720,
+  "fallback": 960,
   "color": "#6888c8"
  },
  "q-pinheiros-one-aerea": {
-  "w": 720,
-  "h": 720,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   720
+   720,
+   960
   ],
-  "fallback": 720,
+  "fallback": 960,
   "color": "#c8c8b8"
  },
  "q-arquipeo-aerea": {
-  "w": 720,
-  "h": 720,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   720
+   720,
+   960
   ],
-  "fallback": 720,
+  "fallback": 960,
   "color": "#d8d8e8"
  },
  "q-faria-lima-financial-center": {
-  "w": 720,
-  "h": 720,
+  "w": 960,
+  "h": 960,
   "widths": [
    400,
    560,
-   720
+   720,
+   960
   ],
-  "fallback": 720,
+  "fallback": 960,
   "color": "#98a8c8"
+ },
+ "app-bloqueio": {
+  "w": 852,
+  "h": 1846,
+  "widths": [
+   480,
+   800,
+   852
+  ],
+  "fallback": 852,
+  "color": "#081858"
+ },
+ "caso-morador-estreito": {
+  "w": 1280,
+  "h": 960,
+  "widths": [
+   480,
+   680,
+   800,
+   1280
+  ],
+  "fallback": 1280,
+  "color": "#d8d8d8"
  }
 }
