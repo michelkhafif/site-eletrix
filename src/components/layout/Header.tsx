@@ -109,6 +109,31 @@ export function Header() {
 
   useEffect(() => { setOpen(null); setMobile(false); }, [pathname]);
 
+  const openMobile = useCallback(() => {
+    // com o teclado aberto (formulário), o campo solta o foco para a gaveta ocupar a tela inteira
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    setMobile(true);
+  }, []);
+  // pedido feito antes de a página assumir (script em layout.tsx): é atendido agora. Vem depois do efeito acima,
+  // que fecha os menus ao entrar na página.
+  useEffect(() => {
+    const w = window as Window & { eletrixMenuReady?: boolean; eletrixMenuAsked?: boolean };
+    w.eletrixMenuReady = true;
+    document.documentElement.classList.remove('menu-asked');
+    if (w.eletrixMenuAsked) { w.eletrixMenuAsked = false; setMobile(true); }
+  }, []);
+  // No toque, o menu abre quando o dedo sai da tela, sem depender do "clique" que o navegador sintetiza depois
+  // (no iPhone ele pode se perder quando o teclado fecha e a página se acomoda).
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const touchStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
+  const touchEnd = (e: React.TouchEvent) => {
+    const from = touch.current, to = e.changedTouches[0];
+    touch.current = null;
+    if (!from || !to || Math.hypot(to.clientX - from.x, to.clientY - from.y) > 12) return;
+    if (e.cancelable) e.preventDefault(); // sem o clique sintetizado, que cairia sobre a gaveta já aberta
+    openMobile();
+  };
+
   useEffect(() => {
     document.body.style.overflow = mobile ? 'hidden' : '';
     // com o menu aberto, elementos flutuantes (WhatsApp) saem da frente
@@ -220,11 +245,14 @@ export function Header() {
           <button
             ref={burger}
             type="button"
-            className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white active:scale-95 lg:hidden"
+            data-menu-button
+            className="grid h-11 w-11 touch-manipulation place-items-center rounded-full border border-white/15 text-white active:scale-95 lg:hidden"
             aria-label="Abrir menu"
             aria-expanded={mobile}
             aria-controls="menu-mobile"
-            onClick={() => setMobile(true)}
+            onClick={openMobile}
+            onTouchStart={touchStart}
+            onTouchEnd={touchEnd}
           >
             <Icon name="menu" size={22} />
           </button>

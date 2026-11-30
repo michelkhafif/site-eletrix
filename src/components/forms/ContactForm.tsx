@@ -48,6 +48,24 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
   const since = useRef(0);
   const done = useRef<HTMLDivElement>(null);
   useEffect(() => { since.current = Date.now(); }, []);
+  // iPhone: ao fechar o teclado, o Safari pode deixar os elementos fixos (cabeçalho e menu) deslocados da área que
+  // responde ao toque até a página rolar. Um passo de rolagem de ida e volta reacomoda tudo.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const el = form.current;
+    if (!el || !window.matchMedia('(pointer: coarse)').matches) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const out = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (el.contains(document.activeElement) && document.activeElement?.matches('input, textarea, select')) return;
+        window.scrollBy({ top: 1, behavior: 'instant' });
+        window.scrollBy({ top: -1, behavior: 'instant' });
+      }, 350);
+    };
+    el.addEventListener('focusout', out);
+    return () => { clearTimeout(timer); el.removeEventListener('focusout', out); };
+  }, []);
   // o botão some depois do envio: o foco vai para a confirmação, que o leitor de tela anuncia
   useEffect(() => { if (status === 'success') done.current?.focus(); }, [status]);
   const cfg = profiles[profile];
@@ -147,7 +165,7 @@ export function ContactForm({ initial = {}, origin, readParams = false }: { init
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-describedby={`${uid}-hint`} className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
+    <form ref={form} onSubmit={onSubmit} noValidate aria-describedby={`${uid}-hint`} className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
       {params}
       <fieldset className="sm:col-span-2">
         <legend className="sr-only">Qual é o seu perfil?</legend>

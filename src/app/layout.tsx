@@ -37,12 +37,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#050B14', colorScheme: 'light', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 const motionScript = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}`;
+// Um toque no menu antes de o JavaScript do site carregar não se perde: fica anotado (o botão já responde) e o
+// cabeçalho abre a gaveta assim que assume a página.
+const earlyMenuScript = `addEventListener('click',function(e){if(!window.eletrixMenuReady&&e.target.closest&&e.target.closest('[data-menu-button]')){window.eletrixMenuAsked=true;document.documentElement.classList.add('menu-asked')}},true)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+        <script dangerouslySetInnerHTML={{ __html: earlyMenuScript }} />
         <link rel="stylesheet" href={withBase('/print.css')} media="print" />
       </head>
       <body>

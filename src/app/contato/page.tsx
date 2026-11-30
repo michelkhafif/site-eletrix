@@ -54,7 +54,8 @@ export default function ContactPage() {
       <JsonLd data={ld} />
       <section data-tone="dark" aria-labelledby="contato-t" className="relative isolate overflow-hidden pb-14 pt-[calc(var(--header-h)+12px)] md:pb-20 md:pt-[calc(var(--header-h)+32px)] lg:pt-[calc(var(--header-h)+36px)]">
         <div className="absolute inset-0 -z-10" aria-hidden="true">
-          <Picture name="aqwa-noite" alt="" priority fill sizes="100vw" className="opacity-25" />
+          {/* fundo discreto: sem prioridade, para não disputar a conexão com o que faz a página responder */}
+          <Picture name="aqwa-noite" alt="" fill sizes="(max-width: 767px) 50vw, 100vw" className="opacity-25" />
           <div className="absolute inset-0 bg-gradient-to-b from-ink-950/80 via-ink-950/90 to-ink-950" />
           <div className="absolute -left-40 top-1/4 h-[480px] w-[480px] rounded-full bg-brand-500/20 blur-[130px]" />
         </div>

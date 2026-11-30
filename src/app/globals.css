@@ -163,6 +163,9 @@ img.img-in { transition: opacity 450ms ease; }
 @media (prefers-reduced-motion: reduce) { .mega-panel, .mega-col { animation: none; } }
 
 /* ---------- Menu do celular: gaveta de 85% ---------- */
+/* toque registrado antes de o site terminar de carregar: o botão mostra que vai abrir */
+.menu-asked [data-menu-button] { background: rgba(16, 183, 255, 0.28); border-color: #10b7ff; animation: menu-asked 900ms ease-in-out infinite alternate; }
+@keyframes menu-asked { to { background: rgba(16, 183, 255, 0.08); } }
 .drawer { position: fixed; inset: 0; z-index: 60; overflow: hidden; visibility: hidden; transition: visibility 0s linear var(--dur-ui); }
 .drawer[data-open='true'] { visibility: visible; transition-delay: 0s; }
 .drawer-scrim { position: absolute; inset: 0; background: rgba(2, 6, 12, 0.66); opacity: 0; transition: opacity var(--dur-ui) ease; }
