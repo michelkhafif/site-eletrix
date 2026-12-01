@@ -46,7 +46,11 @@ export const site = {
     whatsappSupport: '5511919552120',
     phoneSupportDisplay: '+55 11 91955-2120',
     /** O WhatsApp de suporte atende neste horário; fora dele, vale o 0800 */
-    whatsappSupportHours: 'Das 8h às 20h',
+    whatsappSupportHours: 'Seg a sex, das 8h às 22h',
+    /** Mesmo horário, para espaço apertado */
+    whatsappSupportHoursShort: 'Seg–sex, 8h–22h',
+    /** Mesmo horário, nos dados estruturados (JSON-LD) */
+    whatsappSupportSchedule: { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '22:00' },
     support0800Display: '0800 444 1044',
     support0800Tel: '08004441044',
     support0800Hours: '24 horas, todos os dias',

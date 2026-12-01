@@ -31,7 +31,7 @@ const commercial: Channel[] = [
 ];
 const support: Channel[] = [
   { href: `tel:${site.contact.support0800Tel}`, icon: <Icon name="phone" size={20} strokeWidth={1.9} />, bubble: 'bg-white text-ink-950', title: 'Telefone, 24 horas', value: site.contact.support0800Display },
-  { href: whatsappLink(wa.suporte, 'support'), external: true, icon: <WhatsAppGlyph size={22} />, bubble: 'bg-white text-[#0B6B34]', title: 'WhatsApp, das 8h às 20h', value: site.contact.phoneSupportDisplay },
+  { href: whatsappLink(wa.suporte, 'support'), external: true, icon: <WhatsAppGlyph size={22} />, bubble: 'bg-white text-[#0B6B34]', title: `WhatsApp, ${site.contact.whatsappSupportHours.toLowerCase()}`, value: site.contact.phoneSupportDisplay },
 ];
 /** No computador, comercial e suporte em dois grupos, cada um com o seu título. */
 const groups = [

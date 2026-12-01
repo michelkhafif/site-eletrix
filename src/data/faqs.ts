@@ -1,4 +1,8 @@
 import type { FaqItem } from '@/components/sections/FAQ';
+import { site } from '@/config/site';
+
+/** Horário do WhatsApp de suporte, no meio da frase (o 0800 atende 24 horas). */
+const whatsappHours = site.contact.whatsappSupportHours.toLowerCase();
 
 /** Perguntas frequentes por página. Fatos e números vêm do briefing (CLAUDE.md, seção 2). */
 export const faqs: Record<string, FaqItem[]> = {
@@ -352,22 +356,22 @@ export const faqs: Record<string, FaqItem[]> = {
     },
     {
       q: 'A recarga não iniciou. O que faço?',
-      a: 'Verifique se o plugue está bem encaixado e se há saldo ou cartão válido no app. Se persistir, ligue para o suporte no 0800 444 1044, a qualquer hora, ou chame no WhatsApp das 8h às 20h.',
+      a: `Verifique se o plugue está bem encaixado e se há saldo ou cartão válido no app. Se persistir, ligue para o suporte no 0800 444 1044, a qualquer hora, ou chame no WhatsApp, ${whatsappHours}.`,
     },
   ],
 
   suporte: [
     {
       q: 'Qual o horário do suporte?',
-      a: 'Pelo telefone 0800 444 1044, o suporte atende 24 horas, todos os dias. Pelo WhatsApp +55 11 91955-2120, das 8h às 20h.',
+      a: `Pelo telefone 0800 444 1044, o suporte atende 24 horas, todos os dias. Pelo WhatsApp +55 11 91955-2120, ${whatsappHours}.`,
     },
     {
       q: 'Como falo com o suporte?',
-      a: 'Ligue para o 0800 444 1044, a qualquer hora, ou chame no WhatsApp +55 11 91955-2120, das 8h às 20h. Informe o local e o número da estação, que está na placa do carregador.',
+      a: `Ligue para o 0800 444 1044, a qualquer hora, ou chame no WhatsApp +55 11 91955-2120, ${whatsappHours}. Informe o local e o número da estação, que está na placa do carregador.`,
     },
     {
       q: 'A recarga não iniciou ou foi interrompida. O que faço?',
-      a: 'Confira se o plugue está totalmente encaixado, se o carro está destravado e se o app mostra saldo ou cartão válido. Se continuar, ligue para o 0800 444 1044 ou chame o suporte no WhatsApp, das 8h às 20h.',
+      a: `Confira se o plugue está totalmente encaixado, se o carro está destravado e se o app mostra saldo ou cartão válido. Se continuar, ligue para o 0800 444 1044 ou chame o suporte no WhatsApp, ${whatsappHours}.`,
     },
     {
       q: 'Sou morador ou síndico e preciso de manutenção?',

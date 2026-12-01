@@ -35,7 +35,7 @@ export function organizationLd() {
       },
       {
         '@type': 'ContactPoint', contactType: 'customer support', name: 'Suporte por WhatsApp', telephone: `+${site.contact.whatsappSupport}`, availableLanguage: 'pt-BR',
-        hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: allDays, opens: '08:00', closes: '20:00' },
+        hoursAvailable: { '@type': 'OpeningHoursSpecification', dayOfWeek: site.contact.whatsappSupportSchedule.days, opens: site.contact.whatsappSupportSchedule.opens, closes: site.contact.whatsappSupportSchedule.closes },
       },
     ],
     sameAs: [site.social.instagram, site.social.linkedin].filter(Boolean),

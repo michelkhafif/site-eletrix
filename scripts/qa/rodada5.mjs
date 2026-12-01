@@ -140,7 +140,7 @@ await block('B-4 suporte e contato', async () => {
     ok(await group.isVisible() && items.every((i, n) => hrefs[n]?.includes(i)), `B-4: grupo ${id} com os dois canais`, hrefs.join(' '));
   }
   const text = await page.locator('main').innerText();
-  ok(['0800 444 1044', '+55 11 91955-2120', '+55 11 96575-5730', 'das 8h às 20h', '24 horas'].every((t) => text.includes(t)), 'B-4: números e horários na página');
+  ok(['0800 444 1044', '+55 11 91955-2120', '+55 11 96575-5730', 'seg a sex, das 8h às 22h', '24 horas'].every((t) => text.includes(t)), 'B-4: números e horários na página');
   await ctx.close();
   const m = await open('/contato/', { w: 390, h: 844 });
   const tile = m.page.locator('ul[aria-label="Canais de contato"] a[href$="/suporte/"]');
@@ -384,7 +384,7 @@ await block('B-7.4 acabamentos', async () => {
   let bad = 0;
   for (const [, h] of html) for (const m of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(m[1]); } catch { bad++; } }
   ok(bad === 0, 'B-7.4: dados estruturados são JSON válido', `${bad}`);
-  ok(/"@type":\["Organization","LocalBusiness"\]/.test(html.get('/')) && /"opens":"08:00","closes":"20:00"/.test(html.get('/')) && /PostalAddress/.test(html.get('/contato/')), 'B-7.4: Organization e LocalBusiness com endereço e horários do suporte');
+  ok(/"@type":\["Organization","LocalBusiness"\]/.test(html.get('/')) && /"opens":"08:00","closes":"22:00"/.test(html.get('/')) && /PostalAddress/.test(html.get('/contato/')), 'B-7.4: Organization e LocalBusiness com endereço e horários do suporte');
   const insecure = [...html].flatMap(([p, h]) => [...h.matchAll(/(?:href|src)="(http:\/\/(?!localhost)[^"]+)"/g)].map((m) => `${p} ${m[1]}`));
   ok(insecure.length === 0, 'B-7.4: nada em http', insecure.slice(0, 3).join(' '));
   const unsafe = [...html].flatMap(([p, h]) => [...h.matchAll(/<a [^>]*target="_blank"[^>]*>/g)].map((m) => m[0]).filter((a) => !/rel="[^"]*noopener/.test(a) && !/href="\//.test(a)).map((a) => `${p} ${a.slice(0, 80)}`));

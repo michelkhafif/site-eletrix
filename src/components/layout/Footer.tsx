@@ -76,7 +76,7 @@ export function Footer() {
                 <a href={`tel:${site.contact.support0800Tel}`} className="inline-flex min-h-9 items-center font-semibold transition hover:text-brand-400">{site.contact.support0800Display}</a>
               </li>
               <li>
-                <span className="block text-sm text-muted-dark">Suporte no WhatsApp, das 8h às 20h</span>
+                <span className="block text-sm text-muted-dark">Suporte WhatsApp, {site.contact.whatsappSupportHoursShort.toLowerCase()}</span>
                 <a href={whatsappLink(wa.suporte, 'support')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center font-semibold transition hover:text-brand-400">{site.contact.phoneSupportDisplay}</a>
               </li>
               <li><a href={`mailto:${site.contact.email}`} className="inline-flex min-h-9 items-center transition hover:text-brand-400">{site.contact.email}</a></li>
