@@ -68,7 +68,7 @@ export const site = {
     /** "Baixe o App" no celular (abaixo de 1024 px): abre a Google Play ou a App Store conforme o aparelho */
     download: 'https://coderbox.com.br/redirect/?empresa=eletrix',
     /** "Baixe o App" no computador (1024 px ou mais, o mesmo ponto em que o menu muda) */
-    downloadDesktop: 'https://apps.apple.com/sa/app/eletrix/id6444454547',
+    downloadDesktop: 'https://apps.apple.com/br/app/eletrix/id6444454547',
     appStore: 'https://apps.apple.com/br/app/eletrix/id6444454547',
     playStore: 'https://play.google.com/store/apps/details?id=com.coderbox.eletrix&hl=pt_BR&gl=US',
   },
