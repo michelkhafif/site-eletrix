@@ -6,7 +6,12 @@ export const sceneStyles = `
 /* O que se move ganha camada própria enquanto a sua cena está na tela: o navegador recompõe em vez de redesenhar */
 [data-near] :is([data-card], .case-parallax, .hub-parallax, .hub-arrive, .hub-halo, .hero-zoom, .hero-dim, .hero-lift, .hub-point, .hub-glow, .app-rise, .it41-card, figcaption, .carousel-stage, .why-zoom, .why-body, .why-bar, .why-curtain, .why-inset, .switch-card, .switch-card li, .vaga-photo, .vaga-dim, .map-base, .journey-fill, .journey-tip, .cable-fill, .cable-tip, .bar-fill, .ring-half i, .ring-head, .seal-in, .seal-out) { will-change: transform, opacity; }
 [data-near] :is(.map-lines svg, .hub-trace) { will-change: transform; }
+[data-near] :is(.pn-track, .pn-reflexo) { will-change: transform; }
+[data-near] .pn-apagada { will-change: opacity; }
 .closing[data-near] > section { will-change: transform; }
+
+[data-focus] :is(.pn-sobe, .pn-tampa) { transform: none !important; }
+[data-focus] .pn-apagada { opacity: 0 !important; }
 
 /* Parallax puro direto no CSS, onde o navegador permite: anda junto com a rolagem, fora da thread principal.
    Nos outros navegadores, o GSAP faz o mesmo (scenes-top.ts). */

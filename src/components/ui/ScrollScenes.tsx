@@ -15,7 +15,9 @@ export function ScrollScenes() {
     let cancelled = false;
 
     const unlisten = () => events.forEach((e) => window.removeEventListener(e, load));
-    function load() {
+    function load(e?: Event) {
+      // um toque no menu não puxa o motor das cenas: montá-lo agora disputaria os quadros da gaveta
+      if ((e?.target as Element | null)?.closest?.('[data-menu-button], .drawer')) return;
       if (started || reduce.matches) return;
       started = true;
       unlisten();

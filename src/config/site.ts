@@ -12,6 +12,9 @@ export const SITE_URL = (
   (env === 'production' ? 'https://eletrix.mobi' : 'https://michelkhafif.github.io/site-eletrix')
 ).replace(/\/$/, '');
 
+/** Página do app na App Store do Brasil */
+const APP_STORE = 'https://apps.apple.com/br/app/eletrix/id6444454547';
+
 export const site = {
   env,
   isProduction: env === 'production',
@@ -68,8 +71,8 @@ export const site = {
     /** "Baixe o App" no celular (abaixo de 1024 px): abre a Google Play ou a App Store conforme o aparelho */
     download: 'https://coderbox.com.br/redirect/?empresa=eletrix',
     /** "Baixe o App" no computador (1024 px ou mais, o mesmo ponto em que o menu muda) */
-    downloadDesktop: 'https://apps.apple.com/sa/app/eletrix/id6444454547',
-    appStore: 'https://apps.apple.com/br/app/eletrix/id6444454547',
+    downloadDesktop: APP_STORE as string,
+    appStore: APP_STORE as string,
     playStore: 'https://play.google.com/store/apps/details?id=com.coderbox.eletrix&hl=pt_BR&gl=US',
   },
 

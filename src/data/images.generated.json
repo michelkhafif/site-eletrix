@@ -633,6 +633,17 @@
   "fallback": 1280,
   "color": "#d8d8d8"
  },
+ "painel-visao-geral": {
+  "w": 1280,
+  "h": 801,
+  "widths": [
+   480,
+   800,
+   1280
+  ],
+  "fallback": 1280,
+  "color": "#f8f8f8"
+ },
  "caso-negocio": {
   "w": 1022,
   "h": 767,

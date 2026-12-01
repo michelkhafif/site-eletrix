@@ -6,7 +6,7 @@ Rodada 5 (substitui a da rodada 4 onde houver diferença). Tokens em `src/app/gl
 
 ## 1. A regra da rolagem
 
-- A rolagem é sempre livre e natural. Nada de prender, fixar (nenhuma seção fixada) ou acelerar a rolagem.
+- A rolagem é sempre livre e natural. Nada de prender ou acelerar a rolagem. Nenhuma seção fica parada, com uma exceção (rodada 7): o **painel de gestão**, grudado por `position: sticky` em um trecho curto.
 - O HTML nasce no **estado final**. Só a cena, ao ser montada, cria o estado inicial. Sem JavaScript ou com movimento reduzido, tudo aparece completo.
 - Uma cena só é montada com o seu elemento **fora da tela** (em um intervalo livre do navegador ou quando ele se aproxima): nada salta diante da pessoa.
 - Todos os itens de uma sequência nascem juntos no estado inicial (`scrub.ts`). Sem isso, o GSAP aplica o estado de cada item só na vez dele.
@@ -27,6 +27,7 @@ Rodada 5 (substitui a da rodada 4 onde houver diferença). Tokens em `src/app/gl
 | Qual é o seu caso? | cartões de alturas diferentes se alinham; fotos deslizam na moldura | grade 94% → 38% | cada cartão 96% → 56%, de lados alternados | 0,8 / 0,5 |
 | Eletrix Hub | traço de luz contorna a foto; seis diferenciais acendem; foto desliza | foto 84% → centro 42%; lista 92% → base 72% | foto → centro 46%; lista → base 74% | 0,8 / 0,6 |
 | **App** ★ | iPhone sobe do Hub; anel de carga enche, percentual conta, passos acendem; carga completa solta uma onda | sobe 92% → 24%; carga 62% → 6% | sobe 92% → 40%; barra 94% → 34% | 0,8 |
+| **Painel** ★ (rodada 7) | notebook sobe e abre, a tela liga, pins e aviso entram; o painel rola por dentro até gráficos (barras crescem) e estações; destaques saltam da tela com contagem | abre 60% → topo; trecho parado de 180 telas-% | tablet sobe; abre 72% → topo; trecho de 130 | 0,5 (peças por transição curta) |
 | Vaga | cabo desce do quadro à vaga, acende as etapas, o plugue encaixa; a foto clareia | lista 82% → base 84% (foto junto) | cabo igual; foto 86% → centro 52% | 0,8 |
 | Síndicos (título) | palavras carregam | 88% → 46% | igual | 0,5 |
 | Síndicos | a linha cresce com uma centelha; cada etapa liga número e ícone | 86% → 48% | 76% → base 62% | 0,8 |

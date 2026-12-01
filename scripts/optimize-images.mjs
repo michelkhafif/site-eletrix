@@ -25,6 +25,7 @@ const R3 = 'rodada-3/';
 const C = R3 + '01_Fotos_Predios_Carrossel/';
 const R4 = 'rodada-4/';
 const R6 = 'rodada-6/';
+const R7 = 'rodada-7/';
 const images = {
   'aqwa-por-do-sol': P + '01_Aqwa-Corporate_RJ_por-do-sol.jpg',
   'aqwa-noite': P + '02_Aqwa-Corporate_RJ_noite.jpg',
@@ -96,6 +97,8 @@ const images = {
   // celular (foto mais baixa): a foto inteira, para a caixa e o carregador não serem cortados; o objeto escuro da
   // borda esquerda é coberto com um espelho da própria parede
   'caso-morador-estreito': { file: R4 + '07_qual-o-seu-caso_morador.png', mirrorLeft: 76 },
+  // painel de gestão: a visão geral recriada pelo site (scripts/painel-reserva.mjs), para quem está sem JavaScript
+  'painel-visao-geral': R7 + 'painel-visao-geral_recriada.png',
   'caso-negocio': { file: E + 'eletrix_hub_garagem.jpg', crop: { left: 55, top: 0, width: 1022, height: 767 }, tone: { brightness: 1.14, saturation: 1.02 } },
 };
 

@@ -94,9 +94,7 @@ export function Header() {
   const [solid, setSolid] = useState(false);
   /** Qual menu suspenso está aberto (um por vez) e se foi fixado por um clique. */
   const [open, setOpen] = useState<{ id: MenuId; pinned: boolean } | null>(null);
-  const [mobile, setMobile] = useState(false);
   const wraps = useRef<Partial<Record<MenuId, HTMLDivElement | null>>>({});
-  const burger = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const section = useActiveSection(pathname);
 
@@ -107,47 +105,7 @@ export function Header() {
     return () => window.removeEventListener('scroll', on);
   }, []);
 
-  useEffect(() => { setOpen(null); setMobile(false); }, [pathname]);
-
-  const openMobile = useCallback(() => {
-    // com o teclado aberto (formulário), o campo solta o foco para a gaveta ocupar a tela inteira
-    (document.activeElement as HTMLElement | null)?.blur?.();
-    setMobile(true);
-  }, []);
-  // pedido feito antes de a página assumir (script em layout.tsx): é atendido agora. Vem depois do efeito acima,
-  // que fecha os menus ao entrar na página.
-  useEffect(() => {
-    const w = window as Window & { eletrixMenuReady?: boolean; eletrixMenuAsked?: boolean };
-    w.eletrixMenuReady = true;
-    document.documentElement.classList.remove('menu-asked');
-    if (w.eletrixMenuAsked) { w.eletrixMenuAsked = false; setMobile(true); }
-  }, []);
-  // No toque, o menu abre quando o dedo sai da tela, sem depender do "clique" que o navegador sintetiza depois
-  // (no iPhone ele pode se perder quando o teclado fecha e a página se acomoda).
-  const touch = useRef<{ x: number; y: number } | null>(null);
-  const touchStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; };
-  const touchEnd = (e: React.TouchEvent) => {
-    const from = touch.current, to = e.changedTouches[0];
-    touch.current = null;
-    if (!from || !to || Math.hypot(to.clientX - from.x, to.clientY - from.y) > 12) return;
-    if (e.cancelable) e.preventDefault(); // sem o clique sintetizado, que cairia sobre a gaveta já aberta
-    openMobile();
-  };
-
-  useEffect(() => {
-    document.body.style.overflow = mobile ? 'hidden' : '';
-    // com o menu aberto, elementos flutuantes (WhatsApp) saem da frente
-    document.documentElement.toggleAttribute('data-menu-open', mobile);
-    return () => { document.body.style.overflow = ''; document.documentElement.removeAttribute('data-menu-open'); };
-  }, [mobile]);
-
-  // a gaveta só existe abaixo de 1024 px: se a janela crescer, fecha e solta a rolagem
-  useEffect(() => {
-    const wide = window.matchMedia('(min-width: 1024px)');
-    const on = () => wide.matches && setMobile(false);
-    wide.addEventListener('change', on);
-    return () => wide.removeEventListener('change', on);
-  }, []);
+  useEffect(() => { setOpen(null); }, [pathname]);
 
   const openId = open?.id;
   useEffect(() => {
@@ -171,18 +129,13 @@ export function Header() {
   }, []);
   const toggle = (id: MenuId) => setOpen((o) => (o?.id !== id ? { id, pinned: true } : o.pinned ? null : { id, pinned: true }));
 
-  const dismissMenu = useCallback(() => {
-    setMobile(false);
-    requestAnimationFrame(() => burger.current?.focus({ preventScroll: true }));
-  }, []);
-
   /** Item aceso no menu: na home, a seção que está na tela; nas outras páginas, a própria página. */
   const active = (href: string) => {
     if (pathname === '/') return href === '/' ? section === null : href === `/#${section}`;
     return href !== '/' && !href.includes('#') && pathname.startsWith(href);
   };
   const contact = contactHref(contactByPath[pathname]);
-  const go: Go = (href) => (e) => { setMobile(false); setOpen(null); scrollOnHome(e, href, pathname); };
+  const go: Go = (href) => (e) => { setOpen(null); scrollOnHome(e, href, pathname); };
   const item = 'nav-item flex h-10 items-center whitespace-nowrap rounded-full px-2.5 text-[0.88rem] font-medium transition-colors duration-150 hover:bg-white/10 xl:px-3.5 xl:text-[0.95rem]';
   const navLink = (l: NavLink) => (
     <Link key={l.href} href={l.href} onClick={go(l.href)} aria-current={active(l.href) ? (l.href.includes('#') ? 'location' : 'page') : undefined}
@@ -242,23 +195,22 @@ export function Header() {
             <Button href={contact} size="sm" className="!px-3.5 !text-[0.86rem] xl:!px-5 xl:!text-sm">Fale com a Eletrix</Button>
           </div>
 
+          {/* quem abre é lib/menuScript.ts, desde o primeiro quadro. touch-none: um dedo que escorrega no botão
+              continua sendo um toque (não vira rolagem); a área de toque passa um pouco do desenho */}
           <button
-            ref={burger}
             type="button"
             data-menu-button
-            className="grid h-11 w-11 touch-manipulation place-items-center rounded-full border border-white/15 text-white active:scale-95 lg:hidden"
+            suppressHydrationWarning
+            className="relative grid h-11 w-11 touch-none select-none place-items-center rounded-full border border-white/15 text-white after:absolute after:-inset-y-3 after:-left-3 after:-right-4 active:scale-95 lg:hidden"
             aria-label="Abrir menu"
-            aria-expanded={mobile}
+            aria-expanded="false"
             aria-controls="menu-mobile"
-            onClick={openMobile}
-            onTouchStart={touchStart}
-            onTouchEnd={touchEnd}
           >
             <Icon name="menu" size={22} />
           </button>
         </div>
       </header>
-      <MobileMenu open={mobile} onDismiss={dismissMenu} onNavigate={go} items={navigation} current={active} contact={contact} />
+      <MobileMenu onNavigate={go} items={navigation} current={active} contact={contact} />
     </>
   );
 }

@@ -5,7 +5,7 @@
  *  - uma cena só é montada quando o seu elemento está fora da tela (nada pisca nem salta diante da pessoa);
  *  - o progresso acompanha a rolagem nos dois sentidos, com uma suavização curta (scrub);
  *  - só transform, opacity, clip-path e stroke-dashoffset se movem;
- *  - a rolagem nunca é presa nem alterada.
+ *  - a rolagem nunca é presa nem alterada (o painel de gestão usa position: sticky por um trecho curto).
  */
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -14,11 +14,12 @@ import { hero, cases, hub } from './scenes-top';
 import { app, cable, journey, it41 } from './scenes-middle';
 import { network, buildings, why } from './scenes-network';
 import { words, switchOperator, voices, closing } from './scenes-bottom';
+import { painel } from './scenes-panel';
 import { cursor, marquee } from './interactions';
 import { addSceneStyles } from './styles';
 
 const scenes: Record<string, Scene> = {
-  hero, cases, hub, app, cable, journey, it41, network, buildings, why, words, switch: switchOperator, voices, closing, marquee,
+  hero, cases, hub, app, painel, cable, journey, it41, network, buildings, why, words, switch: switchOperator, voices, closing, marquee,
 };
 
 const idle = (run: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(run, { timeout: 2500 }) : window.setTimeout(run, 120));
@@ -98,8 +99,9 @@ export function startScenes(): () => void {
       });
       const queue: (() => void)[] = [];
       document.querySelectorAll<HTMLElement>('[data-scene]').forEach((el) => {
-        // o hero e a faixa de logos começam no topo, no ponto zero: podem ser montados já
-        if (el.dataset.scene === 'hero' || el.dataset.scene === 'marquee') build(el);
+        // o hero e a faixa de logos começam no topo, no ponto zero: podem ser montados já. O painel também: ele é
+        // alto (trecho parado) e, se a pessoa já estiver nele, nasce aberto, sem salto (scenes-panel.ts)
+        if (['hero', 'marquee', 'painel'].includes(el.dataset.scene!)) build(el);
         else cleanups.push(whenOffscreen(el, () => build(el), queue));
       });
       // uma cena por vez, cada uma em um intervalo livre do navegador
