@@ -26,7 +26,7 @@ const empresa = [
 /** Garantias que o próprio site já explica: nada novo é prometido aqui. */
 const proofs: { icon: IconName; text: string }[] = [
   { icon: 'badge', text: '2 anos de garantia nos carregadores vendidos' },
-  { icon: 'headset', text: 'Suporte 24 horas' },
+  { icon: 'headset', text: 'Suporte 24 horas no 0800' },
   { icon: 'shield', text: 'Instalação conforme a IT-41' },
   { icon: 'file', text: 'ART inclusa' },
 ];
