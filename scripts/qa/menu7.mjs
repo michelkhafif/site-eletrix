@@ -38,7 +38,12 @@ const observer = () => {
   const log = (window.__menu = { taps: [], changes: [], frames: [], runs: [], events: [] });
   for (const t of ['touchstart', 'touchend', 'touchcancel', 'click']) addEventListener(t, (e) => log.events.push(`${t}@${Math.round(e.timeStamp)}:${e.target.closest?.('[data-menu-button]') ? 'botao' : e.target.nodeName}`), { capture: true, passive: true });
   addEventListener('touchstart', (e) => { if (e.target.closest?.('[data-menu-button]')) log.taps.push(e.timeStamp); }, { capture: true, passive: true });
-  addEventListener('transitionrun', (e) => { if (e.propertyName === 'transform' && e.target.classList?.contains('drawer-panel')) log.runs.push({ t: performance.now() }); }, true);
+  addEventListener('transitionrun', (e) => {
+    if (e.propertyName !== 'transform' || !e.target.classList?.contains('drawer-panel')) return;
+    // a transição que o navegador criou: de onde parte e quanto dura
+    const a = e.target.getAnimations?.().find((x) => x.transitionProperty === 'transform');
+    log.runs.push({ t: performance.now(), duration: a?.effect.getTiming().duration ?? 0, from: a?.effect.getKeyframes()[0]?.transform ?? '' });
+  }, true);
   let was = false;
   const tick = () => {
     const d = document.querySelector('.drawer'), p = d?.querySelector('.drawer-panel');
@@ -113,7 +118,11 @@ async function oneTap(page, { tap, settle = 1500, limit = LIMIT, loading = false
     const seen = opened ? l.frames.slice(m.frames).find((f) => f.t >= opened.t - 5 && f.x < 0.97) : undefined;
     const latency = seen && touched !== undefined ? Math.round(seen.t - touched) : null;
     const mid = opened ? l.frames.slice(m.frames).filter((f) => f.open && f.t >= opened.t - 5 && f.x > 0.03 && f.x < 0.97).length : 0;
-    const animated = Boolean(opened) && mid >= needed && l.runs.length > m.runs;
+    const run = l.runs.slice(m.runs).at(-1);
+    // no WebKit de teste, um quadro pode levar meio segundo: se o medidor não pegou o meio do caminho, vale a própria
+    // transição (longa e partindo de fora do lugar), conferida no navegador
+    const real = Boolean(run) && run.duration >= 400 && run.from !== '' && run.from !== 'none' && !/matrix\(1, 0, 0, 1, 0, 0\)|translate(3d)?\(0(px)?[,)]/.test(run.from);
+    const animated = Boolean(opened) && Boolean(run) && (mid >= needed || (needed === 1 && real));
     const why = !opened ? 'não abriu' : !open ? 'abriu e fechou sozinha' : latency > LIMIT ? `demorou ${latency} ms` : '';
     const trail = l.frames.slice(m.frames).filter((f) => f.open).slice(0, 8).map((f) => f.x.toFixed(2)).join(' ');
     return { ok: !why, animated, why, latency, mid, ...(why || !animated ? { events: `quadros ${trail} | ${l.events.slice(-6).join(' ')}` } : {}) };

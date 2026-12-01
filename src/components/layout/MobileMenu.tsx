@@ -33,7 +33,7 @@ export function MobileMenu({ onNavigate, items, current, contact }: Props) {
     </Link>
   );
   const sub = 'flex min-h-11 items-center justify-between gap-3 py-1 text-[0.97rem] leading-snug text-white/90 active:text-brand-400';
-  const small = 'flex min-h-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-white';
+  const small = 'flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-2 text-sm font-semibold text-white';
 
   return (
     <div className="drawer lg:hidden" data-open="false" inert suppressHydrationWarning>
