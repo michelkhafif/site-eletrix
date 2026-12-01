@@ -27,6 +27,7 @@ const versions = (arg('versoes') || `${arg('rotulo', 'agora')}:${dir}`).split(',
 const only = arg('so', '')?.split(',').filter(Boolean);
 const workers = Number(arg('paralelo', mode === 'todas' ? 1 : 2));
 const motor = arg('motor', '');
+const live = arg('no-ar', '');
 const pages = Object.keys(JSON.parse(fs.readFileSync('src/data/pages.json', 'utf8')));
 /** Um toque que não abre dentro deste prazo é o que faz a pessoa tocar de novo. */
 const LIMIT = 1000;
@@ -145,7 +146,8 @@ async function pool(jobs, size, serverOpts) {
   let next = 0;
   await Promise.all(Array.from({ length: size }, async () => {
     const servers = {};
-    for (const v of versions) servers[v.label] = await serveSlow({ dir: v.dir, ...serverOpts });
+    // --no-ar https://eletrix.mobi: testa o site publicado, em vez de servir uma pasta
+    for (const v of versions) servers[v.label] = live ? { url: live.replace(/\/$/, ''), close: () => {} } : await serveSlow({ dir: v.dir, ...serverOpts });
     while (next < jobs.length) {
       const job = jobs[next++];
       try { await job.run(servers[job.version].url); }

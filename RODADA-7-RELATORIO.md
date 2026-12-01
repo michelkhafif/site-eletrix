@@ -74,4 +74,12 @@ A primeira versão da seção derrubava a nota (87 para 82). Corrigido deixando 
 Não testado: iPhone e Android reais, Safari real (o WebKit do Playwright não é o Safari) e leitor de tela.
 
 ## Publicação
-PUBLICACAO_PENDENTE
+Publicado em 01/12/2026: `rodada-7` na `main` (commit 99628e1), deploy do GitHub Pages com sucesso (conferências de build, links e produção incluídas).
+
+Conferido no site real:
+- **App Store:** no computador, "Baixe o App" abre a loja do Brasil ("App Eletrix – App Store"). No celular continua o link da Coderbox.
+- **Menu:** `menu7.mjs todas --no-ar https://eletrix.mobi`: 256 toques nas 31 páginas e na 404. **Todos abriram com um toque.** Duas aberturas no iPhone emulado levaram de 1,4 a 1,6 s (WebKit de teste, sem placa de vídeo) e em uma no Android o medidor não captou o movimento.
+- **Painel:** `painel7.mjs https://eletrix.mobi`: 254 verificações, 0 falhas.
+- `no-ar.mjs`: 21 verificações, 0 problemas.
+
+**No ar em https://eletrix.mobi**
