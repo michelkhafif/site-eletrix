@@ -6,6 +6,7 @@ import { whenIdle } from '@/lib/motion';
 const targets = [
   { id: 'portfolio', box: (el: HTMLElement) => el },
   { id: 'estacoes', box: (el: HTMLElement) => el },
+  { id: 'painel', box: (el: HTMLElement) => el },
   // o alvo "app" é um ponto no topo da seção: quem conta é a seção inteira
   { id: 'app', box: (el: HTMLElement) => el.closest('section') ?? el },
 ];

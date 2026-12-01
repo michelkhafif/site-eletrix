@@ -168,7 +168,10 @@ img.img-in { transition: opacity 450ms ease; }
 .drawer { position: fixed; inset: 0; z-index: 60; overflow: hidden; visibility: hidden; transition: visibility 0s linear var(--dur-ui); }
 .drawer[data-prep], .drawer[data-open='true'] { visibility: visible; transition-delay: 0s; }
 .drawer[data-open='false'] > * { pointer-events: none; }
-.drawer[data-prep] .drawer-panel, .drawer[data-open='true'] .drawer-panel {
+.drawer[data-prep] .drawer-panel, .drawer[data-open='true'] .drawer-panel { will-change: transform; }
+.drawer-scrim { cursor: pointer; position: absolute; inset: 0; background: rgba(2, 6, 12, 0.66); opacity: 0; transition: opacity var(--dur-ui) ease; }
+.drawer[data-open='true'] .drawer-scrim { opacity: 1; }
+.drawer-panel {
   padding-top: var(--safe-top);
   position: absolute; top: 0; right: 0; display: flex; flex-direction: column; width: 85%; height: 100vh; height: 100dvh; touch-action: pan-y;
   /* a sombra da direita cobre a folga quando a mola passa um pouco do ponto */
@@ -181,6 +184,113 @@ img.img-in { transition: opacity 450ms ease; }
 .drawer[data-open='true'] .drawer-panel { transform: translate3d(0, 0, 0); transition: transform 520ms var(--ease-spring); }
 @keyframes drawer-sub { from { opacity: 0; translate: 0 -6px; } }
 .drawer-sub { animation: drawer-sub var(--dur-ui) var(--ease-out); }
+
+/* ---------- Painel de gestão ---------- */
+/* No HTML a seção nasce parada e completa (notebook aberto, visão geral). Com movimento, o trilho fica mais alto e
+   o palco, grudado (sticky) por um trecho curto: é a rolagem normal que conta a história (scenes-panel.ts). */
+.pn-secao { --pn-palco: calc(100vh - var(--header-h)); --pn-trecho: 130svh; --pn-w: min(calc(100vw - 56px), 430px, calc((var(--pn-palco) - 258px) * 0.75)); position: relative; overflow: clip; }
+@supports (height: 100svh) { .pn-secao { --pn-palco: calc(100svh - var(--header-h)); } }
+.pn-secao.anchor { scroll-margin-top: -16px; }
+.pn-palco { display: flex; flex-direction: column; justify-content: center; gap: 1.1rem; padding-block: 3.5rem 0.5rem; }
+@media (min-height: 561px) {
+  /* longe da tela, o navegador não calcula nem desenha o interior da seção (a altura é conhecida: nada se move) */
+  html.motion .pn-trilho { height: calc(var(--pn-palco) + var(--pn-trecho)); content-visibility: auto; contain-intrinsic-size: auto calc(var(--pn-palco) + var(--pn-trecho)); }
+  /* no celular, o pé do palco fica livre para o botão do WhatsApp não cobrir nada */
+  html.motion .pn-palco { position: sticky; top: var(--header-h); height: var(--pn-palco); padding-block: 0.25rem 78px; gap: 0.75rem; }
+}
+.pn-fundo { position: absolute; inset: 0 50% 0 auto; z-index: -1; width: 100vw; translate: 50% 0; pointer-events: none; background: radial-gradient(60% 42% at 50% 54%, rgba(16, 183, 255, 0.13), transparent 70%), radial-gradient(38% 26% at 82% 18%, rgba(10, 110, 220, 0.14), transparent 70%); }
+.pn-titulo { font-size: clamp(1.5rem, 6.4vw, 1.9rem); font-weight: 800; line-height: 1.12; letter-spacing: -0.025em; color: #fff; text-align: center; }
+.pn-sub { display: none; }
+.pn-cta { display: none !important; }
+
+.pn-aparelho { position: relative; order: 2; width: var(--pn-w); margin-inline: auto; perspective: 2000px; }
+.pn-inclina, .pn-sobe { position: relative; transform-style: preserve-3d; }
+.pn-sobe { transform-origin: 50% 100%; }
+.pn-tampa { position: relative; transform-origin: 50% 100%; }
+.pn-moldura { position: relative; padding: 11px; border-radius: 26px; background: linear-gradient(160deg, #0d1118, #05070a); box-shadow: 0 0 0 1.5px #46546c, 0 0 0 3.5px #141c2a, 0 40px 70px -34px #000; }
+.pn-camera { position: absolute; top: 3.5px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #1d2a3d; box-shadow: inset 0 0 0 1px #31435e; }
+.pn-tela { position: relative; overflow: hidden; aspect-ratio: 3 / 4; border-radius: 15px; background: #eceff3; container-type: inline-size; isolation: isolate; }
+.pn-conteudo { position: absolute; inset: 0; }
+.pn-conteudo picture, .pn-conteudo img { display: block; width: 100%; height: 100%; }
+.pn-apagada { position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0; background: radial-gradient(70% 60% at 50% 55%, #0c1626, #03060b 75%); }
+/* reflexo de vidro: uma faixa de luz que atravessa a tela com a rolagem */
+.pn-reflexo { position: absolute; inset: -10% -40%; z-index: 6; pointer-events: none; background: linear-gradient(112deg, transparent 40%, rgba(255, 255, 255, 0.11) 47%, rgba(255, 255, 255, 0.02) 53%, transparent 60%); }
+.pn-base { display: none; }
+.pn-halo { position: absolute; inset: -9% -14%; z-index: -1; pointer-events: none; background: radial-gradient(50% 50% at 50% 50%, rgba(16, 183, 255, 0.34), rgba(16, 183, 255, 0.09) 55%, transparent 72%); }
+.pn-chao { position: absolute; left: -4%; right: -4%; bottom: -22px; height: 38px; z-index: -1; background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.75), transparent 72%); }
+
+/* destaques que saltam da tela: no celular, dois abaixo do aparelho, avançando sobre a moldura */
+.pn-fichas { position: relative; z-index: 7; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: min(100vw - 24px, max(100% + 24px, 300px)); margin: -22px 0 0 50%; translate: -50% 0; pointer-events: none; }
+.pn-ficha { --dx: 28%; grid-row: 1; grid-column: 1; display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 10px; border-radius: 16px; background: rgba(12, 22, 39, 0.95); box-shadow: 0 0 0 1px rgba(142, 221, 255, 0.24), 0 18px 36px -14px rgba(0, 0, 0, 0.85); opacity: 0; transform: translate3d(var(--dx), -62px, 0) scale(0.55); transition: opacity 240ms ease, transform 420ms ease; }
+.pn-ficha[data-lado='dir'] { --dx: -28%; grid-column: 2; }
+.pn-ficha-icone { display: none; }
+.pn-ficha span.min-w-0 { display: block; }
+.pn-ficha-nome { display: block; overflow: hidden; font-size: 0.72rem; font-weight: 600; line-height: 1.25; color: #a9b8cf; white-space: nowrap; text-overflow: ellipsis; }
+.pn-ficha-valor { display: block; font-family: var(--font-display), system-ui, sans-serif; font-size: clamp(1.02rem, 5vw, 1.35rem); font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: #fff; white-space: nowrap; }
+.pn-ficha-nota { display: block; overflow: hidden; font-size: 0.68rem; line-height: 1.3; color: #4ccbff; white-space: nowrap; text-overflow: ellipsis; }
+.pn-secao[data-fase='0'] .pn-ficha[data-f='0'], .pn-secao[data-fase='1'] .pn-ficha[data-f='1'], .pn-secao[data-fase='2'] .pn-ficha[data-f='2'] { opacity: 1; transform: none; transition: opacity 360ms ease 120ms, transform 760ms var(--ease-spring) 120ms; }
+.pn-secao[data-fase] .pn-ficha[data-lado='dir'] { transition-delay: 220ms; }
+.pn-secao[data-vivo]:not([data-ligado]) .pn-ficha { opacity: 0; transform: translate3d(var(--dx), -62px, 0) scale(0.55); }
+
+/* os quatro itens: no celular, quatro traços e o nome do item da vez */
+.pn-itens { position: relative; order: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0 0 1.5rem; list-style: none; }
+.pn-item { display: block; width: 100%; min-height: 28px; text-align: left; color: #a9b8cf; }
+.pn-barra { display: block; height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
+.pn-barra > span { display: block; height: 100%; background: #10b7ff; transform: scaleX(0); transform-origin: left; }
+.pn-cabeca { order: 0; }
+.pn-item-nome { position: absolute; left: 0; right: 0; bottom: 0; font-size: 0.95rem; font-weight: 600; line-height: 1.35; text-align: center; color: #fff; opacity: 0; transition: opacity 260ms ease; pointer-events: none; }
+.pn-secao[data-item='0'] li[data-i='0'], .pn-secao[data-item='1'] li[data-i='1'], .pn-secao[data-item='2'] li[data-i='2'], .pn-secao[data-item='3'] li[data-i='3'] { --on: 1; }
+.pn-secao li .pn-item-nome { opacity: var(--on, 0); }
+.pn-secao:not([data-vivo])[data-item='0'] li[data-i='0'] .pn-barra > span, .pn-secao:not([data-vivo])[data-item='1'] li[data-i='1'] .pn-barra > span, .pn-secao:not([data-vivo])[data-item='2'] li[data-i='2'] .pn-barra > span, .pn-secao:not([data-vivo])[data-item='3'] li[data-i='3'] .pn-barra > span { transform: scaleX(1); }
+/* sem a cena (movimento reduzido ou tela baixa), a tela troca no lugar */
+.pn-secao:not([data-vivo])[data-fase='1'] .pn-track { transform: translateY(-33.3334%); }
+.pn-secao:not([data-vivo])[data-fase='2'] .pn-track { transform: translateY(-66.6667%); }
+.pn-secao:not([data-vivo]) .pn-track { transition: transform 600ms var(--ease-in-out); }
+
+.pn-pe { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding-block: 1.25rem 4rem; text-align: center; }
+.pn-sub-pe { max-width: 32rem; color: var(--fg-muted); }
+.pn-nota { max-width: 34rem; font-size: 0.84rem; color: var(--fg-muted); }
+
+/* notebook */
+@media (min-width: 768px) {
+  .pn-secao { --pn-trecho: 180svh; --pn-w: min(940px, 78vw, calc((var(--pn-palco) - 262px) * 1.44)); }
+  .pn-aparelho, .pn-itens { order: 0; }
+  .pn-palco { gap: 1.5rem; padding-block: 4.5rem 0.5rem; }
+  html.motion .pn-palco { gap: clamp(0.75rem, 2.4svh, 1.6rem); padding-block: 0.5rem 76px; }
+  .pn-cabeca { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+  .pn-titulo { font-size: clamp(1.6rem, 3.1vw, 2.75rem); text-align: left; }
+  .pn-sub { display: block; margin-top: 0.35rem; font-size: clamp(0.92rem, 1.3vw, 1.05rem); color: var(--fg-muted); }
+  .pn-cta { display: inline-flex !important; flex: none; }
+  .pn-sub-pe, .pn-cta-pe { display: none !important; }
+  .pn-pe { padding-block: 1.5rem 5rem; }
+  .pn-moldura { padding: 1.5% 1.35% 1.7%; border-radius: 18px 18px 5px 5px; }
+  .pn-camera { top: calc(0.75% - 2.5px); }
+  .pn-tela { aspect-ratio: 16 / 10; border-radius: 5px; }
+  /* a base: uma chapa fina, um pouco mais larga que a tampa, com o rebaixo para abrir */
+  .pn-base { position: relative; display: block; width: 113%; height: calc(var(--pn-w) * 0.027); margin-left: -6.5%; border-radius: 3px 3px 50% 50% / 3px 3px 100% 100%; background: linear-gradient(180deg, #aab5c6 0, #6b778c 16%, #313c50 46%, #121926 100%); box-shadow: 0 22px 34px -16px rgba(0, 0, 0, 0.9); }
+  .pn-base::before { content: ''; position: absolute; top: 0; left: 42%; width: 16%; height: 42%; border-radius: 0 0 12px 12px; background: linear-gradient(180deg, #2a3345, #4b576c); }
+  .pn-fichas { position: absolute; inset: 0; display: block; width: auto; margin: 0; translate: none; }
+  .pn-ficha { --dx: 46%; position: absolute; left: calc(-1 * clamp(14px, (100vw - var(--pn-w)) / 2 - 20px, 205px)); bottom: 14%; width: 15rem; gap: 12px; padding: 14px 16px; border-radius: 20px; transform: translate3d(var(--dx), 0, 0) scale(0.5); }
+  .pn-ficha[data-lado='dir'] { --dx: -46%; right: calc(-1 * clamp(14px, (100vw - var(--pn-w)) / 2 - 20px, 205px)); left: auto; top: 11%; bottom: auto; }
+  .pn-secao[data-vivo]:not([data-ligado]) .pn-ficha { transform: translate3d(var(--dx), 0, 0) scale(0.5); }
+  .pn-ficha-icone { display: grid; flex: none; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: rgba(16, 183, 255, 0.14); color: #4ccbff; }
+  .pn-ficha-nome { font-size: 0.82rem; }
+  .pn-ficha-valor { font-size: 1.6rem; }
+  .pn-ficha-nota { font-size: 0.76rem; }
+  /* a fileira dos itens acompanha a largura do notebook: o botão do WhatsApp fica ao lado, sem cobrir */
+  .pn-itens { gap: 1.25rem; width: max(var(--pn-w), min(640px, 100%)); max-width: 100%; margin-inline: auto; padding: 0.5rem 0 0; }
+  .pn-item { min-height: 44px; padding-bottom: 4px; transition: color 200ms ease; }
+  .pn-item:hover { color: #fff; }
+  .pn-item-nome { position: static; display: block; margin-top: 0.6rem; font-size: 0.97rem; text-align: left; color: inherit; opacity: 1; }
+  .pn-secao li .pn-item-nome { opacity: 1; color: color-mix(in srgb, #fff calc(var(--on, 0) * 100%), #8d9db6); }
+  .pn-secao li .pn-item:hover .pn-item-nome { color: #fff; }
+}
+/* telas largas: ao lado dos itens há espaço para o botão do WhatsApp, e o notebook pode crescer */
+@media (min-width: 1200px) {
+  .pn-secao { --pn-w: min(1040px, 64vw, calc((var(--pn-palco) - 196px) * 1.44)); }
+  html.motion .pn-palco { padding-bottom: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pn-ficha { transition: none; } }
 
 /* ---------- Trilho de logos ---------- */
 /* de ponta a ponta, sem esmaecimento; nada pausa o movimento (mouse, clique, toque ou foco) */

@@ -7,6 +7,7 @@ import { WhichCase, HubFeature, Journey, Stations, Why, SwitchOperator, AppSecti
 import { FinalContact } from '@/components/sections/FinalContact';
 import { VagaSection } from '@/components/sections/VagaSection';
 import { It41Section } from '@/components/sections/It41Section';
+import { PanelSection } from '@/components/sections/PanelSection';
 import { ScrollScenes } from '@/components/ui/ScrollScenes';
 
 export const metadata = pageMeta('/');
@@ -28,6 +29,8 @@ export default function Home() {
       <WhichCase />
       <HubFeature />
       <AppSection />
+      {/* o motorista usa o app; o empreendimento acompanha tudo no painel */}
+      <PanelSection />
       <VagaSection />
       <Journey />
       <It41Section />

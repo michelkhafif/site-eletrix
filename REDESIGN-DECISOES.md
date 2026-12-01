@@ -489,3 +489,25 @@ Com o processador 4× mais lento, a primeira versão gastava o dobro por quadro 
 - A troca de página não fecha mais o menu: quem fecha é o toque em um link da gaveta e o botão voltar.
 - O Safari do iPhone não gera clique em uma área comum: a fresta fecha pelo próprio toque.
 - O toque no menu não dispara mais o carregamento do motor de animações da home.
+
+## D-3 Painel de gestão: conceitos avaliados
+| # | Conceito | O que a pessoa vê | A favor | Contra |
+|---|---|---|---|---|
+| 1 | **Rolagem no monitor** (ideia base) | Notebook parado; as telas passam de baixo para cima | Claro e leve | Sozinho, impressiona pouco |
+| 2 | **Abre, liga e mostra** | A tampa sobe em perspectiva, a tela acende, o painel rola por dentro com a página, as peças de cada tela entram na sua vez e os números saltam para fora | Conta a história inteira em um gesto; tudo em `transform` e `opacity` | Pede um trecho parado e telas recriadas |
+| 3 | **Sala de controle** | Monitor grande cercado de widgets ligados por linhas de luz | Muito cheio de energia | Poluído; as linhas roubam a leitura; ruim no celular |
+| 4 | **Passa a bola** | Um pulso sai do iPhone e entra no notebook, que registra a recarga | Liga as duas seções | O percurso entre seções quebra conforme a altura da tela |
+| 5 | **Vista explodida** | A tela se separa em camadas 3D (mapa, cartões, gráficos) e se remonta | Espetacular | Parece efeito, não produto; texto ilegível em movimento; pesado |
+| 6 | **Mergulho na tela** | A câmera entra na tela até o painel ocupar a janela e depois recua | Imersivo | Escala grande de texto borra; no celular vira só zoom |
+
+**Escolhido: o 2, somando o 1 (rolagem dentro da tela), os destaques do 3 (sem as linhas) e o essencial do 4:** em vez de um pulso atravessando as seções, o mapa mostra o aviso "Recarga iniciada pelo app", que liga o app da seção anterior ao painel em qualquer tamanho de tela.
+
+## D-3 Decisões
+- **Telas recriadas em HTML e SVG** (`src/lib/painel/`), com a disposição e as cores das capturas. Nítidas em qualquer densidade, com barras, pins e linhas animados de verdade. As capturas originais não entram no site.
+- **Dados ilustrativos coerentes:** 8 estações (2 ocupadas, 25%), 165 recargas e 2.091 kWh em 28 dias; gráficos, permanência, horários e autonomia somam entre si. A nota "Telas com dados ilustrativos" fica na seção. Nenhum desses números aparece em outro lugar do site.
+- **Nomes:** coluna "Conta" removida (trazia nomes de clientes); usuário trocado por "Administração"; estações com os mesmos nomes fictícios no mapa, na lista de eventos e na tabela. Mapa desenhado à mão, sem imagem nem marca de terceiros.
+- **"Relatórios para download"** vem dos botões "Relatório" e "Download Excel" da tela de estações. "Repasses" ficou de fora: não aparece nas telas. "Mediante solicitação" repete o que o item "Dados em painel" já dizia.
+- **Trecho parado com `position: sticky`** (130 telas-% no celular, 180 no computador), sem alterar a rolagem. É a única exceção à regra "nenhuma seção fixada" da rodada 5, autorizada por este prompt. Em telas com menos de 561 px de altura (celular deitado) e com movimento reduzido, a seção fica parada e os quatro itens trocam a tela.
+- **Celular:** o aparelho é um tablet em pé, com uma montagem própria das três telas (letras maiores, abas no topo), e os destaques ficam abaixo dele.
+- **Menu:** "Painel de gestão" entrou em **Operações** (Estações, Portfólio, Painel). Em Soluções, a coluna de comércio já tem quatro produtos, e o painel não é um produto à parte.
+- **Peso:** o HTML traz só a moldura e os textos; as telas (um módulo à parte) são baixadas quando a seção se aproxima; o GSAP continua sob demanda.

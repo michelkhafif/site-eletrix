@@ -12,6 +12,7 @@ export const dest = {
   it41: '/#it-41',
   hub: '/#eletrix-hub',
   app: '/#app',
+  painel: '/#painel',
   estacoes: '/#estacoes',
   portfolio: '/#portfolio',
   rent: contactHref({ interesse: 'eletrix-rent' }),
@@ -24,10 +25,11 @@ export type MenuItem = {
   note?: string;
 };
 
-/** Grupo "Operações": onde a Eletrix está, no mapa e nos prédios. */
+/** Grupo "Operações": onde a Eletrix está, no mapa e nos prédios, e como a operação é acompanhada. */
 export const operations: MenuItem[] = [
   { id: 'estacoes', name: 'Estações', tagline: 'O mapa da rede no Brasil.', icon: 'pin', href: dest.estacoes },
   { id: 'portfolio', name: 'Portfólio', tagline: 'Alguns prédios onde a Eletrix opera.', icon: 'building', href: dest.portfolio },
+  { id: 'painel', name: 'Painel de gestão', tagline: 'O prédio acompanha tudo.', icon: 'chart', href: dest.painel },
 ];
 
 export const menu: Record<Profile, MenuItem[]> = {

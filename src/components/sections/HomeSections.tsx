@@ -87,7 +87,7 @@ const hubPoints: { icon: IconName; title: string; text: string; anchor?: { href:
   { icon: 'handshake', title: 'A qualquer momento', text: 'Rescisão sem multa, de qualquer lado.' },
   { icon: 'receipt', title: 'Com bônus ao local', text: 'Além da energia 100% reembolsada.' },
   { icon: 'clock', title: 'SLA de 12 horas', text: 'Carregador de volta, com suporte 24 horas.' },
-  { icon: 'chart', title: 'Dados em painel', text: 'Recargas em tempo real, mediante solicitação.' },
+  { icon: 'chart', title: 'Dados em painel', text: 'Em tempo real, sob solicitação.', anchor: { href: '#painel', label: 'Veja o painel' } },
   { icon: 'phoneApp', title: 'Recarga via app', text: 'O motorista paga pelo celular.', anchor: { href: '#app', label: 'Veja o app' } },
 ];
 
