@@ -1,0 +1,273 @@
+{
+  "antes": {
+    "toques": 336,
+    "falhas": 87,
+    "naoAbriuOuFechou": 32,
+    "semMovimento": 19,
+    "respostaMediana": 186,
+    "cenarios": {
+      "direto: no início | iPhone": {
+        "toques": 32,
+        "falhas": 15,
+        "semMovimento": 3,
+        "respostaMediana": 981
+      },
+      "direto: no meio | iPhone": {
+        "toques": 32,
+        "falhas": 2,
+        "semMovimento": 7,
+        "respostaMediana": 201
+      },
+      "direto: depois | iPhone": {
+        "toques": 32,
+        "falhas": 0,
+        "semMovimento": 1,
+        "respostaMediana": 177
+      },
+      "navegacao: pela gaveta | iPhone": {
+        "toques": 12,
+        "falhas": 0,
+        "semMovimento": 1,
+        "respostaMediana": 154
+      },
+      "navegacao: durante a troca | iPhone": {
+        "toques": 12,
+        "falhas": 8,
+        "semMovimento": 1,
+        "respostaMediana": 113
+      },
+      "reabrir em seguida | iPhone": {
+        "toques": 20,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 134
+      },
+      "com o aviso de cookies | iPhone": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 186
+      },
+      "com o balão fechado | iPhone": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 245
+      },
+      "depois de rolar | iPhone": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 227
+      },
+      "depois do formulário | iPhone": {
+        "toques": 8,
+        "falhas": 0,
+        "semMovimento": 2,
+        "respostaMediana": 299
+      },
+      "direto: no início | Android": {
+        "toques": 32,
+        "falhas": 32,
+        "semMovimento": 0,
+        "respostaMediana": 2139
+      },
+      "direto: no meio | Android": {
+        "toques": 32,
+        "falhas": 6,
+        "semMovimento": 3,
+        "respostaMediana": 403
+      },
+      "direto: depois | Android": {
+        "toques": 32,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 103
+      },
+      "navegacao: pela gaveta | Android": {
+        "toques": 12,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 99
+      },
+      "navegacao: durante a troca | Android": {
+        "toques": 12,
+        "falhas": 12,
+        "semMovimento": 0,
+        "respostaMediana": 162
+      },
+      "reabrir em seguida | Android": {
+        "toques": 20,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 28
+      },
+      "com o aviso de cookies | Android": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 164
+      },
+      "com o balão fechado | Android": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 176
+      },
+      "depois de rolar | Android": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 104
+      },
+      "depois do formulário | Android": {
+        "toques": 8,
+        "falhas": 0,
+        "semMovimento": 1,
+        "respostaMediana": 152
+      },
+      "dedo escorregando | Android": {
+        "toques": 16,
+        "falhas": 12,
+        "semMovimento": 0,
+        "respostaMediana": 227
+      }
+    }
+  },
+  "depois": {
+    "toques": 336,
+    "falhas": 5,
+    "naoAbriuOuFechou": 0,
+    "semMovimento": 20,
+    "respostaMediana": 275,
+    "cenarios": {
+      "direto: no início | iPhone": {
+        "toques": 32,
+        "falhas": 1,
+        "semMovimento": 1,
+        "respostaMediana": 307
+      },
+      "direto: no meio | iPhone": {
+        "toques": 32,
+        "falhas": 0,
+        "semMovimento": 2,
+        "respostaMediana": 441
+      },
+      "direto: depois | iPhone": {
+        "toques": 32,
+        "falhas": 0,
+        "semMovimento": 2,
+        "respostaMediana": 332
+      },
+      "navegacao: pela gaveta | iPhone": {
+        "toques": 12,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 390
+      },
+      "navegacao: durante a troca | iPhone": {
+        "toques": 12,
+        "falhas": 0,
+        "semMovimento": 2,
+        "respostaMediana": 223
+      },
+      "reabrir em seguida | iPhone": {
+        "toques": 20,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 318
+      },
+      "com o aviso de cookies | iPhone": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 1,
+        "respostaMediana": 500
+      },
+      "com o balão fechado | iPhone": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 428
+      },
+      "depois de rolar | iPhone": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 579
+      },
+      "depois do formulário | iPhone": {
+        "toques": 8,
+        "falhas": 0,
+        "semMovimento": 2,
+        "respostaMediana": 537
+      },
+      "direto: no início | Android": {
+        "toques": 32,
+        "falhas": 3,
+        "semMovimento": 0,
+        "respostaMediana": 149
+      },
+      "direto: no meio | Android": {
+        "toques": 32,
+        "falhas": 1,
+        "semMovimento": 3,
+        "respostaMediana": 406
+      },
+      "direto: depois | Android": {
+        "toques": 32,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 117
+      },
+      "navegacao: pela gaveta | Android": {
+        "toques": 12,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 108
+      },
+      "navegacao: durante a troca | Android": {
+        "toques": 12,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 167
+      },
+      "reabrir em seguida | Android": {
+        "toques": 20,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 68
+      },
+      "com o aviso de cookies | Android": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 160
+      },
+      "com o balão fechado | Android": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 138
+      },
+      "depois de rolar | Android": {
+        "toques": 4,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 113
+      },
+      "depois do formulário | Android": {
+        "toques": 8,
+        "falhas": 0,
+        "semMovimento": 0,
+        "respostaMediana": 202
+      },
+      "dedo escorregando | Android": {
+        "toques": 16,
+        "falhas": 0,
+        "semMovimento": 7,
+        "respostaMediana": 709
+      }
+    }
+  },
+  "nota": "Mesma fila, intercaladas, rede Fast 3G e processador lento, 4 repetições. Em depois, 7 das 20 aberturas sem movimento eram falha do medidor no cenário \"dedo escorregando\" (ele encerrava a conexão de controle do navegador logo após o toque); corrigido e repetido: 16 de 16 com um toque e com movimento."
+}

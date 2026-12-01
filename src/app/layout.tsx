@@ -11,6 +11,7 @@ import { ConsentGate } from '@/components/consent/ConsentGate';
 import { SupportDialog } from '@/components/support/SupportDialog';
 import { SITE_URL, site, withBase } from '@/config/site';
 import { ogDefault } from '@/lib/seo';
+import { menuScript } from '@/lib/menuScript';
 
 // Fontes variáveis self-hosted (subconjunto latin, cobre o português). Build sem dependência de rede.
 const display = localFont({ src: '../fonts/manrope-latin-wght-normal.woff2', weight: '200 800', variable: '--font-display', display: 'swap' });
@@ -39,16 +40,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#050B14', colorScheme: 'light', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 const motionScript = `try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion')}catch(e){}`;
-// Um toque no menu antes de o JavaScript do site carregar não se perde: fica anotado (o botão já responde) e o
-// cabeçalho abre a gaveta assim que assume a página.
-const earlyMenuScript = `addEventListener('click',function(e){if(!window.eletrixMenuReady&&e.target.closest&&e.target.closest('[data-menu-button]')){window.eletrixMenuAsked=true;document.documentElement.classList.add('menu-asked')}},true)`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionScript }} />
-        <script dangerouslySetInnerHTML={{ __html: earlyMenuScript }} />
+        {/* o menu do celular funciona desde o primeiro quadro, sem esperar o site carregar */}
+        <script dangerouslySetInnerHTML={{ __html: menuScript }} />
         <link rel="stylesheet" href={withBase('/print.css')} media="print" />
       </head>
       <body>

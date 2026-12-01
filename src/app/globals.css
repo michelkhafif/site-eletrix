@@ -163,14 +163,12 @@ img.img-in { transition: opacity 450ms ease; }
 @media (prefers-reduced-motion: reduce) { .mega-panel, .mega-col { animation: none; } }
 
 /* ---------- Menu do celular: gaveta de 85% ---------- */
-/* toque registrado antes de o site terminar de carregar: o botão mostra que vai abrir */
-.menu-asked [data-menu-button] { background: rgba(16, 183, 255, 0.28); border-color: #10b7ff; animation: menu-asked 900ms ease-in-out infinite alternate; }
-@keyframes menu-asked { to { background: rgba(16, 183, 255, 0.08); } }
+/* Estados (lib/menuScript.ts): data-prep = visível e ainda fora da tela, para o navegador desenhar o ponto de
+   partida; data-open="true" = aberta (é o que inicia a transição). Fechada ou fechando, não recebe toques. */
 .drawer { position: fixed; inset: 0; z-index: 60; overflow: hidden; visibility: hidden; transition: visibility 0s linear var(--dur-ui); }
-.drawer[data-open='true'] { visibility: visible; transition-delay: 0s; }
-.drawer-scrim { position: absolute; inset: 0; background: rgba(2, 6, 12, 0.66); opacity: 0; transition: opacity var(--dur-ui) ease; }
-.drawer[data-open='true'] .drawer-scrim { opacity: 1; }
-.drawer-panel {
+.drawer[data-prep], .drawer[data-open='true'] { visibility: visible; transition-delay: 0s; }
+.drawer[data-open='false'] > * { pointer-events: none; }
+.drawer[data-prep] .drawer-panel, .drawer[data-open='true'] .drawer-panel {
   padding-top: var(--safe-top);
   position: absolute; top: 0; right: 0; display: flex; flex-direction: column; width: 85%; height: 100vh; height: 100dvh; touch-action: pan-y;
   /* a sombra da direita cobre a folga quando a mola passa um pouco do ponto */
