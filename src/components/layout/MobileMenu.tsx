@@ -3,12 +3,10 @@ import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Logo } from './Logo';
-import { menu, operations } from '@/data/destinations';
+import { menu, menuProfiles, submenus } from '@/data/destinations';
 import type { NavEntry, NavLink } from './nav';
-import { profiles, type Profile } from '@/data/solutions';
+import { profiles } from '@/data/solutions';
 import { site } from '@/config/site';
-
-const profileOrder: Profile[] = ['morador', 'sindico', 'negocio'];
 
 type Props = {
   /** Clique em um link: navega (na própria home, rola até a seção). Quem fecha a gaveta é o script do menu. */
@@ -48,16 +46,16 @@ export function MobileMenu({ onNavigate, items, current, contact }: Props) {
         <nav aria-label="Menu móvel" className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {items.map((n) => {
             if (!('menu' in n)) return link(n);
-            const lit = n.menu === 'operacoes' && operations.some((o) => current(o.href));
+            const lit = n.menu !== 'solucoes' && submenus[n.menu].some((o) => current(o.href));
             return (
               <div key={n.menu} className="flex shrink-0 flex-col">
                 <button type="button" data-menu-section aria-expanded="false" aria-controls={`gaveta-${n.menu}`} suppressHydrationWarning className={`group ${row} justify-between text-left ${lit ? 'text-brand-400' : 'text-white'}`}>
                   {n.label} <Icon name="chevronDown" className="transition-transform duration-300 group-aria-expanded:rotate-180" />
                 </button>
                 <div id={`gaveta-${n.menu}`} hidden suppressHydrationWarning>
-                  {n.menu === 'solucoes' && (
+                  {n.menu === 'solucoes' ? (
                     <div className="drawer-sub space-y-5 border-b border-white/10 py-4">
-                      {profileOrder.map((p) => (
+                      {menuProfiles.map((p) => (
                         <div key={p}>
                           <p className="font-display text-sm font-bold text-brand-400">{profiles[p].title}</p>
                           <ul className="mt-1">
@@ -78,10 +76,9 @@ export function MobileMenu({ onNavigate, items, current, contact }: Props) {
                         </div>
                       ))}
                     </div>
-                  )}
-                  {n.menu === 'operacoes' && (
+                  ) : (
                     <ul className="drawer-sub border-b border-white/10 py-2">
-                      {operations.map((o) => (
+                      {submenus[n.menu].map((o) => (
                         <li key={o.id}>
                           <Link href={o.href} onClick={onNavigate(o.href)} aria-current={current(o.href) ? 'location' : undefined} className={`${sub} !justify-start aria-[current]:text-brand-400`}>
                             <Icon name={o.icon} size={18} className="shrink-0 text-brand-400" />{o.name}

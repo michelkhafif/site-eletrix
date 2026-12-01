@@ -83,7 +83,7 @@ await block('B-3 menu Operações', async () => {
   const button = page.getByRole('button', { name: 'Operações' });
   const expanded = () => button.getAttribute('aria-expanded');
   await button.hover(); await sleep(page, 300);
-  ok(await expanded() === 'true' && await page.locator('#menu-operacoes a').count() === 3, 'B-3: abre ao passar o mouse, com três itens');
+  ok(await expanded() === 'true' && await page.locator('#menu-operacoes a').count() === 2, 'B-3: abre ao passar o mouse, com dois itens');
   await page.mouse.move(700, 600); await sleep(page, 500);
   ok(await expanded() === 'false', 'B-3: fecha ao tirar o mouse');
   await button.click(); await sleep(page, 200); await page.mouse.click(900, 700); await sleep(page, 300);
@@ -97,7 +97,7 @@ await block('B-3 menu Operações', async () => {
   await page.keyboard.press('Space'); await sleep(page, 200);
   ok(await expanded() === 'true', 'B-3: abre com Espaço');
   await page.keyboard.press('Escape');
-  await button.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await sleep(page, 200);
+  await button.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await sleep(page, 200);
   ok(await expanded() === 'false', 'B-3: fecha quando o foco sai pelo teclado');
   // um menu de cada vez
   await page.getByRole('button', { name: 'Soluções', exact: true }).hover(); await sleep(page, 200); await button.hover(); await sleep(page, 300);
@@ -124,7 +124,7 @@ await block('B-3 menu Operações', async () => {
   const group = m.page.locator('#menu-mobile').getByRole('button', { name: 'Operações' });
   ok(await group.getAttribute('aria-expanded') === 'false' && await m.page.locator('#menu-mobile').getByRole('link', { name: /Suporte/ }).count() === 1, 'B-3/B-4: gaveta com o grupo fechado e o Suporte');
   await group.tap(); await sleep(m.page, 300);
-  ok(await group.getAttribute('aria-expanded') === 'true' && await m.page.locator('#gaveta-operacoes a').count() === 3, 'B-3: grupo da gaveta abre com os três itens');
+  ok(await group.getAttribute('aria-expanded') === 'true' && await m.page.locator('#gaveta-operacoes a').count() === 2, 'B-3: grupo da gaveta abre com os dois itens');
   await m.page.locator('#gaveta-operacoes').getByRole('link', { name: 'Portfólio' }).tap(); await sleep(m.page, 2200);
   const top = await m.page.evaluate(() => document.querySelector('#portfolio').getBoundingClientRect().top);
   ok(Math.abs(top - 72) < 30 && await m.page.locator('.drawer').getAttribute('data-open') === 'false', 'B-3: gaveta leva ao portfólio e fecha', `${Math.round(top)}`);

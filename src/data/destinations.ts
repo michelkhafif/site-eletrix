@@ -25,12 +25,20 @@ export type MenuItem = {
   note?: string;
 };
 
-/** Grupo "Operações": onde a Eletrix está, no mapa e nos prédios, e como a operação é acompanhada. */
-export const operations: MenuItem[] = [
-  { id: 'estacoes', name: 'Estações', tagline: 'O mapa da rede no Brasil.', icon: 'pin', href: dest.estacoes },
-  { id: 'portfolio', name: 'Portfólio', tagline: 'Alguns prédios onde a Eletrix opera.', icon: 'building', href: dest.portfolio },
-  { id: 'painel', name: 'Painel de gestão', tagline: 'O prédio acompanha tudo.', icon: 'chart', href: dest.painel },
-];
+/** Ordem dos blocos de perfil no menu Soluções (computador e gaveta do celular). */
+export const menuProfiles: Profile[] = ['morador', 'negocio', 'sindico'];
+
+/** Menus pequenos do cabeçalho e da gaveta: "App" e "Operações" (onde a Eletrix está, no mapa e nos prédios). */
+export const submenus: Record<'app' | 'operacoes', MenuItem[]> = {
+  app: [
+    { id: 'app', name: 'App', tagline: 'Encontre, recarregue e pague.', icon: 'phoneApp', href: dest.app },
+    { id: 'painel', name: 'Painel de gestão', tagline: 'O prédio acompanha tudo.', icon: 'chart', href: dest.painel },
+  ],
+  operacoes: [
+    { id: 'estacoes', name: 'Estações', tagline: 'O mapa da rede no Brasil.', icon: 'pin', href: dest.estacoes },
+    { id: 'portfolio', name: 'Portfólio', tagline: 'Alguns prédios onde a Eletrix opera.', icon: 'building', href: dest.portfolio },
+  ],
+};
 
 export const menu: Record<Profile, MenuItem[]> = {
   morador: [

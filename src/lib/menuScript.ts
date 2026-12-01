@@ -9,7 +9,7 @@
  *   [data-menu-button]  botão dos três traços
  *   .drawer             gaveta: data-open, data-prep e inert são deste código
  *   [data-menu-close]   X e fresta (a fresta também por toque: o Safari do iPhone não gera clique em uma área comum)
- *   [data-menu-section] botões "Soluções" e "Operações" (aria-controls aponta para o bloco com hidden)
+ *   [data-menu-section] botões "Soluções", "App" e "Operações" (aria-controls aponta para o bloco com hidden)
  *
  * Abertura em dois passos, para a animação sempre rodar: (1) a gaveta fica visível, fora da tela, e a página é
  * travada; (2) dois quadros depois, com esse estado já desenhado, data-open="true" inicia a transição.

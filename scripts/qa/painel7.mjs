@@ -128,11 +128,11 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const o = await open('/sobre/', { viewport: { width: w, height: h }, hasTouch: w < 768, isMobile: w < 768 });
   if (w < 768) {
     await o.page.locator('[data-menu-button]').tap(); await o.page.waitForTimeout(700);
-    await o.page.locator('#menu-mobile').getByRole('button', { name: 'Operações' }).tap(); await o.page.waitForTimeout(400);
+    await o.page.locator('#menu-mobile').getByRole('button', { name: 'App', exact: true }).tap(); await o.page.waitForTimeout(400);
     await o.page.locator('#menu-mobile').getByRole('link', { name: 'Painel de gestão' }).tap();
   } else {
-    await o.page.getByRole('button', { name: 'Operações' }).click(); await o.page.waitForTimeout(500);
-    await o.page.locator('#menu-operacoes').getByRole('link', { name: /Painel de gestão/ }).click();
+    await o.page.getByRole('button', { name: 'App', exact: true }).click(); await o.page.waitForTimeout(500);
+    await o.page.locator('#menu-app').getByRole('link', { name: /Painel de gestão/ }).click();
   }
   await o.page.waitForURL(/#painel/); await o.page.waitForTimeout(3500);
   const m = await read(o.page);

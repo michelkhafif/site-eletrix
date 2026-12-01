@@ -10,8 +10,8 @@ import type { MenuId, NavEntry, NavLink, NavMenu } from './nav';
 import { scrollOnHome } from './anchor';
 import { useActiveSection } from './useActiveSection';
 import { Picture } from '@/components/ui/Picture';
-import { profiles, type Profile } from '@/data/solutions';
-import { dest, menu, operations } from '@/data/destinations';
+import { profiles } from '@/data/solutions';
+import { dest, menu, menuProfiles, submenus, type MenuItem } from '@/data/destinations';
 import { contactByPath, contactHref } from '@/data/services';
 import { site } from '@/config/site';
 
@@ -19,21 +19,19 @@ import { site } from '@/config/site';
 const navigation: NavEntry[] = [
   { href: '/', label: 'Home' },
   { menu: 'solucoes', label: 'Soluções' },
-  { href: dest.app, label: 'App' },
+  { menu: 'app', label: 'App' },
   { menu: 'operacoes', label: 'Operações' },
   { href: '/parceiros/', label: 'Parceiros' },
   { href: '/sobre/', label: 'Sobre' },
 ];
 
-const profileOrder: Profile[] = ['morador', 'sindico', 'negocio'];
-
 type Go = (href: string) => (e: React.MouseEvent) => void;
 
-/** Menu pequeno de "Operações": mapa e prédios. */
-function OperationsPanel({ go, current }: { go: Go; current: (href: string) => boolean }) {
+/** Menu pequeno de "App" e de "Operações". */
+function SubmenuPanel({ items, go, current }: { items: MenuItem[]; go: Go; current: (href: string) => boolean }) {
   return (
     <ul className="mega-panel w-[19rem] overflow-hidden rounded-2xl border border-white bg-ink-900 p-2 shadow-lift">
-      {operations.map((o, i) => (
+      {items.map((o, i) => (
         <li key={o.id} className="mega-col" style={{ ['--i' as string]: i }}>
           <Link href={o.href} onClick={go(o.href)} aria-current={current(o.href) ? 'location' : undefined} className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors duration-150 hover:bg-white/[0.06] aria-[current]:bg-white/[0.06]">
             <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-400 transition-colors duration-150 group-hover:bg-brand-500 group-hover:text-ink-950">
@@ -53,7 +51,7 @@ function OperationsPanel({ go, current }: { go: Go; current: (href: string) => b
 function MegaPanel({ go }: { go: Go }) {
   return (
     <div className="mega-panel grid gap-0 divide-x divide-white overflow-hidden rounded-2xl border border-white bg-ink-900 shadow-lift lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_0.9fr]">
-      {profileOrder.map((p, i) => (
+      {menuProfiles.map((p, i) => (
         <div key={p} className="mega-col bg-ink-900 p-5 xl:p-6" style={{ ['--i' as string]: i }}>
           <p className="text-sm font-semibold text-brand-400">{profiles[p].title}</p>
           <p className="mb-3 mt-1 text-sm leading-snug text-muted-dark lg:min-h-10">{profiles[p].question}</p>
@@ -145,7 +143,7 @@ export function Header() {
   );
   const navMenu = (m: NavMenu) => {
     const isOpen = open?.id === m.menu;
-    const lit = m.menu === 'operacoes' && operations.some((o) => active(o.href));
+    const lit = m.menu !== 'solucoes' && submenus[m.menu].some((o) => active(o.href));
     return (
       <div key={m.menu} ref={(el) => { wraps.current[m.menu] = el; }} className="relative" onMouseEnter={() => openHover(m.menu)} onMouseLeave={() => closeHover(m.menu)}
         onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen((o) => (o?.id === m.menu ? null : o)); }}>
@@ -158,8 +156,8 @@ export function Header() {
             {isOpen && <MegaPanel go={go} />}
           </div>
         ) : (
-          <div id="menu-operacoes" hidden={!isOpen} className="absolute left-1/2 top-full -translate-x-1/2 pt-[19px]">
-            {isOpen && <OperationsPanel go={go} current={active} />}
+          <div id={`menu-${m.menu}`} hidden={!isOpen} className="absolute left-1/2 top-full -translate-x-1/2 pt-[19px]">
+            {isOpen && <SubmenuPanel items={submenus[m.menu]} go={go} current={active} />}
           </div>
         )}
       </div>
