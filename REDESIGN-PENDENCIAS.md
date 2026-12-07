@@ -108,3 +108,17 @@ As pendências das rodadas anteriores continuam (depoimentos provisórios, link 
 Continuam abertas as pendências anteriores sobre o 11º estado, os prints do app com "(Privado)" e Pix, as fotos em baixa resolução, a revisão jurídica e o botão de pausa da faixa de parceiros.
 10. **Desempenho no celular:** mediana de 85 a 86 no Lighthouse deste computador (meta: 88; computador: 100). Medir em https://pagespeed.web.dev; se confirmar abaixo de 88, o próximo passo é reduzir o trabalho de montagem da home no carregamento.
 
+
+---
+
+# Correção B500 e Citadel (07/12/2026)
+
+- **Resolvido:** o "prédio sem nome" da rodada 3 (item 11, `99_A-CONFIRMAR_predio-fachada-vermelha_SP.jpg`) é o **B500**: é a mesma foto da nova `03_B500_SP_fachada-faixa-vermelha.png`, em tamanho menor. O arquivo foi mantido.
+- **Resolvido:** a baixa resolução da foto do B500 (rodada 3, item 12).
+
+## A confirmar
+1. **Posição do Citadel no mapa:** o ponto existe (Rua Bela Cintra, 986), mas na posição aproximada da rua. Enviar latitude e longitude.
+2. **Nome do B500 no mapa:** não há ponto chamado "B500" nem "Berrini 500". Há um **"Ed. Berrini"** (Praça Professor José Lannes, Vila Olímpia). Se for o B500, confirmar para trocar o nome.
+3. **`01_Fotos_Predios/17_Berrini-500_SP.jpg`** mostra outro prédio (vidro espelhado, ao lado de um com placa da Gree). O site não usa essa foto. Não usar como B500; informar que prédio é.
+4. **Recortes `03b_B500_...`:** origem a confirmar (podem ser do Citadel). Não são usados.
+5. **Foto do Citadel** tem 683 px de largura: fica macia em telas de alta densidade. Ideal: 1200 px ou mais.
