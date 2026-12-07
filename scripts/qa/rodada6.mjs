@@ -226,18 +226,18 @@ await block('C-5', async () => {
     for (let n = 0; n < 17; n++) await page.getByRole('button', { name: 'Próximo prédio' }).dispatchEvent('click');
     await sleep(page, 1800);
     const b = await read(page);
-    ok(b.center.i === (a.center.i + 17) % 15 && b.cards.length === few && Math.abs(b.center.off) < 1.5, `C-5 ${w}: 17 avanços dão a volta sem emenda`, JSON.stringify([a.center.i, b.center.i, b.center.off]));
+    ok(b.center.i === (a.center.i + 17) % 16 && b.cards.length === few && Math.abs(b.center.off) < 1.5, `C-5 ${w}: 17 avanços dão a volta sem emenda`, JSON.stringify([a.center.i, b.center.i, b.center.off]));
     await page.locator('.carousel').focus(); await page.keyboard.press('ArrowLeft'); await sleep(page, 1100);
-    ok((await read(page)).center.i === (b.center.i + 14) % 15, `C-5 ${w}: seta do teclado volta um`);
+    ok((await read(page)).center.i === (b.center.i + 15) % 16, `C-5 ${w}: seta do teclado volta um`);
     await page.evaluate(() => document.activeElement.blur());
     if (w >= 768) {
       await page.getByRole('button', { name: /Mostrar Arquipeo/ }).click(); await sleep(page, 1500);
-      ok((await read(page)).center.i === 13, `C-5 ${w}: bolinha leva ao prédio`);
+      ok((await read(page)).center.i === 14, `C-5 ${w}: bolinha leva ao prédio`);
       // clique no vizinho traz para o centro
       const n = await read(page);
       const view = await page.locator('.carousel').boundingBox();
       await page.mouse.click(view.x + view.width / 2 + n.center.lay * 0.86, view.y + view.height / 2); await sleep(page, 1300);
-      ok((await read(page)).center.i === (n.center.i + 1) % 15, `C-5 ${w}: clique no vizinho traz para o centro`);
+      ok((await read(page)).center.i === (n.center.i + 1) % 16, `C-5 ${w}: clique no vizinho traz para o centro`);
       // arraste com o mouse acompanha o gesto, com escala contínua, e a inércia leva adiante
       const start = await read(page);
       const y = view.y + view.height / 2, x = view.x + view.width / 2 + 200;
@@ -281,7 +281,7 @@ await block('C-5', async () => {
       ok((await read(page)).center.p === hid, `C-5 ${w}: parado com a aba escondida`);
     }
     ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `C-5 ${w}: sem rolagem horizontal`);
-    ok(await page.locator('#portfolio ul.sr-only li').count() === 15, `C-5 ${w}: os 15 prédios para leitores de tela e buscadores`);
+    ok(await page.locator('#portfolio ul.sr-only li').count() === 16, `C-5 ${w}: os 16 prédios para leitores de tela e buscadores`);
     await ctx.close();
   }
 
