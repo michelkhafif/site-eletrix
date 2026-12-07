@@ -511,3 +511,9 @@ Com o processador 4× mais lento, a primeira versão gastava o dobro por quadro 
 - **Celular:** o aparelho é um tablet em pé, com uma montagem própria das três telas (letras maiores, abas no topo), e os destaques ficam abaixo dele.
 - **Menu:** "Painel de gestão" entrou em **Operações** (Estações, Portfólio, Painel). Em Soluções, a coluna de comércio já tem quatro produtos, e o painel não é um produto à parte.
 - **Peso:** o HTML traz só a moldura e os textos; as telas (um módulo à parte) são baixadas quando a seção se aproxima; o GSAP continua sob demanda.
+
+## Correção B500 e Citadel (07/12/2026)
+- O cartão "B500" mostrava o **Citadel**. O B500 passou a usar a foto da torre com a faixa vermelha, e o Citadel ganhou cartão próprio.
+- **Ordem do carrossel:** o B500 segue em 3º; o Citadel entra em 12º, depois do BFL1355 e antes do Thera Corporate. São 16 prédios.
+- **Enquadramento:** o B500 usa 50% 50% (a foto é horizontal, então no cartão quadrado só o eixo horizontal muda o recorte, e a torre cabe inteira na largura); o Citadel mantém 50% 25%.
+- O slug `berrini-500` foi mantido.
