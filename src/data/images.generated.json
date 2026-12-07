@@ -368,6 +368,17 @@
   "color": "#080808"
  },
  "predio-b500": {
+  "w": 1280,
+  "h": 959,
+  "widths": [
+   480,
+   800,
+   1280
+  ],
+  "fallback": 1280,
+  "color": "#2878b8"
+ },
+ "predio-citadel": {
   "w": 683,
   "h": 1024,
   "widths": [
@@ -680,6 +691,18 @@
   "color": "#283858"
  },
  "q-predio-b500": {
+  "w": 960,
+  "h": 960,
+  "widths": [
+   400,
+   560,
+   720,
+   960
+  ],
+  "fallback": 960,
+  "color": "#2878b8"
+ },
+ "q-predio-citadel": {
   "w": 683,
   "h": 683,
   "widths": [

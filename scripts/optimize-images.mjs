@@ -62,7 +62,8 @@ const images = {
   // carrossel "Onde a Eletrix opera" (fotos de nov/2026)
   'predio-plaza-centenario': C + '01_Plaza-Centenario_SP.jpg',
   'predio-quantum': C + '02_Quantum_SP_render-noite.jpg',
-  'predio-b500': C + '03_B500_SP_fachada-noite.jpg',
+  'predio-b500': C + '03_B500_SP_fachada-faixa-vermelha.png',
+  'predio-citadel': C + '03_Citadel_SP_fachada-noite.jpg',
   'predio-cea': C + '04_Centro-Empresarial-do-Aco_SP_aerea-NOVA.jpg',
   'predio-aqwa': C + '05_AQWA-Corporate_RJ.jpg',
   'predio-cbop': C + '06_CBOP_Castelo-Branco-Office-Park_Barueri_render.jpg',
@@ -107,7 +108,7 @@ const images = {
  * object-position), sem pixels baixados para depois serem cortados no navegador.
  */
 const squares = {
-  'predio-plaza-centenario': [0.38, 0.2], 'predio-quantum': [0.55, 0.5], 'predio-b500': [0.5, 0.25], 'predio-cea': [0.5, 0.55], 'predio-aqwa': [0.45, 0.5],
+  'predio-plaza-centenario': [0.38, 0.2], 'predio-quantum': [0.55, 0.5], 'predio-b500': [0.5, 0.5], 'predio-citadel': [0.5, 0.25], 'predio-cea': [0.5, 0.55], 'predio-aqwa': [0.45, 0.5],
   'predio-cbop': [0.5, 0.4], 'predio-pinheiros-corporate': [0.15, 0.5], 'predio-jk-square': [0.5, 0.4], 'predio-river-one': [0.45, 0.45],
   'predio-spazio-faria-lima': [0.5, 0.1], 'predio-bfl1355': [0.5, 0.2], 'predio-thera': [0.5, 0.5], 'pinheiros-one-aerea': [0.5, 0.3], 'arquipeo-aerea': [0.5, 0.5],
   'faria-lima-financial-center': [0.5, 0.3],
