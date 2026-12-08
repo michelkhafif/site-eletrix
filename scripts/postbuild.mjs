@@ -17,9 +17,8 @@ fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 
 if (production) {
   fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`);
-  const today = new Date().toISOString().slice(0, 10);
   const prio = (p) => (p === '/' ? '1.0' : /^\/(eletrix-hub|adequacao-it-41|instalacao-carregador-residencial|condominios|empresas)\/$/.test(p) ? '0.9' : p.startsWith('/guias/') ? '0.7' : '0.8');
-  const urls = Object.keys(pages).map((p) => `  <url><loc>${siteUrl}${p}</loc><lastmod>${today}</lastmod><priority>${prio(p)}</priority></url>`).join('\n');
+  const urls = Object.keys(pages).map((p) => `  <url><loc>${siteUrl}${p}</loc><lastmod>${pages[p].updated}</lastmod><priority>${prio(p)}</priority></url>`).join('\n');
   fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   const { hostname, pathname } = new URL(`${siteUrl}/`);
   // domínio próprio no GitHub Pages por branch (no deploy por Actions o arquivo é ignorado, e não atrapalha)
