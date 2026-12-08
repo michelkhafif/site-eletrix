@@ -11,7 +11,7 @@ import { scrollOnHome } from './anchor';
 import { useActiveSection } from './useActiveSection';
 import { Picture } from '@/components/ui/Picture';
 import { profiles } from '@/data/solutions';
-import { dest, menu, menuProfiles, submenus, type MenuItem } from '@/data/destinations';
+import { menu, menuProfiles, pagina, profileHref, submenus, type MenuItem } from '@/data/destinations';
 import { contactByPath, contactHref } from '@/data/services';
 import { site } from '@/config/site';
 
@@ -28,12 +28,12 @@ const navigation: NavEntry[] = [
 type Go = (href: string) => (e: React.MouseEvent) => void;
 
 /** Menu pequeno de "App" e de "Operações". */
-function SubmenuPanel({ items, go, current }: { items: MenuItem[]; go: Go; current: (href: string) => boolean }) {
+function SubmenuPanel({ items, go, current }: { items: MenuItem[]; go: Go; current: (item: MenuItem) => boolean }) {
   return (
     <ul className="mega-panel w-[19rem] overflow-hidden rounded-2xl border border-white bg-ink-900 p-2 shadow-lift">
       {items.map((o, i) => (
         <li key={o.id} className="mega-col" style={{ ['--i' as string]: i }}>
-          <Link href={o.href} onClick={go(o.href)} aria-current={current(o.href) ? 'location' : undefined} className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors duration-150 hover:bg-white/[0.06] aria-[current]:bg-white/[0.06]">
+          <Link href={o.href} onClick={go(o.href)} aria-current={current(o) ? 'location' : undefined} className="group flex items-start gap-3 rounded-xl p-2.5 transition-colors duration-150 hover:bg-white/[0.06] aria-[current]:bg-white/[0.06]">
             <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-500/10 text-brand-400 transition-colors duration-150 group-hover:bg-brand-500 group-hover:text-ink-950">
               <Icon name={o.icon} size={18} />
             </span>
@@ -53,7 +53,7 @@ function MegaPanel({ go }: { go: Go }) {
     <div className="mega-panel grid gap-0 divide-x divide-white overflow-hidden rounded-2xl border border-white bg-ink-900 shadow-lift lg:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_0.9fr]">
       {menuProfiles.map((p, i) => (
         <div key={p} className="mega-col bg-ink-900 p-5 xl:p-6" style={{ ['--i' as string]: i }}>
-          <p className="text-sm font-semibold text-brand-400">{profiles[p].title}</p>
+          <p className="text-sm font-semibold text-brand-400"><Link href={profileHref[p]} onClick={go(profileHref[p])} className="underline-offset-4 hover:underline">{profiles[p].title}</Link></p>
           <p className="mb-3 mt-1 text-sm leading-snug text-muted-dark lg:min-h-10">{profiles[p].question}</p>
           <ul className="space-y-0.5">
             {menu[p].map((s) => (
@@ -73,7 +73,7 @@ function MegaPanel({ go }: { go: Go }) {
           </ul>
         </div>
       ))}
-      <Link href={dest.hub} onClick={go(dest.hub)} className="mega-col group relative hidden min-h-[280px] overflow-hidden bg-ink-950 xl:block" style={{ ['--i' as string]: 3 }}>
+      <Link href={pagina.hub} onClick={go(pagina.hub)} className="mega-col group relative hidden min-h-[280px] overflow-hidden bg-ink-950 xl:block" style={{ ['--i' as string]: 3 }}>
         <div className="absolute inset-0"><Picture name="totem-orelhao" alt="" sizes="320px" fill position="50% 30%" className="opacity-70 transition duration-500 ease-out group-hover:scale-[1.04] group-hover:opacity-85" /></div>
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-6">
@@ -132,6 +132,8 @@ export function Header() {
     if (pathname === '/') return href === '/' ? section === null : href === `/#${section}`;
     return href !== '/' && !href.includes('#') && pathname.startsWith(href);
   };
+  /** Item de um menu pequeno: aceso na própria página ou, na home, enquanto a seção dele está na tela. */
+  const itemActive = (o: MenuItem) => active(o.href) || (pathname === '/' && !!o.section && o.section === section);
   const contact = contactHref(contactByPath[pathname]);
   const go: Go = (href) => (e) => { setOpen(null); scrollOnHome(e, href, pathname); };
   const item = 'nav-item flex h-10 items-center whitespace-nowrap rounded-full px-2.5 text-[0.88rem] font-medium transition-colors duration-150 hover:bg-white/10 xl:px-3.5 xl:text-[0.95rem]';
@@ -143,7 +145,7 @@ export function Header() {
   );
   const navMenu = (m: NavMenu) => {
     const isOpen = open?.id === m.menu;
-    const lit = m.menu !== 'solucoes' && submenus[m.menu].some((o) => active(o.href));
+    const lit = m.menu !== 'solucoes' && submenus[m.menu].some(itemActive);
     return (
       <div key={m.menu} ref={(el) => { wraps.current[m.menu] = el; }} className="relative" onMouseEnter={() => openHover(m.menu)} onMouseLeave={() => closeHover(m.menu)}
         onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) setOpen((o) => (o?.id === m.menu ? null : o)); }}>
@@ -153,11 +155,11 @@ export function Header() {
         </button>
         {m.menu === 'solucoes' ? (
           <div id="menu-solucoes" hidden={!isOpen} className="fixed left-1/2 top-[calc(var(--header-h)-4px)] w-[min(1180px,calc(100vw-2rem))] -translate-x-1/2 pt-3">
-            {isOpen && <MegaPanel go={go} />}
+            <MegaPanel go={go} />
           </div>
         ) : (
           <div id={`menu-${m.menu}`} hidden={!isOpen} className="absolute left-1/2 top-full -translate-x-1/2 pt-[19px]">
-            {isOpen && <SubmenuPanel items={submenus[m.menu]} go={go} current={active} />}
+            <SubmenuPanel items={submenus[m.menu]} go={go} current={itemActive} />
           </div>
         )}
       </div>
@@ -208,7 +210,7 @@ export function Header() {
           </button>
         </div>
       </header>
-      <MobileMenu onNavigate={go} items={navigation} current={active} contact={contact} />
+      <MobileMenu onNavigate={go} items={navigation} current={active} itemCurrent={itemActive} contact={contact} />
     </>
   );
 }
