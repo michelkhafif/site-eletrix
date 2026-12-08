@@ -54,7 +54,7 @@ Mesmos nomes, ordem e visual. Cada solução agora abre a própria página, e os
 Descrições únicas, de 140 a 160 caracteres. O título do Hub tem 68 caracteres, como pedido.
 
 ## Dados estruturados
-Organization e WebSite (WebSite só na home), Service nas soluções (sem preço), SoftwareApplication no app (sem nota), BreadcrumbList nas internas, Article nos artigos e FAQPage onde há perguntas visíveis. A validação automática roda no build; a conferência no validator.schema.org é manual.
+Organization e WebSite (WebSite só na home), Service nas soluções (sem preço), SoftwareApplication no app (sem nota), BreadcrumbList nas internas, Article nos artigos e FAQPage onde há perguntas visíveis. A validação automática roda no build. No validator.schema.org, com o site no ar: home, Hub, app, um artigo e contato, todos com 0 erros e 0 avisos.
 
 ## Artigos novos
 1. Como carregar carro elétrico em casa?: https://eletrix.mobi/guias/como-carregar-carro-eletrico-em-casa/
@@ -106,6 +106,9 @@ Acessibilidade e boas práticas: 100 nas quatro.
 
 ## Comparação visual (360, 390, 768 e 1440)
 As diferenças são: blocos e links novos, títulos de artigos nas listas "Dúvidas sobre…" (algumas ganharam uma linha), cabeçalho e rodapé dos artigos antigos, a Central de dúvidas reorganizada, o "Saiba mais" da home, o rótulo "Central de dúvidas" na página 404 e ruído de renderização em fotos. Imagens em `qa/rodada-8/diferencas/`.
+
+## Conferido no ar (08/12)
+Deploy concluído. As 64 URLs do sitemap respondem 200 com a canônica certa; menu, robots.txt e sitemap.xml corretos; endereço inexistente responde 404; o contato com parâmetros aponta para /contato/.
 
 ## Limite conhecido
 As rotas antigas continuam com redirecionamento na própria página: o GitHub Pages não permite 301 por endereço.
