@@ -71,13 +71,13 @@ await block('C-1', async () => {
     ok(up.at(-1).off > 0.97 && up[3].off > 0.05 && up[3].off < 0.95, `${label}: volta ao subir`, up.map((s) => s.off.toFixed(2)).join(' '));
     await ctx.close();
   }
-  // chegando pelo menu, a cena está completa; o mouse inclina a camada própria, sem tocar na rolagem
+  // chegando por um link, a cena está completa; o mouse inclina a camada própria, sem tocar na rolagem
   const { ctx, page } = await open('/', { w: 1920, h: 950 });
   await wake(page);
-  await page.getByRole('button', { name: 'Soluções', exact: true }).click();
-  await page.locator('#menu-solucoes').getByRole('link', { name: /Eletrix Hub/ }).first().click(); await sleep(page, 3200);
+  // desde a rodada 8 o menu abre a página do Hub; quem rola até a seção são os links da própria home
+  await page.locator('main a[href$="#eletrix-hub"]').first().click(); await sleep(page, 3200);
   const s = await read(page);
-  ok(s.off < 0.01 && s.head < 0.05, 'C-1: pelo menu "Eletrix Hub", a foto chega completa, sem ponta parada', JSON.stringify(s));
+  ok(s.off < 0.01 && s.head < 0.05, 'C-1: pelo link para o Hub na home, a foto chega completa, sem ponta parada', JSON.stringify(s));
   const box = await page.locator('.hub-photo').boundingBox();
   await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.2, { steps: 6 }); await sleep(page, 900);
   const t = await page.evaluate(() => ['.hub-photo', '.hub-arrive', '.hub-tilt'].map((q) => getComputedStyle(document.querySelector(q)).transform));

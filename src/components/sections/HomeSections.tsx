@@ -60,7 +60,7 @@ export function WhichCase() {
                   <ul className="mt-4 flex-1 text-[0.98rem] text-white/90">
                     {menu[p].map((s) => (
                       <li key={s.id}>
-                        <SiteLink href={s.href} className="group flex min-h-11 items-center gap-3 py-1.5 transition-colors duration-150 hover:text-brand-400">
+                        <SiteLink href={s.home ?? s.href} className="group flex min-h-11 items-center gap-3 py-1.5 transition-colors duration-150 hover:text-brand-400">
                           <Icon name={s.icon} size={18} className="shrink-0 text-brand-500" />
                           <span className="flex-1">{s.caseLabel ?? s.name}</span>
                           <Icon name="arrowRight" size={15} className="shrink-0 -translate-x-1 text-brand-400 opacity-0 transition duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100" />
@@ -169,7 +169,7 @@ export function AppSection() {
           </div>
           <div className="app-text">
             <h2 id="app-t" data-reveal="title" className="text-h2 max-w-xl">Encontre, recarregue e pague pelo celular.</h2>
-            <p className="mt-4 max-w-lg text-lead text-fg-muted">O app Eletrix é a porta de entrada do motorista em cada estação, com pagamento por cartão de crédito ou saldo em carteira.</p>
+            <p className="mt-4 max-w-lg text-lead text-fg-muted">O app Eletrix é a porta de entrada do motorista em cada estação, com pagamento por cartão de crédito ou saldo em carteira. <Link href="/app/" className="whitespace-nowrap font-semibold text-accent underline underline-offset-4 hover:no-underline">Saiba mais<span className="sr-only"> sobre o app Eletrix</span> →</Link></p>
             <ol className="mt-7 space-y-3.5">
               {appSteps.map((t, i) => (
                 <li key={t} className="app-step flex items-center gap-3.5 text-[1.02rem] text-fg">

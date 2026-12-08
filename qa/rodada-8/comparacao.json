@@ -1,0 +1,1154 @@
+[
+ {
+  "file": "adequacao-it-41-1440.png",
+  "status": "diferente",
+  "changed": 288402,
+  "from": 5301,
+  "to": 7067,
+  "heightBefore": 7131,
+  "heightDelta": 53
+ },
+ {
+  "file": "adequacao-it-41-360.png",
+  "status": "diferente",
+  "changed": 183292,
+  "from": 8191,
+  "to": 11205,
+  "heightBefore": 11277,
+  "heightDelta": 53
+ },
+ {
+  "file": "adequacao-it-41-390.png",
+  "status": "diferente",
+  "changed": 185497,
+  "from": 7903,
+  "to": 10872,
+  "heightBefore": 10944,
+  "heightDelta": 53
+ },
+ {
+  "file": "adequacao-it-41-768.png",
+  "status": "diferente",
+  "changed": 254996,
+  "from": 6863,
+  "to": 9231,
+  "heightBefore": 9267,
+  "heightDelta": 81
+ },
+ {
+  "file": "campinas-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5441,
+  "heightDelta": 0
+ },
+ {
+  "file": "campinas-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7229,
+  "heightDelta": 0
+ },
+ {
+  "file": "campinas-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 6958,
+  "heightDelta": 0
+ },
+ {
+  "file": "campinas-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5927,
+  "heightDelta": 0
+ },
+ {
+  "file": "carregadores-1440.png",
+  "status": "diferente",
+  "changed": 290922,
+  "from": 5054,
+  "to": 6827,
+  "heightBefore": 6891,
+  "heightDelta": 53
+ },
+ {
+  "file": "carregadores-360.png",
+  "status": "diferente",
+  "changed": 197147,
+  "from": 8793,
+  "to": 11868,
+  "heightBefore": 11912,
+  "heightDelta": 81
+ },
+ {
+  "file": "carregadores-390.png",
+  "status": "diferente",
+  "changed": 184852,
+  "from": 8460,
+  "to": 11456,
+  "heightBefore": 11528,
+  "heightDelta": 53
+ },
+ {
+  "file": "carregadores-768.png",
+  "status": "diferente",
+  "changed": 255561,
+  "from": 7472,
+  "to": 9872,
+  "heightBefore": 9908,
+  "heightDelta": 81
+ },
+ {
+  "file": "condominios-1440.png",
+  "status": "diferente",
+  "changed": 1123059,
+  "from": 1214,
+  "to": 7180,
+  "heightBefore": 7181,
+  "heightDelta": 522
+ },
+ {
+  "file": "condominios-360.png",
+  "status": "diferente",
+  "changed": 883787,
+  "from": 8655,
+  "to": 12246,
+  "heightBefore": 12266,
+  "heightDelta": 878
+ },
+ {
+  "file": "condominios-390.png",
+  "status": "diferente",
+  "changed": 948890,
+  "from": 8449,
+  "to": 12018,
+  "heightBefore": 12038,
+  "heightDelta": 878
+ },
+ {
+  "file": "condominios-768.png",
+  "status": "diferente",
+  "changed": 1256778,
+  "from": 8401,
+  "to": 11438,
+  "heightBefore": 11444,
+  "heightDelta": 536
+ },
+ {
+  "file": "contato-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 1549,
+  "heightDelta": 0
+ },
+ {
+  "file": "contato-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 2504,
+  "heightDelta": 0
+ },
+ {
+  "file": "contato-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 2504,
+  "heightDelta": 0
+ },
+ {
+  "file": "contato-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 2259,
+  "heightDelta": 0
+ },
+ {
+  "file": "controle-de-demanda-1440.png",
+  "status": "diferente",
+  "changed": 14360,
+  "from": 3919,
+  "to": 3989,
+  "heightBefore": 5756,
+  "heightDelta": 0
+ },
+ {
+  "file": "controle-de-demanda-360.png",
+  "status": "diferente",
+  "changed": 12898,
+  "from": 5803,
+  "to": 6062,
+  "heightBefore": 8890,
+  "heightDelta": 0
+ },
+ {
+  "file": "controle-de-demanda-390.png",
+  "status": "diferente",
+  "changed": 13312,
+  "from": 5663,
+  "to": 5947,
+  "heightBefore": 8704,
+  "heightDelta": 0
+ },
+ {
+  "file": "controle-de-demanda-768.png",
+  "status": "diferente",
+  "changed": 11898,
+  "from": 5083,
+  "to": 5208,
+  "heightBefore": 7491,
+  "heightDelta": 0
+ },
+ {
+  "file": "curitiba-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5501,
+  "heightDelta": 0
+ },
+ {
+  "file": "curitiba-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7341,
+  "heightDelta": 0
+ },
+ {
+  "file": "curitiba-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7097,
+  "heightDelta": 0
+ },
+ {
+  "file": "curitiba-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 6023,
+  "heightDelta": 0
+ },
+ {
+  "file": "eletrix-hub-1440.png",
+  "status": "diferente",
+  "changed": 307458,
+  "from": 296,
+  "to": 11312,
+  "heightBefore": 11376,
+  "heightDelta": 53
+ },
+ {
+  "file": "eletrix-hub-360.png",
+  "status": "diferente",
+  "changed": 10904,
+  "from": 16157,
+  "to": 16363,
+  "heightBefore": 19378,
+  "heightDelta": 81
+ },
+ {
+  "file": "eletrix-hub-390.png",
+  "status": "diferente",
+  "changed": 24176,
+  "from": 15820,
+  "to": 16375,
+  "heightBefore": 18944,
+  "heightDelta": 82
+ },
+ {
+  "file": "eletrix-hub-768.png",
+  "status": "diferente",
+  "changed": 266322,
+  "from": 11854,
+  "to": 14293,
+  "heightBefore": 14329,
+  "heightDelta": 81
+ },
+ {
+  "file": "eletrix-rent-1440.png",
+  "status": "diferente",
+  "changed": 14146,
+  "from": 5217,
+  "to": 5286,
+  "heightBefore": 7079,
+  "heightDelta": 0
+ },
+ {
+  "file": "eletrix-rent-360.png",
+  "status": "diferente",
+  "changed": 13502,
+  "from": 8338,
+  "to": 8625,
+  "heightBefore": 11507,
+  "heightDelta": 0
+ },
+ {
+  "file": "eletrix-rent-390.png",
+  "status": "diferente",
+  "changed": 13674,
+  "from": 8185,
+  "to": 8473,
+  "heightBefore": 11335,
+  "heightDelta": 0
+ },
+ {
+  "file": "eletrix-rent-768.png",
+  "status": "diferente",
+  "changed": 13637,
+  "from": 6773,
+  "to": 6899,
+  "heightBefore": 9206,
+  "heightDelta": 0
+ },
+ {
+  "file": "empresas-1440.png",
+  "status": "diferente",
+  "changed": 494116,
+  "from": 5555,
+  "to": 7811,
+  "heightBefore": 7875,
+  "heightDelta": 53
+ },
+ {
+  "file": "empresas-360.png",
+  "status": "diferente",
+  "changed": 340404,
+  "from": 9675,
+  "to": 14014,
+  "heightBefore": 14058,
+  "heightDelta": 81
+ },
+ {
+  "file": "empresas-390.png",
+  "status": "diferente",
+  "changed": 359690,
+  "from": 9649,
+  "to": 13934,
+  "heightBefore": 13978,
+  "heightDelta": 81
+ },
+ {
+  "file": "empresas-768.png",
+  "status": "diferente",
+  "changed": 512795,
+  "from": 6094,
+  "to": 9557,
+  "heightBefore": 9593,
+  "heightDelta": 81
+ },
+ {
+  "file": "guias--cobranca-energia-carregador-condominio-1440.png",
+  "status": "diferente",
+  "changed": 941902,
+  "from": 140,
+  "to": 5238,
+  "heightBefore": 5239,
+  "heightDelta": 575
+ },
+ {
+  "file": "guias--cobranca-energia-carregador-condominio-360.png",
+  "status": "diferente",
+  "changed": 500102,
+  "from": 116,
+  "to": 7626,
+  "heightBefore": 7627,
+  "heightDelta": 1134
+ },
+ {
+  "file": "guias--cobranca-energia-carregador-condominio-390.png",
+  "status": "diferente",
+  "changed": 523355,
+  "from": 116,
+  "to": 7410,
+  "heightBefore": 7411,
+  "heightDelta": 1110
+ },
+ {
+  "file": "guias--cobranca-energia-carregador-condominio-768.png",
+  "status": "diferente",
+  "changed": 646614,
+  "from": 140,
+  "to": 6153,
+  "heightBefore": 6198,
+  "heightDelta": 696
+ },
+ {
+  "file": "guias--it-41-carregador-veicular-1440.png",
+  "status": "diferente",
+  "changed": 940467,
+  "from": 140,
+  "to": 6454,
+  "heightBefore": 6455,
+  "heightDelta": 575
+ },
+ {
+  "file": "guias--it-41-carregador-veicular-360.png",
+  "status": "diferente",
+  "changed": 988149,
+  "from": 116,
+  "to": 9750,
+  "heightBefore": 9751,
+  "heightDelta": 1130
+ },
+ {
+  "file": "guias--it-41-carregador-veicular-390.png",
+  "status": "diferente",
+  "changed": 514091,
+  "from": 116,
+  "to": 9209,
+  "heightBefore": 9236,
+  "heightDelta": 1081
+ },
+ {
+  "file": "guias--it-41-carregador-veicular-768.png",
+  "status": "diferente",
+  "changed": 1306314,
+  "from": 140,
+  "to": 7202,
+  "heightBefore": 7224,
+  "heightDelta": 719
+ },
+ {
+  "file": "guias--lei-carregador-condominio-sao-paulo-1440.png",
+  "status": "diferente",
+  "changed": 974736,
+  "from": 140,
+  "to": 5499,
+  "heightBefore": 5550,
+  "heightDelta": 600
+ },
+ {
+  "file": "guias--lei-carregador-condominio-sao-paulo-360.png",
+  "status": "diferente",
+  "changed": 505417,
+  "from": 116,
+  "to": 7984,
+  "heightBefore": 8006,
+  "heightDelta": 1160
+ },
+ {
+  "file": "guias--lei-carregador-condominio-sao-paulo-390.png",
+  "status": "diferente",
+  "changed": 517073,
+  "from": 116,
+  "to": 7706,
+  "heightBefore": 7730,
+  "heightDelta": 1085
+ },
+ {
+  "file": "guias--lei-carregador-condominio-sao-paulo-768.png",
+  "status": "diferente",
+  "changed": 681670,
+  "from": 140,
+  "to": 6254,
+  "heightBefore": 6268,
+  "heightDelta": 746
+ },
+ {
+  "file": "guias--qual-potencia-carregador-carro-eletrico-1440.png",
+  "status": "diferente",
+  "changed": 938388,
+  "from": 140,
+  "to": 5229,
+  "heightBefore": 5230,
+  "heightDelta": 575
+ },
+ {
+  "file": "guias--qual-potencia-carregador-carro-eletrico-360.png",
+  "status": "diferente",
+  "changed": 796759,
+  "from": 116,
+  "to": 7585,
+  "heightBefore": 7586,
+  "heightDelta": 1108
+ },
+ {
+  "file": "guias--qual-potencia-carregador-carro-eletrico-390.png",
+  "status": "diferente",
+  "changed": 836004,
+  "from": 116,
+  "to": 7271,
+  "heightBefore": 7296,
+  "heightDelta": 1083
+ },
+ {
+  "file": "guias--qual-potencia-carregador-carro-eletrico-768.png",
+  "status": "diferente",
+  "changed": 1114731,
+  "from": 140,
+  "to": 6203,
+  "heightBefore": 6207,
+  "heightDelta": 667
+ },
+ {
+  "file": "guias--quanto-custa-instalar-carregador-carro-eletrico-1440.png",
+  "status": "diferente",
+  "changed": 939434,
+  "from": 140,
+  "to": 5568,
+  "heightBefore": 5569,
+  "heightDelta": 575
+ },
+ {
+  "file": "guias--quanto-custa-instalar-carregador-carro-eletrico-360.png",
+  "status": "diferente",
+  "changed": 487595,
+  "from": 116,
+  "to": 7871,
+  "heightBefore": 7872,
+  "heightDelta": 1109
+ },
+ {
+  "file": "guias--quanto-custa-instalar-carregador-carro-eletrico-390.png",
+  "status": "diferente",
+  "changed": 501011,
+  "from": 116,
+  "to": 7712,
+  "heightBefore": 7713,
+  "heightDelta": 1059
+ },
+ {
+  "file": "guias--quanto-custa-instalar-carregador-carro-eletrico-768.png",
+  "status": "diferente",
+  "changed": 622410,
+  "from": 140,
+  "to": 6421,
+  "heightBefore": 6424,
+  "heightDelta": 667
+ },
+ {
+  "file": "guias-1440.png",
+  "status": "diferente",
+  "changed": 2398226,
+  "from": 140,
+  "to": 4052,
+  "heightBefore": 4053,
+  "heightDelta": 1595
+ },
+ {
+  "file": "guias-360.png",
+  "status": "diferente",
+  "changed": 1198681,
+  "from": 116,
+  "to": 5968,
+  "heightBefore": 5969,
+  "heightDelta": 3101
+ },
+ {
+  "file": "guias-390.png",
+  "status": "diferente",
+  "changed": 1292066,
+  "from": 116,
+  "to": 5883,
+  "heightBefore": 5884,
+  "heightDelta": 3043
+ },
+ {
+  "file": "guias-768.png",
+  "status": "diferente",
+  "changed": 1683990,
+  "from": 140,
+  "to": 4240,
+  "heightBefore": 4241,
+  "heightDelta": 2001
+ },
+ {
+  "file": "home-1440.png",
+  "status": "diferente",
+  "changed": 1157,
+  "from": 3409,
+  "to": 3429,
+  "heightBefore": 13888,
+  "heightDelta": 0
+ },
+ {
+  "file": "home-360.png",
+  "status": "diferente",
+  "changed": 844,
+  "from": 5511,
+  "to": 5528,
+  "heightBefore": 19769,
+  "heightDelta": 0
+ },
+ {
+  "file": "home-390.png",
+  "status": "diferente",
+  "changed": 840,
+  "from": 5542,
+  "to": 12091,
+  "heightBefore": 19686,
+  "heightDelta": 0
+ },
+ {
+  "file": "home-768.png",
+  "status": "diferente",
+  "changed": 897,
+  "from": 6311,
+  "to": 6329,
+  "heightBefore": 19440,
+  "heightDelta": 0
+ },
+ {
+  "file": "imprensa-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3236,
+  "heightDelta": 0
+ },
+ {
+  "file": "imprensa-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4443,
+  "heightDelta": 0
+ },
+ {
+  "file": "imprensa-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4379,
+  "heightDelta": 0
+ },
+ {
+  "file": "imprensa-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3612,
+  "heightDelta": 0
+ },
+ {
+  "file": "infraestrutura-seca-1440.png",
+  "status": "diferente",
+  "changed": 15400,
+  "from": 5252,
+  "to": 5321,
+  "heightBefore": 7106,
+  "heightDelta": 0
+ },
+ {
+  "file": "infraestrutura-seca-360.png",
+  "status": "diferente",
+  "changed": 15630,
+  "from": 7458,
+  "to": 7745,
+  "heightBefore": 10543,
+  "heightDelta": 0
+ },
+ {
+  "file": "infraestrutura-seca-390.png",
+  "status": "diferente",
+  "changed": 15280,
+  "from": 7351,
+  "to": 7638,
+  "heightBefore": 10417,
+  "heightDelta": 0
+ },
+ {
+  "file": "infraestrutura-seca-768.png",
+  "status": "diferente",
+  "changed": 14220,
+  "from": 6598,
+  "to": 6723,
+  "heightBefore": 9030,
+  "heightDelta": 0
+ },
+ {
+  "file": "instalacao-carregador-residencial-1440.png",
+  "status": "diferente",
+  "changed": 18255,
+  "from": 6189,
+  "to": 6311,
+  "heightBefore": 8104,
+  "heightDelta": 0
+ },
+ {
+  "file": "instalacao-carregador-residencial-360.png",
+  "status": "diferente",
+  "changed": 17565,
+  "from": 10141,
+  "to": 10510,
+  "heightBefore": 13333,
+  "heightDelta": 0
+ },
+ {
+  "file": "instalacao-carregador-residencial-390.png",
+  "status": "diferente",
+  "changed": 177043,
+  "from": 9849,
+  "to": 12871,
+  "heightBefore": 12996,
+  "heightDelta": -28
+ },
+ {
+  "file": "instalacao-carregador-residencial-768.png",
+  "status": "diferente",
+  "changed": 17875,
+  "from": 8263,
+  "to": 8469,
+  "heightBefore": 10776,
+  "heightDelta": 0
+ },
+ {
+  "file": "laudo-de-demanda-1440.png",
+  "status": "diferente",
+  "changed": 14301,
+  "from": 5191,
+  "to": 5260,
+  "heightBefore": 7028,
+  "heightDelta": 0
+ },
+ {
+  "file": "laudo-de-demanda-360.png",
+  "status": "diferente",
+  "changed": 161769,
+  "from": 7792,
+  "to": 10805,
+  "heightBefore": 10930,
+  "heightDelta": -28
+ },
+ {
+  "file": "laudo-de-demanda-390.png",
+  "status": "diferente",
+  "changed": 163927,
+  "from": 7421,
+  "to": 10364,
+  "heightBefore": 10489,
+  "heightDelta": -28
+ },
+ {
+  "file": "laudo-de-demanda-768.png",
+  "status": "diferente",
+  "changed": 14331,
+  "from": 6705,
+  "to": 6830,
+  "heightBefore": 9141,
+  "heightDelta": 0
+ },
+ {
+  "file": "pagina-que-nao-existe-1440.png",
+  "status": "diferente",
+  "changed": 1340,
+  "from": 855,
+  "to": 869,
+  "heightBefore": 1714,
+  "heightDelta": 0
+ },
+ {
+  "file": "pagina-que-nao-existe-360.png",
+  "status": "diferente",
+  "changed": 1340,
+  "from": 1505,
+  "to": 1519,
+  "heightBefore": 3161,
+  "heightDelta": 0
+ },
+ {
+  "file": "pagina-que-nao-existe-390.png",
+  "status": "diferente",
+  "changed": 1340,
+  "from": 1523,
+  "to": 1537,
+  "heightBefore": 3179,
+  "heightDelta": 0
+ },
+ {
+  "file": "pagina-que-nao-existe-768.png",
+  "status": "diferente",
+  "changed": 1340,
+  "from": 1171,
+  "to": 1185,
+  "heightBefore": 2614,
+  "heightDelta": 0
+ },
+ {
+  "file": "parceiros-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 1796,
+  "heightDelta": 0
+ },
+ {
+  "file": "parceiros-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3651,
+  "heightDelta": 0
+ },
+ {
+  "file": "parceiros-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3605,
+  "heightDelta": 0
+ },
+ {
+  "file": "parceiros-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 2638,
+  "heightDelta": 0
+ },
+ {
+  "file": "perguntas-frequentes-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3917,
+  "heightDelta": 0
+ },
+ {
+  "file": "perguntas-frequentes-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5373,
+  "heightDelta": 0
+ },
+ {
+  "file": "perguntas-frequentes-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5180,
+  "heightDelta": 0
+ },
+ {
+  "file": "perguntas-frequentes-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4614,
+  "heightDelta": 0
+ },
+ {
+  "file": "politica-de-privacidade-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4845,
+  "heightDelta": 0
+ },
+ {
+  "file": "politica-de-privacidade-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7726,
+  "heightDelta": 0
+ },
+ {
+  "file": "politica-de-privacidade-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7458,
+  "heightDelta": 0
+ },
+ {
+  "file": "politica-de-privacidade-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5498,
+  "heightDelta": 0
+ },
+ {
+  "file": "rio-de-janeiro-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5319,
+  "heightDelta": 0
+ },
+ {
+  "file": "rio-de-janeiro-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 6893,
+  "heightDelta": 0
+ },
+ {
+  "file": "rio-de-janeiro-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 6632,
+  "heightDelta": 0
+ },
+ {
+  "file": "rio-de-janeiro-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5884,
+  "heightDelta": 0
+ },
+ {
+  "file": "sao-paulo-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5870,
+  "heightDelta": 0
+ },
+ {
+  "file": "sao-paulo-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 8066,
+  "heightDelta": 0
+ },
+ {
+  "file": "sao-paulo-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7739,
+  "heightDelta": 0
+ },
+ {
+  "file": "sao-paulo-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 6627,
+  "heightDelta": 0
+ },
+ {
+  "file": "sobre-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4962,
+  "heightDelta": 0
+ },
+ {
+  "file": "sobre-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7125,
+  "heightDelta": 0
+ },
+ {
+  "file": "sobre-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 7087,
+  "heightDelta": 0
+ },
+ {
+  "file": "sobre-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 5578,
+  "heightDelta": 0
+ },
+ {
+  "file": "suporte-1440.png",
+  "status": "diferente",
+  "changed": 634314,
+  "from": 1441,
+  "to": 2091,
+  "heightBefore": 2092,
+  "heightDelta": 421
+ },
+ {
+  "file": "suporte-360.png",
+  "status": "diferente",
+  "changed": 241889,
+  "from": 1820,
+  "to": 3135,
+  "heightBefore": 3136,
+  "heightDelta": 586
+ },
+ {
+  "file": "suporte-390.png",
+  "status": "diferente",
+  "changed": 250641,
+  "from": 1765,
+  "to": 3062,
+  "heightBefore": 3081,
+  "heightDelta": 558
+ },
+ {
+  "file": "suporte-768.png",
+  "status": "diferente",
+  "changed": 419203,
+  "from": 1653,
+  "to": 2819,
+  "heightBefore": 2820,
+  "heightDelta": 503
+ },
+ {
+  "file": "termos-de-uso-1440.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3141,
+  "heightDelta": 0
+ },
+ {
+  "file": "termos-de-uso-360.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4719,
+  "heightDelta": 0
+ },
+ {
+  "file": "termos-de-uso-390.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 4573,
+  "heightDelta": 0
+ },
+ {
+  "file": "termos-de-uso-768.png",
+  "status": "igual",
+  "changed": 0,
+  "from": -1,
+  "to": -1,
+  "heightBefore": 3640,
+  "heightDelta": 0
+ },
+ {
+  "file": "troca-de-operador-1440.png",
+  "status": "diferente",
+  "changed": 14141,
+  "from": 5548,
+  "to": 5617,
+  "heightBefore": 7434,
+  "heightDelta": 0
+ },
+ {
+  "file": "troca-de-operador-360.png",
+  "status": "diferente",
+  "changed": 12809,
+  "from": 8704,
+  "to": 8987,
+  "heightBefore": 11827,
+  "heightDelta": 0
+ },
+ {
+  "file": "troca-de-operador-390.png",
+  "status": "diferente",
+  "changed": 14372,
+  "from": 8443,
+  "to": 8727,
+  "heightBefore": 11547,
+  "heightDelta": 0
+ },
+ {
+  "file": "troca-de-operador-768.png",
+  "status": "diferente",
+  "changed": 13897,
+  "from": 7008,
+  "to": 7133,
+  "heightBefore": 9426,
+  "heightDelta": 0
+ },
+ {
+  "file": "white-label-1440.png",
+  "status": "diferente",
+  "changed": 622642,
+  "from": 5067,
+  "to": 6157,
+  "heightBefore": 6158,
+  "heightDelta": 368
+ },
+ {
+  "file": "white-label-360.png",
+  "status": "diferente",
+  "changed": 281698,
+  "from": 7739,
+  "to": 9570,
+  "heightBefore": 9591,
+  "heightDelta": 557
+ },
+ {
+  "file": "white-label-390.png",
+  "status": "diferente",
+  "changed": 298675,
+  "from": 7481,
+  "to": 9293,
+  "heightBefore": 9314,
+  "heightDelta": 556
+ },
+ {
+  "file": "white-label-768.png",
+  "status": "diferente",
+  "changed": 405374,
+  "from": 6827,
+  "to": 8420,
+  "heightBefore": 8421,
+  "heightDelta": 421
+ }
+]

@@ -3,15 +3,15 @@ import { withBase } from '@/config/site';
 /** Os principais destinos do site, com as palavras que as pessoas costumam procurar. */
 const places = [
   { href: '/#solucoes', name: 'Qual é o seu caso?', words: 'soluções serviços morador síndico empresa' },
-  { href: '/#eletrix-hub', name: 'Eletrix Hub', words: 'recarga tarifada prédio shopping comodato empresa' },
+  { href: '/eletrix-hub/', name: 'Eletrix Hub', words: 'recarga tarifada prédio shopping comodato empresa' },
   { href: '/instalacao-carregador-residencial/', name: 'Instalação na vaga', words: 'morador residencial casa carregador visita' },
   { href: '/carregadores/', name: 'Carregadores', words: 'comprar preço weg intelbras livoltek' },
   { href: '/adequacao-it-41/', name: 'Adequação à IT-41', words: 'bombeiros norma avcb emergência' },
   { href: '/condominios/', name: 'Para condomínios', words: 'síndico laudo demanda infraestrutura' },
-  { href: '/#app', name: 'App Eletrix', words: 'aplicativo baixar motorista pagar' },
+  { href: '/app/', name: 'App Eletrix', words: 'aplicativo baixar motorista pagar' },
   { href: '/#estacoes', name: 'Estações', words: 'mapa onde carregar cidades' },
   { href: '/parceiros/', name: 'Parceiros', words: 'clientes empresas logos' },
-  { href: '/guias/', name: 'Guias e dúvidas', words: 'lei custo energia potência perguntas' },
+  { href: '/guias/', name: 'Central de dúvidas', words: 'lei custo energia potência perguntas' },
   { href: '/sobre/', name: 'Sobre a Eletrix', words: 'empresa história cnpj' },
   { href: '/contato/', name: 'Contato', words: 'falar whatsapp telefone e-mail orçamento' },
 ];

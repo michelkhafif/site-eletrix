@@ -1,33 +1,30 @@
-import type { FaqItem } from '@/components/sections/FAQ';
+/**
+ * Central de dúvidas: grupos e artigos. Os cinco primeiros artigos estão aqui; os demais, em ./artigos/ (um arquivo
+ * por grupo). Título, descrição e imagem de compartilhamento de cada endereço ficam em pages.json.
+ * Nos textos, [rótulo](/endereco/) vira link.
+ */
+import type { Guide, GroupId } from './artigos/tipos';
+import { casa } from './artigos/casa';
+import { condominio } from './artigos/condominio';
+import { empresas } from './artigos/empresas';
+import { normas } from './artigos/normas';
+import { uso } from './artigos/uso';
+import { primeirosPassos } from './artigos/primeiros-passos';
 
-export type Block =
-  | { t: 'p'; text: string }
-  | { t: 'h3'; text: string }
-  | { t: 'ul'; items: string[] }
-  | { t: 'ol'; items: string[] }
-  | { t: 'callout'; title?: string; text: string; tone?: 'brand' | 'warn' }
-  | { t: 'table'; caption: string; head: string[]; rows: string[][] };
+export type { Block, Guide, GroupId, GuideSection } from './artigos/tipos';
 
-export type GuideSection = { id: string; title: string; blocks: Block[] };
+export const groups: { id: GroupId; name: string; title: string; intro: string; service: { href: string; label: string } }[] = [
+  { id: 'carregar-em-casa', name: 'Carregar em casa', title: 'Como carregar o carro elétrico em casa.', intro: 'Tomada, carregador de parede, custo da instalação e o que muda no dia a dia de quem recarrega onde mora.', service: { href: '/instalacao-carregador-residencial/', label: 'Instalação na vaga' } },
+  { id: 'condominio', name: 'Condomínio', title: 'Recarga de carro elétrico em condomínio.', intro: 'Lei, assembleia, capacidade elétrica, regras de uso e quem paga a energia. Para moradores e síndicos.', service: { href: '/condominios/', label: 'Para condomínios' } },
+  { id: 'empresas-e-shoppings', name: 'Empresas e shoppings', title: 'Recarga em empresas, shoppings e hotéis.', intro: 'Como oferecer recarga a clientes, hóspedes e equipes, e o que avaliar antes de contratar quem vai operar.', service: { href: '/empresas/', label: 'Recarga para empresas' } },
+  { id: 'normas-e-seguranca', name: 'Normas e segurança', title: 'Normas e segurança na recarga.', intro: 'IT-41 do Corpo de Bombeiros de São Paulo, normas da ABNT, modos de recarga e sinalização, em linguagem direta.', service: { href: '/adequacao-it-41/', label: 'Adequação à IT-41' } },
+  { id: 'uso-e-custo', name: 'Uso e custo da recarga', title: 'Quanto custa e como é usar a recarga.', intro: 'Contas de consumo, tempo de recarga, taxa de ociosidade e cuidados do uso diário, com exemplos que você pode refazer.', service: { href: '/app/', label: 'App Eletrix' } },
+  { id: 'carro-eletrico-primeiros-passos', name: 'Carro elétrico: primeiros passos', title: 'Carro elétrico: primeiros passos.', intro: 'Conectores, corrente alternada e contínua, autonomia, custo por quilômetro e como usar um eletroposto.', service: { href: '/app/', label: 'App Eletrix' } },
+];
+export const groupHref = (id: GroupId) => `/guias/${id}/`;
+export const groupById = (id: string) => groups.find((g) => g.id === id);
 
-export type Guide = {
-  slug: string;
-  href: string;
-  title: string;
-  kicker: string;
-  summary: string;
-  lead: string;
-  minutes: number;
-  published: string;
-  updated: string;
-  image: string;
-  imageAlt: string;
-  sections: GuideSection[];
-  faq: FaqItem[];
-  next: { href: string; title: string; text: string }[];
-};
-
-export const guides: Guide[] = [
+const originais: Omit<Guide, 'related' | 'group'>[] = [
   /* ------------------------------------------------------------------ IT-41 */
   {
     slug: 'it-41-carregador-veicular',
@@ -362,6 +359,21 @@ export const guides: Guide[] = [
   },
 ];
 
+/** Grupo e "Leia também" dos cinco primeiros artigos. */
+const ligacoes: Record<string, Pick<Guide, 'group' | 'related'>> = {
+  'it-41-carregador-veicular': { group: 'normas-e-seguranca', related: ['sinalizacao-it-41-carregador', 'nbr-17019-o-que-e', 'lei-carregador-condominio-sao-paulo'] },
+  'lei-carregador-condominio-sao-paulo': { group: 'condominio', related: ['como-instalar-carregador-em-condominio', 'assembleia-carregador-carro-eletrico', 'cobranca-energia-carregador-condominio'] },
+  'quanto-custa-instalar-carregador-carro-eletrico': { group: 'carregar-em-casa', related: ['como-carregar-carro-eletrico-em-casa', 'wallbox-o-que-e', 'quanto-custa-carregar-carro-eletrico'] },
+  'qual-potencia-carregador-carro-eletrico': { group: 'carro-eletrico-primeiros-passos', related: ['diferenca-recarga-ac-dc', 'quanto-tempo-leva-para-carregar', 'tipos-de-conector-carro-eletrico'] },
+  'cobranca-energia-carregador-condominio': { group: 'condominio', related: ['regras-de-recarga-no-condominio', 'quanto-gasta-de-energia-por-mes', 'lei-carregador-condominio-sao-paulo'] },
+};
+
+export const guides: Guide[] = [
+  ...originais.map((g) => ({ ...g, ...ligacoes[g.slug] })),
+  ...casa, ...condominio, ...empresas, ...normas, ...uso, ...primeirosPassos,
+];
+
+export const guidesByGroup = (id: GroupId) => guides.filter((g) => g.group === id);
 export const guideBySlug = (slug: string) => {
   const g = guides.find((x) => x.slug === slug);
   if (!g) throw new Error(`Guia não encontrado: ${slug}`);

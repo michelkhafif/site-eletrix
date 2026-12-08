@@ -35,8 +35,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm run seo:check
       - run: npm run build
+      - run: npm run seo:check
       - run: npm run links:check
       # trava a publicação se o site sair sem o que o domínio oficial precisa
       - run: node scripts/qa/golive.mjs

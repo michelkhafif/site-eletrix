@@ -91,8 +91,8 @@ export const site = {
       sem ela, a propriedade já verificada deixaria de valer. Só sai no site de produção. */
   google: {
     siteVerification: 'xzsxRKJ15S_7bBLOL5Z8_YSHq9EfEIyYwn9V8M2lQOE',
-    /** Outros nomes pelos quais o Google pode reconhecer o site (o anterior se apresentava como "Eletrix Hub") */
-    alternateNames: ['Eletrix Hub', 'eletrix.mobi'],
+    /** Outros nomes pelos quais o Google pode reconhecer o site (o "Eletrix Hub" saiu: é o nome de um produto, que tem página própria) */
+    alternateNames: ['Eletrix5', 'eletrix.mobi'],
   },
 
   analytics: {

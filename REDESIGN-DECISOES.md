@@ -517,3 +517,23 @@ Com o processador 4× mais lento, a primeira versão gastava o dobro por quadro 
 - **Ordem do carrossel:** o B500 segue em 3º; o Citadel entra em 12º, depois do BFL1355 e antes do Thera Corporate. São 16 prédios.
 - **Enquadramento:** o B500 usa 50% 50% (a foto é horizontal, então no cartão quadrado só o eixo horizontal muda o recorte, e a torre cabe inteira na largura); o Citadel mantém 50% 25%.
 - O slug `berrini-500` foi mantido.
+
+## Rodada 8: estrutura para o Google (07/12/2026)
+- **Horário do WhatsApp de suporte:** mantido 8h–22h (correção sua de 01/12). O prompt citava 8h–20h. Confirmar.
+- **LinkedIn fora do `sameAs`:** há duas URLs diferentes sem confirmação.
+- **Dados da empresa:** continuam em `src/config/site.ts`, que já era a fonte única.
+- **Menu:** "Soluções", "App" e "Operações" seguem como botões que abrem painel; cada subitem é um link real, agora presente no HTML estático (antes o painel do computador só existia depois do clique).
+- **Painel de gestão, Estações e Portfólio** não têm página própria (e não foram recriadas): seguem levando à seção da home.
+- **"Fale com a Eletrix"** continua levando o contexto da página em parâmetros; a canônica é sempre `/contato/`.
+- **Títulos dos perfis no menu** viraram links (sublinhado só no hover).
+- **Rent e Troca de operador** em "Qual é o seu caso?" agora levam às páginas, não ao formulário.
+- **Título do Hub** com 68 caracteres, como pedido. Os demais têm até 60.
+- **H1 da instalação na vaga** mantido (texto de marketing aprovado).
+- **Dados estruturados:** `Service` sem preço (saiu o preço do laudo); `alternateName` = Eletrix5 e eletrix.mobi.
+- **Central de dúvidas:** os grupos ficam em `/guias/<grupo>/` e os artigos continuam em `/guias/<artigo>/` (URLs antigas intactas). Nada disso no menu principal.
+- **26 artigos novos** (o pedido era 25): "como usar um eletroposto" e os temas de primeiros passos fecharam seis nesse grupo.
+- **Páginas ligadas sem estar na lista de serviços:** white label e suporte também ganharam o bloco "Dúvidas sobre…".
+- **Artigos antigos** (5) não foram reescritos; ganharam autor, "Leia também" e o link do grupo. Quatro têm menos de 800 palavras.
+- **Leis e normas:** só Lei 18.403/2026, Portaria CCB-003/970/2026 e, para os modos de recarga, a classificação da IEC 61851-1. ANEEL não foi citada (a página oficial não pôde ser conferida). Preços de exemplo em artigos são marcados como hipotéticos.
+- **`seo:check` roda depois do build** (lê `out/`), também no deploy.
+- **404:** o atalho "Guias e dúvidas" passou a se chamar "Central de dúvidas" (nome da página).

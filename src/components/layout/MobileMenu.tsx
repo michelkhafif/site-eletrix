@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
 import { Logo } from './Logo';
-import { menu, menuProfiles, submenus } from '@/data/destinations';
+import { menu, menuProfiles, profileHref, submenus, type MenuItem } from '@/data/destinations';
 import type { NavEntry, NavLink } from './nav';
 import { profiles } from '@/data/solutions';
 import { site } from '@/config/site';
@@ -13,6 +13,7 @@ type Props = {
   onNavigate: (href: string) => (e: React.MouseEvent) => void;
   items: NavEntry[];
   current: (href: string) => boolean;
+  itemCurrent: (item: MenuItem) => boolean;
   contact: string;
 };
 
@@ -22,7 +23,7 @@ type Props = {
  * arrastar, as sanfonas e o teclado são de lib/menuScript.ts, que vale antes de o React carregar. Por isso
  * data-open, inert, hidden e aria-expanded são valores fixos: o React os escreve uma vez e não volta a eles.
  */
-export function MobileMenu({ onNavigate, items, current, contact }: Props) {
+export function MobileMenu({ onNavigate, items, current, itemCurrent, contact }: Props) {
   const row = 'flex min-h-[3.1rem] shrink-0 items-center border-b border-white/10 py-2 font-display text-[1.15rem] font-bold';
   const link = (l: NavLink) => (
     <Link key={l.href} href={l.href} onClick={onNavigate(l.href)} aria-current={current(l.href) ? 'page' : undefined}
@@ -46,7 +47,7 @@ export function MobileMenu({ onNavigate, items, current, contact }: Props) {
         <nav aria-label="Menu móvel" className="flex flex-1 flex-col overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
           {items.map((n) => {
             if (!('menu' in n)) return link(n);
-            const lit = n.menu !== 'solucoes' && submenus[n.menu].some((o) => current(o.href));
+            const lit = n.menu !== 'solucoes' && submenus[n.menu].some(itemCurrent);
             return (
               <div key={n.menu} className="flex shrink-0 flex-col">
                 <button type="button" data-menu-section aria-expanded="false" aria-controls={`gaveta-${n.menu}`} suppressHydrationWarning className={`group ${row} justify-between text-left ${lit ? 'text-brand-400' : 'text-white'}`}>
@@ -57,7 +58,7 @@ export function MobileMenu({ onNavigate, items, current, contact }: Props) {
                     <div className="drawer-sub space-y-5 border-b border-white/10 py-4">
                       {menuProfiles.map((p) => (
                         <div key={p}>
-                          <p className="font-display text-sm font-bold text-brand-400">{profiles[p].title}</p>
+                          <p className="font-display text-sm font-bold text-brand-400"><Link href={profileHref[p]} onClick={onNavigate(profileHref[p])} className="-my-1 inline-block py-1 active:underline">{profiles[p].title}</Link></p>
                           <ul className="mt-1">
                             {menu[p].map((s) => (
                               <li key={s.id}>
@@ -80,7 +81,7 @@ export function MobileMenu({ onNavigate, items, current, contact }: Props) {
                     <ul className="drawer-sub border-b border-white/10 py-2">
                       {submenus[n.menu].map((o) => (
                         <li key={o.id}>
-                          <Link href={o.href} onClick={onNavigate(o.href)} aria-current={current(o.href) ? 'location' : undefined} className={`${sub} !justify-start aria-[current]:text-brand-400`}>
+                          <Link href={o.href} onClick={onNavigate(o.href)} aria-current={itemCurrent(o) ? 'location' : undefined} className={`${sub} !justify-start aria-[current]:text-brand-400`}>
                             <Icon name={o.icon} size={18} className="shrink-0 text-brand-400" />{o.name}
                           </Link>
                         </li>

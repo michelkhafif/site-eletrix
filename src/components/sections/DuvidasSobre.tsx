@@ -3,25 +3,22 @@ import { Container, Section } from '@/components/ui/Section';
 import { Icon } from '@/components/ui/Icon';
 import { guideBySlug } from '@/data/guides';
 
-/** Artigos de cada grupo de serviço: 4 a 5 links no fim da página (estrutura de SEO aprovada). */
-const IT41 = 'it-41-carregador-veicular';
-const LEI = 'lei-carregador-condominio-sao-paulo';
-const CUSTO = 'quanto-custa-instalar-carregador-carro-eletrico';
-const POT = 'qual-potencia-carregador-carro-eletrico';
-const COBR = 'cobranca-energia-carregador-condominio';
-
+/** Artigos de cada página de serviço: 4 a 5 links no fim da página. */
 const byPath: Record<string, { subject: string; slugs: string[] }> = {
-  '/eletrix-hub/': { subject: 'recarga em empreendimentos', slugs: [POT, COBR, IT41, CUSTO] },
-  '/eletrix-rent/': { subject: 'locação de carregadores', slugs: [COBR, POT, CUSTO, IT41] },
-  '/instalacao-carregador-residencial/': { subject: 'instalação na vaga', slugs: [LEI, CUSTO, COBR, POT, IT41] },
-  '/carregadores/': { subject: 'carregadores', slugs: [POT, CUSTO, LEI, COBR] },
-  '/laudo-de-demanda/': { subject: 'laudo de demanda', slugs: [IT41, CUSTO, COBR, POT] },
-  '/infraestrutura-seca/': { subject: 'infraestrutura seca', slugs: [LEI, CUSTO, IT41, COBR] },
-  '/controle-de-demanda/': { subject: 'controle de demanda', slugs: [POT, COBR, IT41, CUSTO] },
-  '/adequacao-it-41/': { subject: 'a IT-41', slugs: [IT41, LEI, CUSTO, POT] },
-  '/troca-de-operador/': { subject: 'troca de operador', slugs: [IT41, COBR, CUSTO, POT] },
-  '/empresas/': { subject: 'recarga para empresas', slugs: [COBR, IT41, POT, CUSTO] },
-  '/condominios/': { subject: 'recarga em condomínios', slugs: [LEI, IT41, COBR, CUSTO, POT] },
+  '/eletrix-hub/': { subject: 'recarga em empreendimentos', slugs: ['recarga-em-shopping-e-estacionamento', 'carregador-para-empresa', 'taxa-de-ociosidade-na-recarga', 'qual-potencia-carregador-carro-eletrico', 'it-41-carregador-veicular'] },
+  '/eletrix-rent/': { subject: 'locação de carregadores', slugs: ['carregador-em-hotel', 'regras-de-recarga-no-condominio', 'cobranca-energia-carregador-condominio', 'carregador-para-empresa'] },
+  '/instalacao-carregador-residencial/': { subject: 'instalação na vaga', slugs: ['como-carregar-carro-eletrico-em-casa', 'como-instalar-carregador-em-condominio', 'quanto-custa-instalar-carregador-carro-eletrico', 'carregar-carro-eletrico-na-tomada-comum', 'lei-carregador-condominio-sao-paulo'] },
+  '/carregadores/': { subject: 'carregadores', slugs: ['wallbox-o-que-e', 'carregador-portatil-ou-wallbox', 'qual-potencia-carregador-carro-eletrico', 'tipos-de-conector-carro-eletrico', 'carregar-carro-eletrico-na-chuva'] },
+  '/laudo-de-demanda/': { subject: 'laudo de demanda', slugs: ['predio-aguenta-carregadores', 'assembleia-carregador-carro-eletrico', 'nbr-17019-o-que-e', 'it-41-carregador-veicular'] },
+  '/infraestrutura-seca/': { subject: 'infraestrutura seca', slugs: ['como-instalar-carregador-em-condominio', 'predio-aguenta-carregadores', 'assembleia-carregador-carro-eletrico', 'lei-carregador-condominio-sao-paulo'] },
+  '/controle-de-demanda/': { subject: 'controle de demanda', slugs: ['predio-aguenta-carregadores', 'quanto-tempo-leva-para-carregar', 'quanto-gasta-de-energia-por-mes', 'qual-potencia-carregador-carro-eletrico'] },
+  '/adequacao-it-41/': { subject: 'a IT-41', slugs: ['it-41-carregador-veicular', 'sinalizacao-it-41-carregador', 'nbr-17019-o-que-e', 'modos-de-recarga-carro-eletrico', 'carregar-carro-eletrico-na-tomada-comum'] },
+  '/troca-de-operador/': { subject: 'troca de operador', slugs: ['trocar-empresa-de-carregador', 'sinalizacao-it-41-carregador', 'regras-de-recarga-no-condominio', 'cobranca-energia-carregador-condominio'] },
+  '/empresas/': { subject: 'recarga para empresas', slugs: ['carregador-para-empresa', 'recarga-em-shopping-e-estacionamento', 'carregador-em-hotel', 'trocar-empresa-de-carregador', 'taxa-de-ociosidade-na-recarga'] },
+  '/condominios/': { subject: 'recarga em condomínios', slugs: ['como-instalar-carregador-em-condominio', 'assembleia-carregador-carro-eletrico', 'predio-aguenta-carregadores', 'regras-de-recarga-no-condominio', 'lei-carregador-condominio-sao-paulo'] },
+  '/app/': { subject: 'a recarga pelo app', slugs: ['como-usar-um-eletroposto', 'quanto-custa-carregar-carro-eletrico', 'quanto-tempo-leva-para-carregar', 'tipos-de-conector-carro-eletrico', 'diferenca-recarga-ac-dc'] },
+  '/white-label/': { subject: 'recarga com a sua marca', slugs: ['carregador-em-hotel', 'carregador-para-empresa', 'recarga-em-shopping-e-estacionamento', 'autonomia-do-carro-eletrico'] },
+  '/suporte/': { subject: 'o uso das estações', slugs: ['como-usar-um-eletroposto', 'carregar-carro-eletrico-na-chuva', 'taxa-de-ociosidade-na-recarga', 'carro-eletrico-ou-gasolina-custo-por-km', 'carregar-hibrido-plug-in'] },
 };
 
 export function DuvidasSobre({ path }: { path: string }) {

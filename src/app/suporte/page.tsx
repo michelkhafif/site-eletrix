@@ -1,3 +1,4 @@
+import { DuvidasSobre } from '@/components/sections/DuvidasSobre';
 import { pageMeta } from '@/lib/seo';
 import { FAQ } from '@/components/sections/FAQ';
 import { CheckList } from '@/components/sections/Blocks';
@@ -42,6 +43,7 @@ export default function SupportPage() {
       </Section>
 
       <FAQ items={faqs.suporte} tone="light" />
+      <DuvidasSobre path="/suporte/" />
     </>
   );
 }

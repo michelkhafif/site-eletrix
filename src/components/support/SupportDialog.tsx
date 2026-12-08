@@ -91,7 +91,7 @@ export function SupportDialog() {
         <span aria-hidden="true" className="mx-auto mb-3 block h-1 w-10 rounded-full bg-slate-300 sm:hidden" />
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="suporte-popup-t" className="font-display text-2xl font-extrabold leading-tight text-ink-900">Suporte Eletrix</h2>
+            <p id="suporte-popup-t" className="font-display text-2xl font-extrabold leading-tight text-ink-900">Suporte Eletrix</p>
             <p id="suporte-popup-d" className="mt-1.5 text-[0.97rem] leading-snug text-fg-muted">Problema em uma estação? Tenha em mãos o local e o número que está na placa do carregador.</p>
           </div>
           <button type="button" onClick={close} autoFocus aria-label="Fechar" className="-mr-1.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-slate-100 text-ink-900 transition hover:bg-slate-200">

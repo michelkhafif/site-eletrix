@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 import { serviceLd } from '@/lib/jsonld';
 import { PageHero } from '@/components/sections/PageHero';
 import { Band, Prose } from '@/components/sections/Band';
-import { FeatureGrid, Split, MediaFrame } from '@/components/sections/Blocks';
+import { FeatureGrid, Split, MediaFrame, RelatedLinks } from '@/components/sections/Blocks';
 import { FAQ } from '@/components/sections/FAQ';
 import { DuvidasSobre } from '@/components/sections/DuvidasSobre';
 import { FinalContact } from '@/components/sections/FinalContact';
@@ -93,6 +93,13 @@ export default function CondosPage() {
       <FAQ items={faqs.condominios} />
 
       <DuvidasSobre path={PATH} />
+      <Band tone="light" id="continue" title="Soluções que se complementam.">
+        <RelatedLinks items={[
+          { href: '/eletrix-rent/', kicker: 'Recarga coletiva', title: 'Eletrix Rent', text: 'Locação com mensalidade fixa para vagas de uso comum.' },
+          { href: '/instalacao-carregador-residencial/', kicker: 'Morador', title: 'Instalação na vaga', text: 'Visita técnica gratuita.' },
+          { href: '/troca-de-operador/', kicker: 'Migração', title: 'Troca de operador', text: 'Já tem carregadores? Assumimos e regularizamos.' },
+        ]} />
+      </Band>
       <FinalContact initial={{ perfil: 'sindico' }} origin={PATH} whatsappMessage={wa.sindico} title="Vamos planejar o caminho do seu condomínio?" />
     </>
   );
