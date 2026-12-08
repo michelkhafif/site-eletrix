@@ -10,8 +10,6 @@
 /empreendimentos/                             /#estacoes       301
 /estacoes                                     /#estacoes       301
 /estacoes/                                    /#estacoes       301
-/app                                          /#app            301
-/app/                                         /#app            301
 /carregadores-tarifados                      /eletrix-hub/    301
 /carregadores-tarifados/                     /eletrix-hub/    301
 /portfolio                                   /#portfolio      301
