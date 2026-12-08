@@ -48,11 +48,11 @@ export function Footer() {
 
           {/* no celular, as listas de links viram acordeões */}
           <nav aria-label="Soluções" className="hidden lg:block">
-            <h2 className={colTitle}>Soluções</h2>
+            <p className={colTitle}>Soluções</p>
             <ul className="mt-3">{solucoes.map((l) => <li key={l.href}><Link href={l.href} className={linkCls}>{l.label}</Link></li>)}</ul>
           </nav>
           <nav aria-label="Empresa" className="hidden lg:block">
-            <h2 className={colTitle}>Empresa</h2>
+            <p className={colTitle}>Empresa</p>
             <ul className="mt-3">{empresa.map((l) => <li key={l.href}><Link href={l.href} className={linkCls}>{l.label}</Link></li>)}</ul>
           </nav>
           <div className="-mt-4 divide-y divide-white/10 border-y border-white/10 lg:hidden">
@@ -65,7 +65,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className={colTitle}>Fale com a gente</h2>
+            <p className={colTitle}>Fale com a gente</p>
             <ul className="mt-3 space-y-3.5 text-[0.97rem] text-white/85">
               <li>
                 <span className="block text-sm text-muted-dark">Comercial e orçamentos</span>

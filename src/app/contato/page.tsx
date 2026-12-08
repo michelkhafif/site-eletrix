@@ -94,7 +94,7 @@ export default function ContactPage() {
                   <section key={g.id} aria-labelledby={`canais-${g.id}`} className={`rounded-3xl p-3 ring-1 ${g.box}`}>
                     <h2 id={`canais-${g.id}`} className="flex items-baseline gap-2.5 px-2 pb-2.5 pt-1 font-display text-lg font-bold text-white">
                       <span aria-hidden="true" className={`h-2.5 w-2.5 shrink-0 self-center rounded-full ${g.mark}`} />
-                      {g.title}<span className="font-sans text-sm font-normal text-muted-dark">{g.hint}</span>
+                      {g.title}{' '}<span className="font-sans text-sm font-normal text-muted-dark">{g.hint}</span>
                     </h2>
                     <ul className="space-y-2">
                       {g.items.map((c) => (
@@ -102,7 +102,7 @@ export default function ContactPage() {
                           <a href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="group flex items-center gap-4 rounded-2xl bg-white/[0.06] px-4 py-2.5 ring-1 ring-white/10 transition hover:bg-white/[0.11] hover:ring-brand-400/60">
                             <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-full ${c.bubble}`}>{c.icon}</span>
                             <span className="min-w-0">
-                              <span className="block text-sm font-medium leading-tight text-muted-dark">{c.title}</span>
+                              <span className="block text-sm font-medium leading-tight text-muted-dark">{c.title}</span>{' '}
                               <span className="tnum block font-display text-lg font-bold leading-snug text-white [overflow-wrap:anywhere]">{c.value}</span>
                             </span>
                           </a>
