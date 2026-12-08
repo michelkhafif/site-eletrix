@@ -23,7 +23,7 @@ const days = ['Dia 1', 'Dia 2', 'Dia 3', 'Dia 4', 'Dia 5', 'Dia 6', 'Dia 7'];
 export default function LaudoPage() {
   return (
     <>
-      <JsonLd data={serviceLd({ name: 'Laudo de demanda de energia para carregadores de veículos elétricos', description: 'Medição de 7 dias no quadro geral e relatório técnico que indica quantos carregadores o prédio comporta, com que potência e como controlar a carga.', path: PATH, price: '2799', priceDescription: 'A partir de R$ 2.799' })} />
+      <JsonLd data={serviceLd({ name: 'Laudo de demanda de energia para carregadores de veículos elétricos', description: 'Medição de 7 dias no quadro geral e relatório técnico que indica quantos carregadores o prédio comporta, com que potência e como controlar a carga.', path: PATH })} />
       <PageHero
         crumbs={[{ name: 'Laudo de demanda', href: PATH }]}
         eyebrow="02 · Medir"
